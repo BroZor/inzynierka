@@ -39,7 +39,7 @@ router.post('/register', async (req, res) => {
             login,
             password: hashedPassword,
             email,
-            id:2
+            id:0
           },
       })
 
@@ -58,7 +58,7 @@ router.post('/register', async (req, res) => {
             birthdate,
             City_id:1,
             State_id:1,
-            City_id:1
+            Country_id:1
 
         },
       });*/
