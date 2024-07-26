@@ -1,44 +1,34 @@
-* {
-    margin: 0;
-    padding: 0;
-}
 
 .navbar {
     display: flex;
     justify-content: space-between;
-    padding: 12px;
-    background-color: #1fbcc7;
-    color: #ffff;
-    padding-inline: 45px;
-    position: fixed; 
-    width: 100%;     
-    top: 0;          
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #1f1f1f; /* Ciemniejszy kolor tła */
+    border-bottom: 2px solid #333; /* Delikatna linia oddzielająca */
+  }
   
-}
-
-.navbar-left {
-    display: flex;
-    align-items: center;
-}
-
-.navbar-brand {
-    font-size: 1.8rem;
-    margin-right: 20px;
+  .navbar-left .navbar-brand {
+    font-size: 24px;
+    color: #f1f1f1;
     text-decoration: none;
-    color: white;
-}
-
-.navbar-right {
+  }
+  
+  .navbar-left .navbar-brand:hover {
+    color: #ffa500; /* Pomarańczowy kolor po najechaniu */
+  }
+  
+  .navbar-right {
     display: flex;
-    align-items: center;
-}
-
-.navbar-link {
-    color: #ffff;
+  }
+  
+  .navbar-link {
+    color: #e0e0e0;
     text-decoration: none;
-    margin-left: 20px;
-}
-
-.navbar-link:hover {
-    text-decoration: underline;
-}
+    margin-left: 15px;
+    font-size: 18px;
+  }
+  
+  .navbar-link:hover {
+    color: #ffa500; /* Pomarańczowy kolor po najechaniu */
+  }

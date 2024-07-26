@@ -9,7 +9,7 @@ const Navbar=()=>{
         </div>
 
         <div className='navbar-right'>
-            <Link to="/" className='navbar-link'>Happening</Link>
+            <Link to="/" className='navbar-link'>Home</Link>
             <Link to="/login" className="navbar-link">Login</Link>
             <Link to="/register" className="navbar-link">Register</Link>
         </div>

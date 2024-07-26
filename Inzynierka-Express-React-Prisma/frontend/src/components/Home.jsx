@@ -1,9 +1,13 @@
 import React from 'react';
+import './css/Home.css';
 
 const Home = () => {
   return (
-    <div>
-      <h1>Home Page</h1>
+    <div className="home-container">
+      <div className="home-content">
+        <h1>Welcome to Happening</h1>
+        <p>Your go-to place for exciting events and happenings.</p>
+      </div>
     </div>
   );
 }
