@@ -4,49 +4,58 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 80vh;
+    height: calc(100vh - 60px); /* Odejmij wysokość nawigacji */
     background-color: #181818; /* Ciemniejsze tło dla strony rejestracji */
-    border-radius: 8px;
     padding: 20px;
-  }
-  
-  .register-form {
+    box-sizing: border-box;
+}
+
+.register-form {
     background-color: #222;
     border-radius: 8px;
-    padding: 20px;
+    padding: 30px;
     width: 100%;
-    max-width: 400px;
-  }
-  
-  .register-form h1 {
+    max-width: 400px; /* Maksymalna szerokość formularza */
+    box-sizing: border-box;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Cień formularza */
+}
+
+.register-form h1 {
     margin-bottom: 20px;
-  }
-  
-  .register-form label {
+    color: #f1f1f1; /* Kolor nagłówka */
+    font-size: 24px; /* Rozmiar czcionki nagłówka */
+    text-align: center; /* Wyśrodkowanie nagłówka */
+}
+
+.register-form label {
     color: #e0e0e0;
-  }
-  
-  .register-form input {
+    display: block;
+    margin-bottom: 8px; /* Większa przestrzeń między etykietami a polami */
+    font-weight: bold; /* Pogrubienie etykiet */
+}
+
+.register-form input {
     width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
+    padding: 12px; /* Większe paddingi w polach */
+    margin-bottom: 16px; /* Większa przestrzeń między polami */
     border: 1px solid #333;
     border-radius: 4px;
     background-color: #121212;
     color: #e0e0e0;
-  }
-  
-  .register-form button {
+    box-sizing: border-box;
+}
+
+.register-form button {
     background-color: #ffa500;
     border: none;
     color: #fff;
-    padding: 10px;
+    padding: 12px;
     border-radius: 4px;
     cursor: pointer;
     width: 100%;
-  }
-  
-  .register-form button:hover {
+    font-size: 16px; /* Rozmiar czcionki przycisku */
+}
+
+.register-form button:hover {
     background-color: #ff8c00;
-  }
-  
+}

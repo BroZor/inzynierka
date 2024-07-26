@@ -1,0 +1,61 @@
+/* src/css/Login.css */
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: calc(100vh - 60px); /* Odejmij wysokość nawigacji */
+    background-color: #181818; /* Ciemniejsze tło dla strony logowania */
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.login-form {
+    background-color: #222;
+    border-radius: 8px;
+    padding: 30px;
+    width: 100%;
+    max-width: 400px; /* Maksymalna szerokość formularza */
+    box-sizing: border-box;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Cień formularza */
+}
+
+.login-form h1 {
+    margin-bottom: 20px;
+    color: #f1f1f1; /* Kolor nagłówka */
+    font-size: 24px; /* Rozmiar czcionki nagłówka */
+    text-align: center; /* Wyśrodkowanie nagłówka */
+}
+
+.login-form label {
+    color: #e0e0e0;
+    display: block;
+    margin-bottom: 8px; /* Większa przestrzeń między etykietami a polami */
+    font-weight: bold; /* Pogrubienie etykiet */
+}
+
+.login-form input {
+    width: 100%; /* Szerokość 100% kontenera */
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background-color: #121212;
+    color: #e0e0e0;
+    box-sizing: border-box; /* Uwzględnienie paddingu i borderów w szerokości */
+}
+
+.login-form button {
+    background-color: #ffa500;
+    border: none;
+    color: #fff;
+    padding: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%; /* Szerokość 100% kontenera */
+    font-size: 16px; /* Rozmiar czcionki przycisku */
+}
+
+.login-form button:hover {
+    background-color: #ff8c00;
+}
