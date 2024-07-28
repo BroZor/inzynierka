@@ -100,3 +100,8 @@
 .login-container p a:hover {
     text-decoration: underline;
 }
+
+form{
+    display: flex;
+    flex-direction: column;
+}
