@@ -1,0 +1,14 @@
+.eventlist-container {
+    background-color: #141414;
+    color: white;
+    padding: 20px;
+    border-radius: 5px;
+  }
+  
+  .events .event {
+    background-color: #230046;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 5px;
+  }
+  

@@ -1,27 +1,28 @@
 // src/App.js
-
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Register from './components/Register';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
-import Login from './components/Login'; // Import komponentu logowania
+import Register from './components/Register';
+import Login from './components/Login';
+import Profile from './components/Profile';
+import EventList from './components/EventList';
+import CreateEvent from './components/CreateEvent';
 import './App.css';
 
 function App() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw' }}>
-      <BrowserRouter>
-        <Navbar />
-        <div style={{ flex: 1 }}>
-          <Routes>
-            <Route path='/' element={<Home />} />
-            <Route path='/register' element={<Register />} />
-            <Route path='/login' element={<Login />} /> 
-          </Routes>
-        </div>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/events" element={<EventList />} />
+        <Route path="/create-event" element={<CreateEvent />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

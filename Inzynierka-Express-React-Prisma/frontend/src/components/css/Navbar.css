@@ -1,34 +1,35 @@
+/* src/css/Navbar.css */
 
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 10px 20px;
-    background-color: #1f1f1f; /* Ciemniejszy kolor tła */
+    background-color: #1a1a1a; /* Ciemniejszy kolor tła */
     border-bottom: 2px solid #333; /* Delikatna linia oddzielająca */
-  }
-  
-  .navbar-left .navbar-brand {
+}
+
+.navbar-left .navbar-brand {
     font-size: 24px;
-    color: #f1f1f1;
+    color: #d3a4e4; /* Jasny fioletowy kolor */
     text-decoration: none;
-  }
-  
-  .navbar-left .navbar-brand:hover {
-    color: #ffa500; /* Pomarańczowy kolor po najechaniu */
-  }
-  
-  .navbar-right {
+}
+
+.navbar-left .navbar-brand:hover {
+    color: #8a2be2; /* Jaśniejszy fioletowy kolor po najechaniu */
+}
+
+.navbar-right {
     display: flex;
-  }
-  
-  .navbar-link {
-    color: #e0e0e0;
+}
+
+.navbar-link {
+    color: #d0d0d0; /* Jasny szary kolor */
     text-decoration: none;
     margin-left: 15px;
     font-size: 18px;
-  }
-  
-  .navbar-link:hover {
-    color: #ffa500; /* Pomarańczowy kolor po najechaniu */
-  }
+}
+
+.navbar-link:hover {
+    color: #d3a4e4; /* Jasny fioletowy kolor po najechaniu */
+}

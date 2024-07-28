@@ -1,5 +1,6 @@
 import React from 'react';
 import './css/Register.css';
+import { Link } from 'react-router-dom';
 
 const Register = () => {
   return (
@@ -7,7 +8,7 @@ const Register = () => {
       <div className="register-form">
         <h1>Register</h1>
         <form>
-          <label htmlFor="username">Username</label>
+          <label htmlFor="username">Login</label>
           <input type="text" id="username" name="username" required />
           
           <label htmlFor="email">Email</label>
@@ -18,6 +19,9 @@ const Register = () => {
           
           <button type="submit">Register</button>
         </form>
+        <p className="register-link">
+          Do have an account? <Link to="/login">Login</Link>
+        </p>
       </div>
     </div>
   );
