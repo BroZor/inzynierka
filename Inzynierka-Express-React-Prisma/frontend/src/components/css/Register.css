@@ -86,3 +86,8 @@
         max-width: 100%; /* Usunięcie maksymalnej szerokości dla mniejszych ekranów */
     }
 }
+
+form{
+    display: flex;
+    flex-direction: column;
+}
