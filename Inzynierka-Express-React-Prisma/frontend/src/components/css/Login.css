@@ -1,0 +1,80 @@
+/* src/css/Login.css */
+
+/* Kontener formularza logowania */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: calc(100vh - 60px); /* Odejmij wysokość nawigacji */
+    background-color: #0e0e0e; /* Ciemne tło dla strony logowania */
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Stylizacja formularza logowania */
+.login-form {
+    background-color: #1a1a1a; /* Ciemniejsze tło dla formularza */
+    border-radius: 12px; /* Zaokrąglone rogi formularza */
+    padding: 30px;
+    width: 100%;
+    max-width: 600px; /* Zwiększenie maksymalnej szerokości formularza */
+    box-sizing: border-box;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); /* Głębszy cień formularza */
+}
+
+/* Stylizacja nagłówków formularza logowania */
+.login-form h1 {
+    margin-bottom: 20px;
+    color: #d3a4e4; /* Jasny fioletowy kolor nagłówka */
+    font-size: 2.5rem; /* Większy rozmiar czcionki nagłówka */
+    text-align: center; /* Wyśrodkowanie nagłówka */
+}
+
+/* Stylizacja etykiet formularza logowania */
+.login-form label {
+    color: #d0d0d0; /* Jasny szary kolor etykiet */
+    display: block;
+    margin-bottom: 10px; /* Większa przestrzeń między etykietami a polami */
+    font-weight: bold; /* Pogrubienie etykiet */
+}
+
+/* Stylizacja pól tekstowych w formularzu logowania */
+.login-form input {
+    width: 100%;
+    padding: 14px; /* Większe padding w polach */
+    margin-bottom: 20px; /* Większa przestrzeń między polami */
+    border: 1px solid #333;
+    border-radius: 8px; /* Większe zaokrąglenie rogów */
+    background-color: #262626; /* Ciemniejsze tło dla pól */
+    color: #e0e0e0; /* Jasny kolor tekstu w polach */
+    box-sizing: border-box;
+}
+
+/* Stylizacja przycisku w formularzu logowania */
+.login-form button {
+    background: linear-gradient(135deg, #ff4081, #ff80ab); /* Gradientowy różowy kolor */
+    border: none;
+    color: #fff;
+    padding: 14px; /* Większe padding w przycisku */
+    border-radius: 8px; /* Większe zaokrąglenie rogów */
+    cursor: pointer;
+    width: 100%;
+    font-size: 18px; /* Większy rozmiar czcionki przycisku */
+    transition: background 0.3s, transform 0.3s; /* Płynne przejście dla tła i transformacji */
+}
+
+/* Efekt po najechaniu na przycisk w formularzu logowania */
+.login-form button:hover {
+    background: linear-gradient(135deg, #ff80ab, #ff4081); /* Odwrócony gradient przy najechaniu */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); 
+    transform: scale(1.05); /* Lekki efekt powiększenia przy najechaniu */
+}
+
+/* Responsywność */
+@media (max-width: 768px) {
+    .login-form {
+        padding: 20px; /* Dostosowanie paddingu formularza dla mniejszych ekranów */
+        width: 90%; /* Szerokość formularza dla mniejszych ekranów */
+        max-width: 100%; /* Usunięcie maksymalnej szerokości dla mniejszych ekranów */
+    }
+}

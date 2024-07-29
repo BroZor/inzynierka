@@ -1,45 +1,28 @@
 import React from 'react';
-import "./css/Register.css"
+import './css/Register.css';
+import { Link } from 'react-router-dom';
+
 const Register = () => {
   return (
-    <div>
-      <h1>Register Page</h1>
-      <form method="post">
-        <label for="login">Login:</label>
-        <input type="text" id="login"/>
-        
-        <label for="password">Password:</label>
-        <input type="password" id="password"/>
-        
-        <label for="email">Email:</label>
-        <input type="text" id="email"/>
-
-        <label for="name">Name:</label>
-        <input type="text" id="name"/>
-        
-        <label for="firstname">Firstname:</label>
-        <input type="text" id="firstname"/>
-
-        <label for="surname">Surname:</label>
-        <input type="text" id="surname"/>
-
-        <label for="birthdate">Birthdate:</label>
-        <input type="date" id="birthdate"/>
-
-        <label for="country">Country:</label>
-        <select id="country">
-        </select>
-
-        <label for="city">City:</label>
-        <select id="city">
-        </select>
-
-        <label for="state">State:</label>
-        <select id="state">
-        </select>
-
-        <input type="submit" value="submit"/>
-      </form>
+    <div className="register-container">
+      <div className="register-form">
+        <h1>Register</h1>
+        <form>
+          <label htmlFor="username">Login</label>
+          <input type="text" id="username" name="username" required />
+          
+          <label htmlFor="email">Email</label>
+          <input type="email" id="email" name="email" required />
+          
+          <label htmlFor="password">Password</label>
+          <input type="password" id="password" name="password" required />
+          
+          <button type="submit">Register</button>
+        </form>
+        <p className="register-link">
+          Do have an account? <Link to="/login">Login</Link>
+        </p>
+      </div>
     </div>
   );
 }

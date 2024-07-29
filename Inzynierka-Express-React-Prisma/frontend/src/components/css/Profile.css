@@ -1,0 +1,101 @@
+.profile-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #333; /* Dark background */
+  padding: 20px;
+}
+
+.profile-details {
+  width: 100%;
+  max-width: 900px; /* Increased width for better layout */
+  background: #2e2e2e; /* Darker background for profile details */
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+  color: #f0f0f0; /* Light text color for contrast */
+}
+
+.profile-picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile-picture-img {
+  width: 150px; /* Increased size for better visibility */
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #555; /* Darker border */
+  margin-bottom: 10px;
+}
+
+.profile-picture-upload {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #f0f0f0;
+}
+
+.profile-edit, .profile-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-edit label, .profile-view p {
+  margin-bottom: 15px;
+  font-size: 16px;
+}
+
+.profile-edit label {
+  font-weight: bold;
+  color: #ddd; /* Light color for labels */
+}
+
+.profile-edit input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #444; /* Dark border */
+  border-radius: 4px;
+  font-size: 14px;
+  background: #555; /* Dark background for inputs */
+  color: #f0f0f0; /* Light text color for inputs */
+}
+
+.profile-edit input:disabled {
+  background: #333; /* Darker background for disabled inputs */
+}
+
+.profile-edit-buttons {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.profile-edit-buttons button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  color: #fff;
+  background-color: #007bff; /* Primary button color */
+  font-size: 16px;
+  cursor: pointer;
+  margin: 0 10px;
+  transition: background-color 0.3s;
+}
+
+.profile-edit-buttons button:hover {
+  background-color: #0056b3; /* Darker shade on hover */
+}
+
+.profile-edit-buttons button:disabled {
+  background-color: #444; /* Disabled button color */
+  cursor: not-allowed;
+}
+
+.profile-view p {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
