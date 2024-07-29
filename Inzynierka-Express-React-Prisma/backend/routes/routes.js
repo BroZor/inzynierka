@@ -30,7 +30,11 @@ router.post('/register', async (req, res) => {
       if (existingEmail) {
         return res.status(400).send('Email already exists!');
       }
-  
+      
+      const existingName = await prisma.credentials.findUnique({where: {name}});
+      if(existingName){
+        return res.status(400).send('User Name already exists')
+      }
 
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(password, salt);
@@ -43,8 +47,7 @@ router.post('/register', async (req, res) => {
         data: {
             login,
             password: hashedPassword,
-            email,
-            id:2
+            email
           },
       })
 
