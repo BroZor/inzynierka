@@ -123,6 +123,7 @@ router.post('/register', async (req, res) => {
                 website,
                 ticket_cost,
                 User_id: user.id, //powiązanie z organizatorem wydarzenia
+
                 Country_id,
                 State_id,
                 City_id,
@@ -143,33 +144,33 @@ router.post('/register', async (req, res) => {
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 
 
-/*
-        //przekazane topics i łączenie w relacje
-        if (topics && topics.length > 0) {
-            const topicPromises = topics.map(async (topicId) => {
-                await prisma.event_Topic.create({
-                    data: {
-                        Event_id: newEvent.id,
-                        Topic_id: topicId,
-                    },
-                });
-            });
-            await Promise.all(topicPromises);
-        }
 
-        if (categories && categories.length > 0) {
-            const categoryPromises = categories.map(async (categoryId) => {
-                await prisma.event_Category.create({
-                    data: {
-                        Event_id: newEvent.id,
-                        Category_id: categoryId,
-                    },
-                });
-            });
-            await Promise.all(categoryPromises);
-        }
+        //Bierzemy categories. Mapuje dla każdej kategorii, topika, daty, obrazków
+         if (categories && categories.length > 0) {
+      const categoryPromises = categories.map(async (categoryId) => {
+        await prisma.event_category.create({
+          data: {
+            Event_id: newEvent.id,
+            Category_id: categoryId,
+          },
+        });
+      });
+      await Promise.all(categoryPromises);
+    }
 
-/*
+    if (topics && topics.length > 0) {
+      const topicPromises = topics.map(async (topicId) => {
+        await prisma.event_topic.create({
+          data: {
+            Event_id: newEvent.id,
+            Topic_id: topicId,
+          },
+        });
+      });
+      await Promise.all(topicPromises);
+    }
+
+
         if (eventDates && eventDates.length > 0) {
             const datePromises = eventDates.map(async (date) => {
                 await prisma.event_date.create({
@@ -182,7 +183,7 @@ router.post('/register', async (req, res) => {
             await Promise.all(datePromises);
         }
 
-
+/* // powinno odbyć się tutaj zapisanie obrazków do
         if (eventImages && eventImages.length > 0) {
             const imagePromises = eventImages.map(async (imagePath) => {
                 await prisma.event_image.create({
@@ -201,61 +202,45 @@ router.post('/register', async (req, res) => {
         res.status(500).json({ message: 'Server error', error: err });
     }
 });
+
+
+//narazie z chata dla zarysu bo zastanawiam sie ze składnią prisma, "some"
 router.get('/events', async (req, res) => {
-  const { categories, topics } = req.query;
-  const categoryList = categories ? categories.split(',') : [];
-  const topicList = topics ? topics.split(',') : [];
-
   try {
-      const events = await prisma.event.findMany({
-          where: {
-              OR: [
-                  {
-                      event_category: {
-                          some: {
-                              category: {
-                                  name: { in: categoryList }
-                              }
-                          }
-                      }
-                  },
-                  {
-                      event_topic: {
-                          some: {
-                              topic: {
-                                  name: { in: topicList }
-                              }
-                          }
-                      }
-                  }
-              ]
-          },
+    const events = await prisma.event.findMany({
+      include: {
+        categories: {
           include: {
-              event_category: {
-                  include: {
-                      category: true
-                  }
-              },
-              event_topic: {
-                  include: {
-                      topic: true
-                  }
-              },
-              user: true,
-              city: true,
-              state: true,
-              country: true,
-              event_date: true,
-              event_image: true
-          }
-      });
+            category: true,
+          },
+        },
+        topics: {
+          include: {
+            topic: true,
+          },
+        },
+        event_dates: true,
+        event_images: true,
+        city: true,
+        state: true,
+        country: true,
+      },
+    });
 
-      res.status(200).json(events);
+    // Formatowanie danych, aby kategorie i tematy były w prostszej strukturze
+    const formattedEvents = events.map(event => ({
+      ...event,
+      categories: event.categories.map(cat => cat.category),
+      topics: event.topics.map(top => top.topic),
+    }));
+
+    res.json(formattedEvents);
   } catch (err) {
-      console.error('Error retrieving events:', err);
-      res.status(500).json({ message: 'Server error', error: err });
+    console.error('Error fetching events:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
+
 
 
   module.exports = router;
