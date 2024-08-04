@@ -51,45 +51,56 @@ router.post('/register', async (req, res) => {
           },
       })
 
-      const newUser = await prisma.user.create({
-        data: {
-            name,
-            status : "active",
-            credentials:{
-               connect:{
-                id:newCredentials.id
-               } 
-            },
-            admin: 0,
-            firstname,
-            surname,
-            birthdate:birth,
-            city: {
-              connect: {
-                id: City_id
-              }
-            },
-            state: {
-              connect: {
-                id: State_id
-              }
-            },
-            country: {
-              connect: {
-                id: Country_id
-              }
-            },
-            created_at: date,
-            status_changed_at: date
+      
+      const userData = {
+        name,
+        status: "active",
+        credentials: {
+          connect: {
+            id: newCredentials.id
+          }
         },
+        admin: 0,
+        firstname,
+        surname,
+        birthdate: birth,
+        created_at: date,
+        status_changed_at: date
+      };
+  
+      if (City_id) {
+        userData.city = {
+          connect: {
+            id: City_id
+          }
+        };
+      }
+  
+      if (State_id) {
+        userData.state = {
+          connect: {
+            id: State_id
+          }
+        };
+      }
+  
+      if (Country_id) {
+        userData.country = {
+          connect: {
+            id: Country_id
+          }
+        };
+      }
+  
+      const newUser = await prisma.user.create({
+        data: userData,
       });
   
-      res.status(201).json({/* username: newUser.username */});
+      res.status(201).json({ /* username: newUser.username */ });
     } catch (err) {
       console.error('Error during registration:', err);
       res.status(500).json({ message: 'Server error' });
     }
-      
   });
 
   router.post('/addevent', async (req, res) => {
