@@ -31,7 +31,7 @@ router.post('/register', async (req, res) => {
         return res.status(400).send('Email already exists!');
       }
       
-      const existingName = await prisma.credentials.findUnique({where: {name}});
+      const existingName = await prisma.user.findUnique({where: {name}});
       if(existingName){
         return res.status(400).send('User Name already exists')
       }
@@ -63,7 +63,7 @@ router.post('/register', async (req, res) => {
             admin: 0,
             firstname,
             surname,
-            birthdate,
+            birthdate:birth,
             city: {
               connect: {
                 id: City_id
