@@ -114,7 +114,7 @@ router.post('/register', async (req, res) => {
         }
 
         
-        const newEvent = await prisma.event.create({
+        const newEvent = await prisma.event.create({ //utworzenie eventu
             data: {
                 name: eventName,
                 description,
@@ -129,6 +129,21 @@ router.post('/register', async (req, res) => {
             },
         });
 
+        //UWAGA UWAGA
+        //Promise.all() jest dobre gdy potrzebujemy wszystkich promises spełnionych! (Wszystko albo nic)
+
+        //ale Promise.all() jest ryzykowne!!!! (realizacja wielu Promises po kolei np. w pętli) 
+        //<-- jeżeli któraś promise wywali błąd,
+        //to wszystkie następne zostaną całkowicie pominięte i niezarejestrowane!!
+        //brak results oraz możliwości dostosowania kodu do wyłapania reszty promises
+       
+        //
+        //Promise.allSettled() zawsze wykona te promises, które może,
+        //a dla każdej, która jest błędna wyłapie błąd. 
+        //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
+
+
+/*
         //przekazane topics i łączenie w relacje
         if (topics && topics.length > 0) {
             const topicPromises = topics.map(async (topicId) => {
