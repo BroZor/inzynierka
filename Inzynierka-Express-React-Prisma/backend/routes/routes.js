@@ -92,5 +92,144 @@ router.post('/register', async (req, res) => {
       
   });
 
+  router.post('/addevent', async (req, res) => {
+    const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, eventImages } = req.body;
+
+    try {
+        const user = await prisma.user.findUnique({ where: { name: UserName } });
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        
+        const newEvent = await prisma.event.create({
+            data: {
+                name: eventName,
+                description,
+                status,
+                tags,
+                website,
+                ticket_cost,
+                User_id: user.id, //powiązanie z organizatorem wydarzenia
+                Country_id,
+                State_id,
+                City_id,
+            },
+        });
+
+        //przekazane topics i łączenie w relacje
+        if (topics && topics.length > 0) {
+            const topicPromises = topics.map(async (topicId) => {
+                await prisma.event_Topic.create({
+                    data: {
+                        Event_id: newEvent.id,
+                        Topic_id: topicId,
+                    },
+                });
+            });
+            await Promise.all(topicPromises);
+        }
+
+        if (categories && categories.length > 0) {
+            const categoryPromises = categories.map(async (categoryId) => {
+                await prisma.event_Category.create({
+                    data: {
+                        Event_id: newEvent.id,
+                        Category_id: categoryId,
+                    },
+                });
+            });
+            await Promise.all(categoryPromises);
+        }
+
+/*
+        if (eventDates && eventDates.length > 0) {
+            const datePromises = eventDates.map(async (date) => {
+                await prisma.event_date.create({
+                    data: {
+                        date: new Date(date),
+                        Event_id: newEvent.id,
+                    },
+                });
+            });
+            await Promise.all(datePromises);
+        }
+
+
+        if (eventImages && eventImages.length > 0) {
+            const imagePromises = eventImages.map(async (imagePath) => {
+                await prisma.event_image.create({
+                    data: {
+                        image_path: imagePath,
+                        Event_id: newEvent.id,
+                    },
+                });
+            });
+            await Promise.all(imagePromises);
+        }
+*/
+        res.status(201).json({ message: 'Event created successfully', event: newEvent });
+    } catch (err) {
+        console.error('Error creating event:', err);
+        res.status(500).json({ message: 'Server error', error: err });
+    }
+});
+router.get('/events', async (req, res) => {
+  const { categories, topics } = req.query;
+  const categoryList = categories ? categories.split(',') : [];
+  const topicList = topics ? topics.split(',') : [];
+
+  try {
+      const events = await prisma.event.findMany({
+          where: {
+              OR: [
+                  {
+                      event_category: {
+                          some: {
+                              category: {
+                                  name: { in: categoryList }
+                              }
+                          }
+                      }
+                  },
+                  {
+                      event_topic: {
+                          some: {
+                              topic: {
+                                  name: { in: topicList }
+                              }
+                          }
+                      }
+                  }
+              ]
+          },
+          include: {
+              event_category: {
+                  include: {
+                      category: true
+                  }
+              },
+              event_topic: {
+                  include: {
+                      topic: true
+                  }
+              },
+              user: true,
+              city: true,
+              state: true,
+              country: true,
+              event_date: true,
+              event_image: true
+          }
+      });
+
+      res.status(200).json(events);
+  } catch (err) {
+      console.error('Error retrieving events:', err);
+      res.status(500).json({ message: 'Server error', error: err });
+  }
+});
+
 
   module.exports = router;
