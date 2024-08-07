@@ -1,14 +1,31 @@
-.eventlist-container {
-    background-color: #141414;
-    color: white;
-    padding: 20px;
-    border-radius: 5px;
-  }
-  
-  .events .event {
-    background-color: #230046;
-    margin: 10px 0;
-    padding: 10px;
-    border-radius: 5px;
-  }
-  
+.event-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.event-item {
+  flex: 0 0 30%;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  text-align: center;
+  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.event-image {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.event-title {
+  font-size: 1.2em;
+  margin: 10px 0;
+}
+
+.event-date {
+  color: #666;
+}

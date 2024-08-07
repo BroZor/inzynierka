@@ -8,6 +8,7 @@ import Login from './components/Login';
 import Profile from './components/Profile';
 import EventList from './components/EventList';
 import CreateEvent from './components/CreateEvent';
+import EventDetail from './components/EventDetail';
 import './App.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/events" element={<EventList />} />
         <Route path="/create-event" element={<CreateEvent />} />
+        <Route path="/event/:id" element={<EventDetail />} />
       </Routes>
     </BrowserRouter>
   );
