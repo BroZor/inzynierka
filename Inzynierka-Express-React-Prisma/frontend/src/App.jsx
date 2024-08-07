@@ -20,7 +20,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
 
-      <Route element = {<RequireAuth allowedRole="user"/>}>
+      <Route element = {<RequireAuth />}> 
         <Route path="/profile" element={<Profile />} />
         <Route path="/events" element={<EventList />} />
         <Route path="/create-event" element={<CreateEvent />} />
@@ -28,7 +28,7 @@ function App() {
       
       </Routes>
     </BrowserRouter>
-  );
+  );s
 }
 //dodac Routes dla admina z allowedRole="admin"
 export default App;

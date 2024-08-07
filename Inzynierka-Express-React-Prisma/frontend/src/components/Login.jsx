@@ -6,25 +6,26 @@ import axios from '../api/axios.jsx';
 
 const Login = () => {
 
-  const { setAuth } = useAuth(); //auth na globalny stan
+  const { setAuth } = useAuth(); // auth na globalny stan
 
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
 
-  const userRef = useRef(); //ustawienie focusu na konkretne pole formularza np zaczynamy wypelniac od login (niepelnosprawni)
+  const userRef = useRef(); // ustawienie focusu na konkretne pole formularza
   const errRef = useRef();
 
   const [user, setUser] = useState('');
   const [pwd, setPwd] = useState('');
   const [errMsg, setErrMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState(''); // stan do przechowywania komunikatu o sukcesie
 
   useEffect(() => {
     userRef.current.focus();
   }, []);
 
   useEffect(() => {
-    setErrMsg(''); //przy zmianie usuwa błędne komunikaty,
+    setErrMsg(''); // przy zmianie usuwa błędne komunikaty
   }, [user, pwd]);
 
   const handleSubmit = async (e) => {
@@ -38,15 +39,17 @@ const Login = () => {
                 withCredentials: true
             }
         );
-        
         console.log(JSON.stringify(response?.data));
-        const accessToken = response?.data?.accessToken;
-        const roles = response?.data?.roles;
+       
         
-        setAuth({ user, pwd, accessToken });
+        setAuth({ user, pwd, accessToken: response.data.accessToken });
         setUser('');
         setPwd('');
-        navigate(from, { replace: true });
+        setSuccessMsg('Zalogowano'); // ustawienie komunikatu o sukcesie
+        setErrMsg(''); // wyczyszczenie komunikatu o błędzie
+        setTimeout(() => {
+          navigate(from, { replace: true }); // przekierowanie po 2 sekundach
+        }, 2000);
     } catch (err) {
         if (!err?.response) {
             setErrMsg('No server response');
@@ -57,13 +60,16 @@ const Login = () => {
         } else {
             setErrMsg('Login failed');
         }
-        errRef.current.focus();
+
+        setSuccessMsg(''); // wyczyszczenie komunikatu o sukcesie
     }
-};
+  };
+
   return (
     <div className="login-container">
       <section>
-        <p ref={errRef}>{errMsg}</p>
+        {errMsg && <p ref={errRef} className="errmsg">{errMsg}</p>}
+        {successMsg && <p className="successmsg">{successMsg}</p>}
       </section>
       <div className="login-form">
         <h1>Login</h1>
@@ -83,8 +89,7 @@ const Login = () => {
           <input 
             type="password" 
             id="password" 
-            name="password" 
-            ref={userRef}
+            name="password"
             onChange={(e) => setPwd(e.target.value)} 
             value={pwd} 
             required 

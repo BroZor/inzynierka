@@ -20,8 +20,9 @@ const handleLogin = async (req, res) => {
 
         // check password
         const match = await bcrypt.compare(pwd, foundUser.password);
+        
         if (match) {
-            
+            console.log("hasla takie same");
             //start JWT utworzenie Json Web Token na backendzie
             const accessToken = jwt.sign(
                 {
@@ -38,25 +39,17 @@ const handleLogin = async (req, res) => {
                 { expiresIn: '3d' }
             );
 
-            // Saving refreshToken with current user
-            await prisma.credentials.update({
-                where: {
-                    login: foundUser.login
-                },
-                data: {
-                    refreshToken: refreshToken
-                }
-            });
+        
 
-            // Creates Secure Cookie with refresh token
-            res.cookie('jwt', refreshToken, { httpOnly: true, secure: true, sameSite: 'None', maxAge: 24 * 60 * 60 * 1000 });
-
-            // Send access token to user
-            res.json({ accessToken });
-            //end JWT 
+          // Set refreshToken as cookie
+          res.cookie('jwt', refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'None', maxAge: 24 * 60 * 60 * 1000 });
+          
+          // Send access token
+          console.log('Sending response:', { accessToken });
+          res.json({ accessToken });
+          
+          console.log(`User ${foundUser.login} jest zalogowany`)
             
-           res.sendStatus(200);
-            console.log(`User zalogowany`)
         } else {
             res.sendStatus(403);
         }

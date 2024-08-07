@@ -4,6 +4,7 @@ const prisma = new PrismaClient();
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
+const { handleRefreshToken } = require('./refreshTokenController');
 
 router.get('/users', async (req, res) => {
     try {
@@ -15,6 +16,7 @@ router.get('/users', async (req, res) => {
   });
 
 router.post('/login', handleLogin);
+router.get('/', handleRefreshToken);
 
 router.post('/register', async (req, res) => {
     const {login,password,email,name,firstname,surname,birthdate,Country_id,City_id,State_id} = req.body;
@@ -105,6 +107,7 @@ router.post('/register', async (req, res) => {
       res.status(500).json({ message: 'Server error' });
     }
   });
+
 
   router.post('/addevent', async (req, res) => {
     const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, eventImages } = req.body;
