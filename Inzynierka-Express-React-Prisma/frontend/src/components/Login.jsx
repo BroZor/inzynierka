@@ -31,32 +31,35 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post('/login', JSON.stringify({ user, pwd }), {
-        headers: { 'Content-Type': 'application/json' },
-        withCredentials: true
-      });
-      console.log(JSON.stringify(response?.data));
-      const accessToken = response?.data?.accessToken; //jesli cokolwiek przeszlo to sprawdzamy istnienie i ustawiamy accessToken
-      const roles = response?.data?.roles; //role to user, admin. na ich bazie dostępne będą routingi z konkretną autoryzacją
-      
-      setAuth({ user, pwd, accessToken }); //do globalnego contextu
-      setUser('');
-      setPwd('');
-      navigate(from, { replace: true }); //przekierowanie tam gdzie byliśmy wczesniej lub na
+        const response = await axios.post('/login', 
+            JSON.stringify({ user, pwd }), 
+            {
+                headers: { 'Content-Type': 'application/json' },
+                withCredentials: true
+            }
+        );
+        
+        console.log(JSON.stringify(response?.data));
+        const accessToken = response?.data?.accessToken;
+        const roles = response?.data?.roles;
+        
+        setAuth({ user, pwd, accessToken });
+        setUser('');
+        setPwd('');
+        navigate(from, { replace: true });
     } catch (err) {
-      if (!err?.response) { //jesli jest error, ale nie ma zadnej odpowiedzi od serwera
-        setErrMsg('No server response');
-      } else if (err.response?.status === 400) { //missing data
-        setErrMsg('Missing username or password');
-      } else if (err.response?.status === 401) { //missing data
-        setErrMsg('Unauthorized');
-      } else {
-        setErrMsg('Login failed');
-      }
-      errRef.current.focus();
+        if (!err?.response) {
+            setErrMsg('No server response');
+        } else if (err.response?.status === 400) {
+            setErrMsg('Missing username or password');
+        } else if (err.response?.status === 401) {
+            setErrMsg('Unauthorized');
+        } else {
+            setErrMsg('Login failed');
+        }
+        errRef.current.focus();
     }
-  };
-
+};
   return (
     <div className="login-container">
       <section>

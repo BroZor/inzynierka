@@ -3,6 +3,7 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const router = express.Router();
 const bcrypt = require('bcrypt');
+const { handleLogin } = require('./authController');
 
 router.get('/users', async (req, res) => {
     try {
@@ -12,6 +13,8 @@ router.get('/users', async (req, res) => {
       res.status(500).json({ error: 'Could not fetch users' });
     }
   });
+
+router.post('/login', handleLogin);
 
 router.post('/register', async (req, res) => {
     const {login,password,email,name,firstname,surname,birthdate,Country_id,City_id,State_id} = req.body;
