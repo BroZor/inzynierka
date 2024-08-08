@@ -81,7 +81,7 @@ router.post('/register', async (req, res) => {
       const hashedPassword = await bcrypt.hash(password, salt);
       const date = new Date().toISOString().slice(0, 19)+"Z";
       console.log(date);
-      let birth = new Date(birthdate)
+      let birth = new Date(birthdate) 
       console.log(birth)
 
       const newCredentials = await prisma.credentials.create({
