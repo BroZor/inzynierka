@@ -6,15 +6,16 @@ const router = require('./routes/routes.js');
 const PORT = process.env.PORT || 3000;
 const app = express();
 
+const allowedOrigins = ['http://localhost:5173'];
 
 app.use(cors({
-  origin: 'http://localhost:5173', 
+  origin: allowedOrigins,
   credentials: true
 }));
 
+
 app.use(cookieParser());
 app.use(express.json());
-app.use(cors())
 
 
 app.use('/', router);
