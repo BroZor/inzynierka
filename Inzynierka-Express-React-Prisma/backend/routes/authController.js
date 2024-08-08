@@ -24,7 +24,7 @@ const handleLogin = async (req, res) => {
         if (match) {
             console.log("hasla takie same");
             //start JWT utworzenie Json Web Token na backendzie
-            const accessToken = jwt.sign(
+            const accessToken = jwt.sign( //wziecie 
                 {
                     "UserInfo": {
                         "username": foundUser.login,
@@ -33,7 +33,7 @@ const handleLogin = async (req, res) => {
                 process.env.ACCESS_TOKEN_SECRET,
                 { expiresIn: '10s' }
             );
-            const refreshToken = jwt.sign(
+            const refreshToken = jwt.sign( //czas zalogowania
                 { "username": foundUser.login },
                 process.env.REFRESH_TOKEN_SECRET,
                 { expiresIn: '3d' }
