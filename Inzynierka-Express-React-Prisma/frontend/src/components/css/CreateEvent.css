@@ -1,7 +1,7 @@
-/* src/components/CreateEvent.css */
 
 /* Container for the form */
 .create-event-container {
+  margin-top: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -98,4 +98,29 @@
       width: 90%; /* Width of the form for smaller screens */
       max-width: 100%; /* Remove maximum width for smaller screens */
   }
+}
+
+.image-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px; /* Odstęp między miniaturkami */
+  margin-top: 10px;
+}
+
+.image-preview {
+  width: 150px; /* Szerokość kontenera miniaturki */
+  height: 150px; /* Wysokość kontenera miniaturki */
+  overflow: hidden; /* Ukrywa nadmiar obrazu */
+  border: 1px solid #ddd; /* Obramowanie */
+  border-radius: 5px; /* Zaokrąglenie rogów */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f0f0f0; /* Tło dla pustych miniatur */
+}
+
+.image-preview img {
+  width: 100%; /* Rozciąga obraz do szerokości kontenera */
+  height: 100%; /* Rozciąga obraz do wysokości kontenera */
+  object-fit: cover; /* Utrzymuje proporcje obrazu */
 }

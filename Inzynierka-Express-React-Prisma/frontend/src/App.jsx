@@ -8,6 +8,7 @@ import Login from './components/Login';
 import Profile from './components/Profile';
 import EventList from './components/EventList';
 import CreateEvent from './components/CreateEvent';
+import EventDetail from './components/EventDetail';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 
@@ -26,6 +27,7 @@ function App() {
         <Route path="/create-event" element={<CreateEvent />} />
       </Route>
       
+        <Route path="/event/:id" element={<EventDetail />} />
       </Routes>
     </BrowserRouter>
   );s

@@ -1,0 +1,43 @@
+/* src/css/EventDetail.css */
+.event-detail {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .event-detail-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+  
+  .event-detail-title {
+    font-size: 2em;
+    margin: 10px 0;
+  }
+  
+  .event-detail-date,
+  .event-detail-city,
+  .event-detail-description,
+  .event-detail-status,
+  .event-detail-tags,
+  .event-detail-website,
+  .event-detail-ticket-cost,
+  .event-detail-country,
+  .event-detail-state {
+    color: #666;
+    margin: 5px 0;
+  }
+  
+  .event-detail-website a {
+    color: #007bff;
+    text-decoration: none;
+  }
+  
+  .event-detail-website a:hover {
+    text-decoration: underline;
+  }
+  

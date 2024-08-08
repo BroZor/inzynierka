@@ -1,4 +1,3 @@
-// src/components/CreateEvent.jsx
 import React, { useState } from 'react';
 import './css/CreateEvent.css';
 
@@ -15,6 +14,8 @@ const CreateEvent = () => {
         city: '',
     });
 
+    const [imagePreviews, setImagePreviews] = useState([]); // Stan dla wielu miniatur
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setEventDetails({
@@ -23,10 +24,55 @@ const CreateEvent = () => {
         });
     };
 
+    const handleFileChange = (e) => {
+        const files = Array.from(e.target.files);
+        setEventDetails({
+            ...eventDetails,
+            image: files,
+        });
+
+        // Generowanie miniatur dla wybranych plików
+        const previews = files.map(file => {
+            const fileReader = new FileReader();
+            fileReader.onloadend = () => {
+                setImagePreviews(prevPreviews => [...prevPreviews, fileReader.result]);
+            };
+            fileReader.readAsDataURL(file);
+            return file;
+        });
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Logic to handle form submission
         console.log('Event Details:', eventDetails);
+
+        // Użycie FormData do przesyłania danych formularza
+        const formData = new FormData();
+        formData.append('name', eventDetails.name);
+        formData.append('description', eventDetails.description);
+        formData.append('status', eventDetails.status);
+        formData.append('tags', eventDetails.tags);
+        formData.append('website', eventDetails.website);
+        formData.append('ticketCost', eventDetails.ticketCost);
+        formData.append('country', eventDetails.country);
+        formData.append('state', eventDetails.state);
+        formData.append('city', eventDetails.city);
+
+        // Dodawanie wielu plików do FormData
+        if (eventDetails.image) {
+            eventDetails.image.forEach(file => {
+                formData.append('images', file);
+            });
+        }
+
+        // Wysłanie formData do serwera
+        // fetch('/api/events', {
+        //     method: 'POST',
+        //     body: formData,
+        // })
+        // .then(response => response.json())
+        // .then(data => console.log('Success:', data))
+        // .catch(error => console.error('Error:', error));
     };
 
     return (
@@ -119,6 +165,23 @@ const CreateEvent = () => {
                     onChange={handleChange}
                     required
                 />
+
+                <label htmlFor="images">Images</label>
+                <input
+                    type="file"
+                    id="images"
+                    name="images"
+                    multiple
+                    onChange={handleFileChange}
+                />
+
+                <div className="image-previews">
+                    {imagePreviews.map((preview, index) => (
+                        <div className="image-preview" key={index}>
+                            <img src={preview} alt={`Preview ${index + 1}`} />
+                        </div>
+                    ))}
+                </div>
 
                 <button type="submit">Save Event</button>
             </form>
