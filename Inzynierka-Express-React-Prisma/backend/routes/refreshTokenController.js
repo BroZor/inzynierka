@@ -6,15 +6,15 @@ const prisma = new PrismaClient();
 
 const handleRefreshToken = async (req, res) => {
     const cookies = req.cookies;
-    if (!cookies?.jwt) return res.sendStatus(401); // Brak autoryzacji
-    const refreshToken = cookies.jwt;
+    if (!cookies?.jwt) return res.sendStatus(401); // brak autoryzacji, unauthorized
+    const refreshToken = cookies.jwt; //pobieramy token z ciasteczek
 
     try {
-        // Szukamy użytkownika z refreshTokenem
+        // szukamy użytkownika z refreshTokenem
         const foundUser = await prisma.user.findFirst({
             where: {
                 credentials: {
-                    refreshToken: refreshToken
+                    refreshToken: refreshToken //identyfikacja uzytkownika na bazie tokenu refresh
                 }
             },
             include: {
@@ -25,23 +25,23 @@ const handleRefreshToken = async (req, res) => {
         if (!foundUser) return res.sendStatus(403); // Zakaz dostępu
 
         // Weryfikacja JWT
-        jwt.verify(
+        jwt.verify( //middleware do zapytan żądań do serwera
             refreshToken,
             process.env.REFRESH_TOKEN_SECRET,
             (err, decoded) => {
-                if (err || foundUser.credentials.login !== decoded.username) {
-                    return res.sendStatus(403); // Zakaz dostępu
+                if (err || foundUser.credentials.login !== decoded.username) {// username z tokenu to jest login z credentials
+                    return res.sendStatus(403); // zakaz dostępu forbidden
                 }
 
-                // Generowanie nowego access tokena
+                // generowanie nowego access tokena
                 const accessToken = jwt.sign(
                     { 
                         "username": decoded.username 
                     },
                     process.env.ACCESS_TOKEN_SECRET,
-                    { expiresIn: '30s' } // Możesz dostosować czas ważności tokena
+                    { expiresIn: '20s' } // 
                 );
-
+                console.log(`2nd ${accessToken}`);
                 res.json({ accessToken });
             }
         );

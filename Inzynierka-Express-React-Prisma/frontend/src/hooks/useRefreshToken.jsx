@@ -3,18 +3,23 @@ import useAuth from './useAuth';
 
 const useRefreshToken = () => {
     const setAuth = useAuth();
-    const refresh = async () =>{
-        const response = await axios.get('/refresh',{
-            withCredentials:true  //enables sending cookies with request
-        });
-        setAuth(prev => {
-            console.log(JSON.stringify(prev)); //to co było we froncie
-            console.log(response.data.accessToken); //to co dostaniemy z backendu
-            return {...prev,accessToken:response.data.accessToken} //nadpisz poprzedni token tym nowym odświeżonym
-        });
-        return response.data.accessToken;
+    const refresh = async () => {
+        try {
+            const response = await axios.post('/refresh', {
+                withCredentials: true  // Enables sending cookies with request
+            });
+            setAuth(prev => {
+                console.log(JSON.stringify(prev)); // Current auth state
+                console.log(response.data.accessToken); // New access token from backend
+                return { ...prev, accessToken: response.data.accessToken }; // Update state with new token
+            });
+            return response.data.accessToken;
+        } catch (error) {
+            console.error('Error refreshing token:', error);
+            throw error; // Re-throw to handle it later if necessary
+        }
     }
-  return refresh;
+    return refresh;
 }
 
 export default useRefreshToken;

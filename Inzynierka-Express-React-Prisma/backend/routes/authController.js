@@ -31,13 +31,23 @@ const handleLogin = async (req, res) => {
                     }
                 },
                 process.env.ACCESS_TOKEN_SECRET,
-                { expiresIn: '5m' }
+                { expiresIn: '10s' }
             );
             const refreshToken = jwt.sign( //czas zalogowania
-                { "username": foundUser.login },
+                { "username": foundUser.login }, //username w tokenie to login z credentials
                 process.env.REFRESH_TOKEN_SECRET,
                 { expiresIn: '3d' }
             );
+
+            try {
+                await prisma.credentials.update({
+                    where: { id: foundUser.id }, // Używamy ID do zlokalizowania rekordu
+                    data: { refreshToken: refreshToken } // Tylko refreshToken
+                });
+            } catch (dbError) {
+                console.error('Database update error:', dbError.message);
+                return res.status(500).json({ 'message': 'Database update error.' });
+            }
 
         
 

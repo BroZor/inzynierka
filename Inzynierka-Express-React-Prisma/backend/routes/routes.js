@@ -17,7 +17,9 @@ router.get('/users', async (req, res) => {
   });
 
 router.post('/login', handleLogin);
-router.get('/', handleRefreshToken);
+router.post('/refresh', handleRefreshToken);
+
+
 router.get('/countries', verifyJWT, async(req,res)=>{
   try{
     const countries = await prisma.country.findMany({select: {name:true}});

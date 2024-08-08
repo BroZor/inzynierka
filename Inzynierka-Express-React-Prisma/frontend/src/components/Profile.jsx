@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import './css/Profile.css';
 import defaultProfilePicture from '../assets/images.jpg'; // Update path as necessary
-
+import useRefreshToken from '../hooks/useRefreshToken';
 const Profile = ({ userId }) => {
+
+  const refresh = useRefreshToken();
   // Static profile data for demonstration
   const staticProfile = {
     name: 'JohnDoe',
@@ -230,6 +232,8 @@ const Profile = ({ userId }) => {
           </div>
         )}
       </div>
+      
+      <button onClick={()=>refresh()}>Refresh</button>
     </div>
   );
 };
