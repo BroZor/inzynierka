@@ -31,7 +31,7 @@ const handleLogin = async (req, res) => {
                     }
                 },
                 process.env.ACCESS_TOKEN_SECRET,
-                { expiresIn: '10s' }
+                { expiresIn: '5m' }
             );
             const refreshToken = jwt.sign( //czas zalogowania
                 { "username": foundUser.login },

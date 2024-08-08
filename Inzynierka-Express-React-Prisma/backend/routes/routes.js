@@ -5,6 +5,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
+const verifyJWT = require('../middleware/verifyJWT');
 
 router.get('/users', async (req, res) => {
     try {
@@ -17,7 +18,7 @@ router.get('/users', async (req, res) => {
 
 router.post('/login', handleLogin);
 router.get('/', handleRefreshToken);
-router.get('/countries',async(req,res)=>{
+router.get('/countries', verifyJWT, async(req,res)=>{
   try{
     const countries = await prisma.country.findMany({select: {name:true}});
     res.json(countries);
@@ -145,7 +146,7 @@ router.post('/register', async (req, res) => {
   });
 
 
-  router.post('/addevent', async (req, res) => {
+  router.post('/addevent',  async (req, res) => {
     const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, eventImages } = req.body;
 
     try {
