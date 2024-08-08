@@ -17,6 +17,42 @@ router.get('/users', async (req, res) => {
 
 router.post('/login', handleLogin);
 router.get('/', handleRefreshToken);
+router.get('/countries',async(req,res)=>{
+  try{
+    const countries = await prisma.country.findMany({select: {name:true}});
+    res.json(countries);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch countries"});
+  }
+});
+
+router.get('/states',async(req,res)=>{
+  try{
+    const country = Number(req.query.country);
+    console.log(country);
+  
+    const states = await prisma.state.findMany({where: {Country_id: country}},{select: {name:true}});
+    console.log(states)
+    res.json(states);
+  }catch(error){
+    console.log(error)
+    res.status(500).json({error: "Could not fetch States"});
+  }
+});
+
+router.get('/cities',async(req,res)=>{
+  try{
+    const state = Number(req.query.state);
+    console.log(state);
+  
+    const cities = await prisma.city.findMany({where: {State_id: state}},{select: {name:true}});
+    console.log(cities)
+    res.json(cities);
+  }catch(error){
+    console.log(error)
+    res.status(500).json({error: "Could not fetch Cities"});
+  }
+});
 
 router.post('/register', async (req, res) => {
     const {login,password,email,name,firstname,surname,birthdate,Country_id,City_id,State_id} = req.body;
