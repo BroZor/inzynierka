@@ -14,7 +14,7 @@ model category {
 }
 
 model city {
-  id        Int     @id
+  id        Int     @id @default(autoincrement())
   name      String  @db.VarChar(60)
   States_id Int
   state     state   @relation(fields: [States_id], references: [id], map: "fk_Cities_States1")
@@ -52,10 +52,10 @@ model event {
   Country_id      Int
   State_id        Int
   City_id         Int
-  city            city              @relation(fields: [City_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_City1")
-  country         country           @relation(fields: [Country_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_Country1")
-  state           state             @relation(fields: [State_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_State1")
-  user            user              @relation(fields: [User_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_User1")
+  city            city              @relation(fields: [City_id], references: [id], map: "fk_Event_City1")
+  country         country           @relation(fields: [Country_id], references: [id], map: "fk_Event_Country1")
+  state           state             @relation(fields: [State_id], references: [id], map: "fk_Event_State1")
+  user            user              @relation(fields: [User_id], references: [id], map: "fk_Event_User1")
   event_category  event_category[]
   event_date      event_date[]
   event_image     event_image[]
@@ -71,10 +71,10 @@ model event {
 }
 
 model event_category {
-  Event_id    Int
+  Event_id    Int      @default(autoincrement())
   Category_id Int
-  category    category @relation(fields: [Category_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_has_Category_Category1")
-  event       event    @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_has_Category_Event1")
+  category    category @relation(fields: [Category_id], references: [id], map: "fk_Event_has_Category_Category1")
+  event       event    @relation(fields: [Event_id], references: [id], map: "fk_Event_has_Category_Event1")
 
   @@id([Event_id, Category_id])
   @@index([Category_id], map: "fk_Event_has_Category_Category1_idx")
@@ -85,28 +85,28 @@ model event_date {
   id          Int           @id @default(autoincrement())
   date        DateTime      @db.DateTime(1)
   Event_id    Int
-  event       event         @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_Dates_Event1")
+  event       event         @relation(fields: [Event_id], references: [id], map: "fk_Event_Dates_Event1")
   saved_event saved_event[]
 
   @@index([Event_id], map: "fk_Event_Dates_Event1_idx")
 }
 
 model event_image {
-  id         Int    @id
+  id         Int    @id @default(autoincrement())
   image_path String @db.VarChar(255)
   Event_id   Int
-  event      event  @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Gallery_Event1")
+  event      event  @relation(fields: [Event_id], references: [id], map: "fk_Gallery_Event1")
 
   @@index([Event_id], map: "fk_Gallery_Event1_idx")
 }
 
 model event_promotion {
-  Event_id     Int
+  Event_id     Int       @default(autoincrement())
   Promotion_id Int
   timespan     String    @db.VarChar(45)
   time_end     DateTime  @db.DateTime(1)
-  event        event     @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_has_Promotion_Event1")
-  promotion    promotion @relation(fields: [Promotion_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_has_Promotion_Promotion1")
+  event        event     @relation(fields: [Event_id], references: [id], map: "fk_Event_has_Promotion_Event1")
+  promotion    promotion @relation(fields: [Promotion_id], references: [id], map: "fk_Event_has_Promotion_Promotion1")
 
   @@id([Event_id, Promotion_id])
   @@index([Event_id], map: "fk_Event_has_Promotion_Event1_idx")
@@ -114,10 +114,10 @@ model event_promotion {
 }
 
 model event_topic {
-  Event_id Int
+  Event_id Int   @default(autoincrement())
   Topic_id Int
-  event    event @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_has_Topic_Event1")
-  topic    topic @relation(fields: [Topic_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Event_has_Topic_Topic1")
+  event    event @relation(fields: [Event_id], references: [id], map: "fk_Event_has_Topic_Event1")
+  topic    topic @relation(fields: [Topic_id], references: [id], map: "fk_Event_has_Topic_Topic1")
 
   @@id([Event_id, Topic_id])
   @@index([Event_id], map: "fk_Event_has_Topic_Event1_idx")
@@ -131,8 +131,8 @@ model opinion {
   Event_id       Int
   User_id        Int
   status         String           @db.VarChar(45)
-  event          event            @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Opinion_Event1")
-  user           user             @relation(fields: [User_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Opinion_User1")
+  event          event            @relation(fields: [Event_id], references: [id], map: "fk_Opinion_Event1")
+  user           user             @relation(fields: [User_id], references: [id], map: "fk_Opinion_User1")
   report_opinion report_opinion[]
 
   @@index([Event_id], map: "fk_Opinion_Event1_idx")
@@ -148,15 +148,15 @@ model promotion {
 }
 
 model report_event {
-  id                               Int     @id
+  id                               Int     @id @default(autoincrement())
   Event_id                         Int
   User_id                          Int
   description                      String  @db.VarChar(255)
   status                           String? @db.VarChar(45)
   Admin_id                         Int?
-  event                            event   @relation(fields: [Event_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Report_Event_Event1")
-  user_report_event_User_idTouser  user    @relation("report_event_User_idTouser", fields: [User_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Report_Event_User1")
-  user_report_event_Admin_idTouser user?   @relation("report_event_Admin_idTouser", fields: [Admin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Report_Event_User2")
+  event                            event   @relation(fields: [Event_id], references: [id], map: "fk_Report_Event_Event1")
+  user_report_event_User_idTouser  user    @relation("report_event_User_idTouser", fields: [User_id], references: [id], map: "fk_Report_Event_User1")
+  user_report_event_Admin_idTouser user?   @relation("report_event_Admin_idTouser", fields: [Admin_id], references: [id], onDelete: NoAction, map: "fk_Report_Event_User2")
 
   @@index([Event_id], map: "fk_Report_Event_Event1_idx")
   @@index([User_id], map: "fk_Report_Event_User1_idx")
@@ -164,15 +164,15 @@ model report_event {
 }
 
 model report_opinion {
-  id                                 Int     @id
+  id                                 Int     @id @default(autoincrement())
   User_id                            Int
   Opinion_id                         Int
   status                             String  @db.VarChar(45)
   description                        String? @db.VarChar(255)
   Admin_id                           Int?
-  opinion                            opinion @relation(fields: [Opinion_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Report_Opinion1")
-  user_report_opinion_Admin_idTouser user?   @relation("report_opinion_Admin_idTouser", fields: [Admin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Report_Opinion_User1")
-  user_report_opinion_User_idTouser  user    @relation("report_opinion_User_idTouser", fields: [User_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Report_User1")
+  opinion                            opinion @relation(fields: [Opinion_id], references: [id], map: "fk_Report_Opinion1")
+  user_report_opinion_Admin_idTouser user?   @relation("report_opinion_Admin_idTouser", fields: [Admin_id], references: [id], onDelete: NoAction, map: "fk_Report_Opinion_User1")
+  user_report_opinion_User_idTouser  user    @relation("report_opinion_User_idTouser", fields: [User_id], references: [id], map: "fk_Report_User1")
 
   @@index([Opinion_id], map: "fk_Report_Opinion1_idx")
   @@index([Admin_id], map: "fk_Report_Opinion_User1_idx")
@@ -180,12 +180,12 @@ model report_opinion {
 }
 
 model saved_event {
-  id             Int        @id
+  id             Int        @id @default(autoincrement())
   status         String     @db.VarChar(20)
   User_id        Int
   Event_Dates_id Int
-  event_date     event_date @relation(fields: [Event_Dates_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Saved_Event_Event_Dates1")
-  user           user       @relation(fields: [User_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_Saved_Event_User1")
+  event_date     event_date @relation(fields: [Event_Dates_id], references: [id], map: "fk_Saved_Event_Event_Dates1")
+  user           user       @relation(fields: [User_id], references: [id], map: "fk_Saved_Event_User1")
 
   @@index([Event_Dates_id], map: "fk_Saved_Event_Event_Dates1_idx")
   @@index([User_id], map: "fk_Saved_Event_User1_idx")
@@ -230,10 +230,10 @@ model user {
   report_opinion_report_opinion_Admin_idTouser report_opinion[] @relation("report_opinion_Admin_idTouser")
   report_opinion_report_opinion_User_idTouser  report_opinion[] @relation("report_opinion_User_idTouser")
   saved_event                                  saved_event[]
-  city                                         city?            @relation(fields: [City_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_User_City1")
-  country                                      country?         @relation(fields: [Country_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_User_Country1")
-  credentials                                  credentials      @relation(fields: [Credentials_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_User_Credentials")
-  state                                        state?           @relation(fields: [State_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_User_State1")
+  city                                         city?            @relation(fields: [City_id], references: [id], map: "fk_User_City1")
+  country                                      country?         @relation(fields: [Country_id], references: [id], map: "fk_User_Country1")
+  credentials                                  credentials      @relation(fields: [Credentials_id], references: [id], onDelete: Cascade, map: "fk_User_Credentials")
+  state                                        state?           @relation(fields: [State_id], references: [id], map: "fk_User_State1")
 
   @@index([City_id], map: "fk_User_City1_idx")
   @@index([Country_id], map: "fk_User_Country1_idx")
