@@ -2,10 +2,11 @@ import axios from '../api/axios';
 import useAuth from './useAuth';
 
 const useRefreshToken = () => {
-    const setAuth = useAuth();
+    const { setAuth } = useAuth();  // Destrukturyzacja obiektu zwróconego przez useAuth
+
     const refresh = async () => {
         try {
-            const response = await axios.post('/refresh', {
+            const response = await axios.post('/refresh', {}, {
                 withCredentials: true  // Enables sending cookies with request
             });
             setAuth(prev => {

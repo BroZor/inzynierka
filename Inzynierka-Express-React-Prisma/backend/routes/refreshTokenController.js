@@ -6,9 +6,12 @@ const prisma = new PrismaClient();
 
 const handleRefreshToken = async (req, res) => {
     const cookies = req.cookies;
-    if (!cookies?.jwt) return res.sendStatus(401); // brak autoryzacji, unauthorized
+    if (!cookies?.jwt) {
+        console.log('No jwt cookie found');
+    return res.sendStatus(401);
+    }// brak autoryzacji, unauthorized
     const refreshToken = cookies.jwt; //pobieramy token z ciasteczek
-
+    console.log('Received refresh token:', refreshToken);
     try {
         // szukamy użytkownika z refreshTokenem
         const foundUser = await prisma.user.findFirst({
