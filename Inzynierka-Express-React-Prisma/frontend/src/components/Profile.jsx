@@ -1,10 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './css/Profile.css';
 import defaultProfilePicture from '../assets/images.jpg'; // Update path as necessary
-import useRefreshToken from '../hooks/useRefreshToken';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
+
 const Profile = ({ userId }) => {
 
-  const refresh = useRefreshToken();
+  const [users, setUsers] = useState();
+const axiosPrivate = useAxiosPrivate();
+
+useEffect(() => {
+  const getUsers = async () => {
+    try {
+      console.log('Attempting to get users with potential expired token...');
+      const response = await axiosPrivate.get('/users');
+      setUsers(response.data || []);
+    } catch (err) {
+      console.log('Error fetching users:', err);
+    }
+  };
+
+  // Initial request
+  getUsers();
+
+  // Force a re-request after token expiration
+  setTimeout(() => {
+    console.log('Waiting for token to expire, then trying to fetch users again...');
+    getUsers();
+  }, 6000); // Wait for 6 seconds (longer than your 4s token expiration)
+}, [axiosPrivate]);
+
+
   // Static profile data for demonstration
   const staticProfile = {
     name: 'JohnDoe',
@@ -60,6 +85,20 @@ const Profile = ({ userId }) => {
 
   return (
     <div className="profile-container">
+
+<p>Users :</p>
+      <div>
+        {Array.isArray(users) && users.length > 0 ? (
+          users.map((user, index) => (
+            <div key={index}>
+              <p>{user.name}</p>
+            </div>
+          ))
+        ) : (
+          <p>No users available.</p>
+        )}
+      </div>
+
       <div className="profile-details">
         <div className="profile-picture">
           <img
@@ -233,7 +272,6 @@ const Profile = ({ userId }) => {
         )}
       </div>
       
-      <button onClick={()=>refresh()}>Refresh</button>
     </div>
   );
 };

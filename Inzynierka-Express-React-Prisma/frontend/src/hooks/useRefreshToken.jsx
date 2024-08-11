@@ -13,7 +13,9 @@ const useRefreshToken = () => {
                 console.log(JSON.stringify(prev)); // Current auth state
                 console.log(response.data.accessToken); // New access token from backend
                 return { ...prev, accessToken: response.data.accessToken }; // Update state with new token
+                
             });
+            console.log(`Refreshed accessToken: ${accessToken}`);
             return response.data.accessToken;
         } catch (error) {
             console.error('Error refreshing token:', error);

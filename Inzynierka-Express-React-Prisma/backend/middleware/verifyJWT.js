@@ -3,7 +3,7 @@ require('dotenv').config();
 
 //weryfikacja poprawności tokenu
 const verifyJWT = (req,res,next) => {
-    const authHeader = req.headers['authorization'];
+    const authHeader = req.headers['Authorization'];
     if(!authHeader) return res.sendStatus(401);
     
     const token = authHeader.split(' ')[1];

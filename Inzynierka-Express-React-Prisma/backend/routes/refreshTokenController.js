@@ -42,9 +42,9 @@ const handleRefreshToken = async (req, res) => {
                         "username": decoded.username 
                     },
                     process.env.ACCESS_TOKEN_SECRET,
-                    { expiresIn: '20s' } // 
+                    { expiresIn: '4s' } // 
                 );
-                console.log(`2nd ${accessToken}`);
+            //    console.log(`2nd ${accessToken}`);
                 res.json({ accessToken });
             }
         );
