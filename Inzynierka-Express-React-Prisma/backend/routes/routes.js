@@ -5,6 +5,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
+const {handleLogout} = require('./logoutController');
 const verifyJWT = require('../middleware/verifyJWT');
 
 router.get('/users', async (req, res) => {
@@ -18,6 +19,7 @@ router.get('/users', async (req, res) => {
 
 router.post('/login', handleLogin);
 router.post('/refresh', handleRefreshToken);
+router.post('/logout',handleLogout);
 
 
 router.get('/countries', verifyJWT, async(req,res)=>{
