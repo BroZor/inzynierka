@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import './css/Profile.css';
 import defaultProfilePicture from '../assets/images.jpg'; // Update path as necessary
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
-
+import {useNavigate, useLocation} from 'react-router-dom'
 const Profile = ({ userId }) => {
 
   const [users, setUsers] = useState();
 const axiosPrivate = useAxiosPrivate();
-
+const navigate = useNavigate();
 useEffect(() => {
   const getUsers = async () => {
     try {
@@ -15,6 +15,7 @@ useEffect(() => {
       const response = await axiosPrivate.get('/users');
       setUsers(response.data || []);
     } catch (err) {
+      navigate('/login');
       console.log('Error fetching users:', err);
     }
   };
