@@ -1,4 +1,3 @@
-/* src/css/Register.css */
 
 /* Kontener formularza */
 .register-container {
@@ -20,6 +19,17 @@
     max-width: 600px; /* Zwiększenie maksymalnej szerokości formularza */
     box-sizing: border-box;
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); /* Głębszy cień formularza */
+}
+.register-form a {
+    color: #ff80ab;
+    text-decoration: none; /* Usuń podkreślenie linków */
+    font-weight: bold; /* Pogrubienie tekstu linków */
+    transition: color 0.3s ease; /* Płynne przejście koloru */
+}
+
+.register-form a:hover {
+    color: #ff4081; /* Inny kolor linków po najechaniu, np. ciemniejszy róż */
+    text-decoration: underline; /* Podkreślenie linków po najechaniu */
 }
 
 /* Stylizacja nagłówków formularza */
@@ -78,6 +88,10 @@
     min-height: 120px; /* Większa minimalna wysokość dla textarea */
 }
 
+
+
+
+
 /* Responsywność */
 @media (max-width: 768px) {
     .register-form {
@@ -91,3 +105,4 @@ form{
     display: flex;
     flex-direction: column;
 }
+
