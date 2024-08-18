@@ -13,6 +13,7 @@ useEffect(() => {
     try {
       console.log('Attempting to get users with potential expired token...');
       const response = await axiosPrivate.get('/users');
+      console.log('Headers sent:', response.config.headers);
       setUsers(response.data || []);
     } catch (err) {
       navigate('/login');
@@ -29,6 +30,7 @@ useEffect(() => {
     getUsers();
   }, 6000); // Wait for 6 seconds (longer than your 4s token expiration)
 }, [axiosPrivate]);
+
 
 
   // Static profile data for demonstration

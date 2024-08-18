@@ -36,7 +36,7 @@ const handleLogin = async (req, res) => {
             const refreshToken = jwt.sign( //czas zalogowania
                 { "username": foundUser.login }, //username w tokenie to login z credentials
                 process.env.REFRESH_TOKEN_SECRET,
-                { expiresIn: '3d' }
+                { expiresIn: '60s' }
             );
 
             try {
@@ -52,8 +52,13 @@ const handleLogin = async (req, res) => {
         
 
           // Set refreshToken as cookie
-          res.cookie('jwt', refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'None', maxAge: 24 * 60 * 60 * 1000 });
-          
+          res.cookie('jwt', refreshToken, { 
+            httpOnly: true, 
+            secure: process.env.NODE_ENV === 'production', 
+            sameSite: 'None', 
+            maxAge: 60 * 1000 // 60sek
+        });
+        
           // Send access token
           console.log('Sending response:', { accessToken });
           res.json({ accessToken });

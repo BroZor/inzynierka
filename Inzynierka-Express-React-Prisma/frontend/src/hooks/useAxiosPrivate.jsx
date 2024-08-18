@@ -18,6 +18,7 @@ const useAxiosPrivate = () =>{
                         //jesli header istnieje to znaczy ze accessToken został odnowniony na bazie refreshtoken(responseIntercept)
                         config.headers['Authorization'] = `Bearer ${auth?.accessToken}`;
                         console.log(`Tutaj jestem w requestIntercept`);
+                        console.log('Adding Authorization header:', config.headers['Authorization']);
                     }
                     return config;
             }, (error) => Promise.reject(error)
