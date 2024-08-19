@@ -42,7 +42,7 @@ const useAxiosPrivate = () =>{
                 if(error?.response?.status === 403 && !prevRequest?.sent){//expired access Token (Forbidden) i request nie został wysłany.
                     prevRequest.sent = true;
                     const newAccessToken = await refresh(); //accessToken expires, then we ask for new one, if we have a living valid RefreshToken(cookie and db comparison)
-                    prevRequest.headers['Authorization'] = `Bearer ${newAccessToken}` //podajemy do header nowy token
+                    prevRequest.headers['Authorization'] = `Bearer ${newAccessToken}`; //podajemy do header nowy token
                     console.log(`Generating new accesstoken: ${newAccessToken}`);
 
                     return axiosPrivate(prevRequest);
