@@ -26,7 +26,7 @@ const handleRefreshToken = async (req, res) => {
         });
 
         if (!foundUser) return res.sendStatus(403); // Zakaz dostępu
-
+        console.log(`znaleziono uzytkownika z refreshTokenem`);
         // Weryfikacja JWT
         jwt.verify( //middleware do zapytan żądań do serwera
             refreshToken,
@@ -42,9 +42,9 @@ const handleRefreshToken = async (req, res) => {
                         "username": decoded.username 
                     },
                     process.env.ACCESS_TOKEN_SECRET,
-                    { expiresIn: '4s' } // 
+                    { expiresIn: '10s' } // 
                 );
-            //    console.log(`2nd ${accessToken}`);
+                console.log(`new accessToken ${accessToken}`);
                 res.json({ accessToken });
             }
         );

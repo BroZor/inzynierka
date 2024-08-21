@@ -13,6 +13,7 @@ const verifyJWT = (req,res,next) => {
         (err,decoded) => { //zwaracamy możliwe errory i zdekodowany token
             if(err) return res.sendStatus(403); //forbidden, invalid token
             req.user = decoded.username; //jesli token jest spoko, to ustawiamy req.user jako decoded.username
+            console.log(`accessToken należy do usera: ${decoded.username}`);
             next();
 
         }

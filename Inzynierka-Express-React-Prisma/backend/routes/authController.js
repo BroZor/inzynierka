@@ -31,7 +31,7 @@ const handleLogin = async (req, res) => {
                     }
                 },
                 process.env.ACCESS_TOKEN_SECRET,
-                { expiresIn: '4s' }
+                { expiresIn: '10s' }
             );
             const refreshToken = jwt.sign( //czas zalogowania
                 { "username": foundUser.login }, //username w tokenie to login z credentials
@@ -60,7 +60,7 @@ const handleLogin = async (req, res) => {
         });
         
           // Send access token
-          console.log('Sending response:', { accessToken });
+          console.log('Sending response: after Login:', { accessToken });
           res.json({ accessToken });
           
           console.log(`User ${foundUser.login} jest zalogowany`)

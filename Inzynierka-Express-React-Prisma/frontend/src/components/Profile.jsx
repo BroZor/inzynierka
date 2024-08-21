@@ -2,34 +2,39 @@ import React, { useEffect, useState } from 'react';
 import './css/Profile.css';
 import defaultProfilePicture from '../assets/images.jpg'; // Update path as necessary
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import useRefreshToken from '../hooks/useRefreshToken';
 import {useNavigate, useLocation} from 'react-router-dom'
 const Profile = ({ userId }) => {
 
   const [users, setUsers] = useState();
 const axiosPrivate = useAxiosPrivate();
 const navigate = useNavigate();
-useEffect(() => {
-  const getUsers = async () => {
-    try {
-      console.log('Attempting to get users with potential expired token...');
-      const response = await axiosPrivate.get('/users');
-      console.log('Headers sent:', response.config.headers);
-      setUsers(response.data || []);
-    } catch (err) {
-      navigate('/login');
-      console.log('Error fetching users:', err);
-    }
-  };
+const refresh = useRefreshToken();
 
-  // Initial request
-  getUsers();
+  useEffect(() => {
+        let isMounted = true;
+        const controller = new AbortController();
 
-  // Force a re-request after token expiration
-  setTimeout(() => {
-    console.log('Waiting for token to expire, then trying to fetch users again...');
-    getUsers();
-  }, 6000); // Wait for 6 seconds (longer than your 4s token expiration)
-}, [axiosPrivate]);
+        const getUsers = async () => {
+            try {
+                const response = await axiosPrivate.get('/users', {
+                    signal: controller.signal
+                });
+                console.log(response.data);
+                isMounted && setUsers(response.data);
+            } catch (err) {
+                console.error(err);
+                navigate('/login', { state: { from: location }, replace: true });
+            }
+        }
+
+        getUsers();
+
+        return () => {
+            isMounted = false;
+           // controller.abort();
+        }
+    }, [axiosPrivate]);
 
 
 
@@ -53,7 +58,7 @@ useEffect(() => {
   };
 
   // Determine if user is logged in
-  const loggedIn = userId ? true : false;
+ const loggedIn = userId ? true : false;
 
   // State management
   const [profile, setProfile] = useState(staticProfile);
@@ -88,7 +93,7 @@ useEffect(() => {
 
   return (
     <div className="profile-container">
-
+<button onClick={()=> refresh()} ></button>
 <p>Users :</p>
       <div>
         {Array.isArray(users) && users.length > 0 ? (
