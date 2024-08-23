@@ -8,3 +8,4 @@ export const Missing = () => {
     <div>Missing</div>
   )
 }
+export default Missing;
