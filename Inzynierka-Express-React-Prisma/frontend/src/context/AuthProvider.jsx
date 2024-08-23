@@ -7,9 +7,9 @@ const AuthContext = createContext({});
 //AuthProvider eksportowany jako dzieci, które będą reprezentować to co jest realnie zagnieżdżone w AuthProvider
 export const AuthProvider = ({children}) => {
     const [auth, setAuth] = useState({});
-
+    const [persist, setPersist] = useState(JSON.parse(localStorage.getItem("persist")) || false);
     return(
-    <AuthContext.Provider value={{auth,setAuth}}>
+        <AuthContext.Provider value={{ auth, setAuth, persist, setPersist }}>
     {children} 
     </AuthContext.Provider>
 

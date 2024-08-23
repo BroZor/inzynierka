@@ -9,6 +9,8 @@ import Profile from './components/Profile';
 import EventList from './components/EventList';
 import CreateEvent from './components/CreateEvent';
 import EventDetail from './components/EventDetail';
+import Logout from './components/Logout';
+import PersistLogin from './components/PersistLogin';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 
@@ -21,11 +23,14 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
 
+<Route element = {<PersistLogin />}>
       <Route element = {<RequireAuth />}> 
         <Route path="/profile" element={<Profile />} />
         <Route path="/events" element={<EventList />} />
         <Route path="/create-event" element={<CreateEvent />} />
+        <Route path="/logout" element={<Logout/>}></Route>
       </Route>
+</Route>
       
         <Route path="/event/:id" element={<EventDetail />} />
       </Routes>
