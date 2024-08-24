@@ -8,7 +8,7 @@ const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
 const verifyJWT = require('../middleware/verifyJWT');
 
-router.get('/users', verifyJWT,async (req, res) => { //verifyJWT rujnuje program
+router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
     try {
       const users = await prisma.user.findMany();
       res.json(users);

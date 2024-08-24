@@ -6,7 +6,7 @@ const RequireAuth = ({allowedRole}) => {
     const location = useLocation();
 
     return( //czy zalogowany to ma dostep
-        auth?.user//czy zalogowany
+        auth?.accessToken//czy zalogowany? jesli mamy accesstoken to znaczy że mamy też refresh token i aktywnie odświeżane tokeny.
         ?<Outlet/>  //dostep do dzieci konkretnej lokacji (np routes w App.jsx objete będą requireAuth i jej dzieci są accessible dla np. zalogowanych uzytkownikow)
         : <Navigate to="/login" state={{from:location}} replace/> //odczytuje gdzie bylismy, wiec przy powrocie wrocimy tam skad przyszlismy
     );
