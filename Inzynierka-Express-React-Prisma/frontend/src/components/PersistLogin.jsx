@@ -20,14 +20,15 @@ const PersistLogin = () => {
                 console.error(err);
             }
             finally {
-                 setIsLoading(false);
+                isMounted && setIsLoading(false); // Sprawdź, czy komponent jest zamontowany przed ustawieniem stanu
             }
         }
+        
 
         // persist added here AFTER tutorial video
         // Avoids unwanted call to verifyRefreshToken
                      // && persist ?
-        !auth?.accessToken  ? verifyRefreshToken() : setIsLoading(false);
+        !auth?.accessToken && persist ? verifyRefreshToken() : setIsLoading(false);
 
         return () => isMounted = false;
     }, [])

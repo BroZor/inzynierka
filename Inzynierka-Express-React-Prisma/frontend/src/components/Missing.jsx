@@ -5,7 +5,7 @@ import React from 'react'
 //komunikat typu "No site found " albo "You got lost. Click this button to go to home page"
 export const Missing = () => {
   return (
-    <div>Missing</div>
+    <div>404 Page Not Found</div>
   )
 }
 export default Missing;
