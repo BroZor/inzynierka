@@ -2,8 +2,19 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import './css/Navbar.css';
-
+import useAuth from '../hooks/useAuth.jsx';
+import { useNavigate } from "react-router-dom";
+import useLogout from "../hooks/useLogout";
 const Navbar = () => {
+  const { auth } = useAuth();
+  const logout = useLogout();
+  const navigate = useNavigate();
+  
+  const signOut = async () =>{
+    await logout();
+    navigate('/');
+  }
+
   return (
     <nav className='navbar'>
       <div className='navbar-left'>
@@ -12,11 +23,19 @@ const Navbar = () => {
 
       <div className='navbar-right'>
         <Link to="/" className="navbar-link">Home</Link>
+        {auth?.accessToken ? (
+          <>
         <Link to="/events" className="navbar-link">Events</Link>
         <Link to="/create-event" className="navbar-link">Create Event</Link>
         <Link to="/profile" className="navbar-link">Profile</Link>
+        <Link className="navbar-link"><button onClick={signOut}>Log out</button></Link>
+        </>)
+        : (
+        <>
         <Link to="/login" className="navbar-link">Login</Link>
         <Link to="/register" className="navbar-link">Register</Link>
+      </>
+        )}
       </div>
     </nav>
   );
