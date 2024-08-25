@@ -18,6 +18,7 @@ const Logout = () => {
     };
 
     logout(); 
+    Navigate('/home')
   }, []);
   return (
     <div>Logging out of Happening...</div>

@@ -9,28 +9,30 @@ const PersistLogin = () => {
     const { auth, persist } = useAuth();
 
     useEffect(() => {
-        let isMounted = true;
 
         //jeśli wykryje refreshToken w ciasteczku, to
         const verifyRefreshToken = async () => {
+            console.log('verifyRefreshToken');
             try {
+                
                 await refresh();
             }
             catch (err) {
                 console.error(err);
             }
             finally {
-                isMounted && setIsLoading(false); // Sprawdź, czy komponent jest zamontowany przed ustawieniem stanu
+                setIsLoading(false); // Sprawdź, czy komponent jest zamontowany przed ustawieniem stanu
             }
         }
         
-
-        // persist added here AFTER tutorial video
-        // Avoids unwanted call to verifyRefreshToken
-                     // && persist ?
-        !auth?.accessToken && persist ? verifyRefreshToken() : setIsLoading(false);
-
-        return () => isMounted = false;
+        console.log(`before refresh ${auth?.accessToken}`);
+        console.log(`warunek ${!auth.accessToken }`);
+        if (!auth?.accessToken ) { //&& persist usuniete
+            verifyRefreshToken();
+        } else {
+            setIsLoading(false);
+        }
+        console.log(`after refresh ${auth?.accessToken}`);
     }, [])
 
     useEffect(() => {
@@ -40,9 +42,7 @@ const PersistLogin = () => {
 
     return (
         <>
-            {!persist
-                ? <Outlet />
-                : isLoading
+            {isLoading
                     ? <p>Loading...</p>
                     : <Outlet />
             }

@@ -32,7 +32,14 @@ const handleRefreshToken = async (req, res) => {
             refreshToken,
             process.env.REFRESH_TOKEN_SECRET,
             (err, decoded) => {
-                if (err || foundUser.credentials.login !== decoded.username) {// username z tokenu to jest login z credentials
+
+                //jeśli refreshtoken jest poprawny i zgadza się z danymi zalogowanego użytkownika
+                if (err || foundUser.credentials.login !== decoded.username) {// czy refreshToken należy do użytkownika, któremu jest przypisany w bazie danych
+                                            //chodzi o to, ze w ciasteczku zakodowane są dane właściciela ciasteczka
+                                            //powiedzmy, że nagle pomiesza się baza danych z polami refreshToken.
+                                            //to nie skończy się to sytuacją, że wejdę na platformę i znajdę się przez przypadek na czyimś koncie. 
+                                            //Bo ciasteczko pomimo, że przypisanie jest do user1, to ma zakodowane w sobie dane user2
+
                     return res.sendStatus(403); // zakaz dostępu forbidden
                 }
 
