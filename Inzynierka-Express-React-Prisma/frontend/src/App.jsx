@@ -14,6 +14,8 @@ import Missing from './components/Missing';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 
+import ResetPassword from './components/ResetPassword';
+
 function App() {
   return (
     <BrowserRouter>
@@ -22,6 +24,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} /> 
 
 <Route element = {<PersistLogin />}>
       <Route element = {<RequireAuth />}> 
@@ -36,7 +39,8 @@ function App() {
     <Route path="*" element = {<Missing/>} />
       </Routes>
     </BrowserRouter>
-  );s
+  );
 }
-//dodac Routes dla admina z allowedRole="admin"
+
 export default App;
+
