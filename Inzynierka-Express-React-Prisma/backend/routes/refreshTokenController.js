@@ -49,7 +49,7 @@ const handleRefreshToken = async (req, res) => {
                         "username": decoded.username 
                     },
                     process.env.ACCESS_TOKEN_SECRET,
-                    { expiresIn: '10s' } // 
+                    { expiresIn: '30s' } // 
                 );
                 console.log(`new accessToken ${accessToken}`);
                 res.json({ accessToken });

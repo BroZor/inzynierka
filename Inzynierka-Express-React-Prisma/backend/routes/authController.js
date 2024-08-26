@@ -31,14 +31,13 @@ const handleLogin = async (req, res) => {
                     }
                 },
                 process.env.ACCESS_TOKEN_SECRET,
-                { expiresIn: '10s' }
+                { expiresIn: '30s' }
             );
             const refreshToken = jwt.sign( //czas zalogowania
                 { "username": foundUser.login }, //username w tokenie to login z credentials
                 process.env.REFRESH_TOKEN_SECRET,
-                { expiresIn: '60s' }
+                { expiresIn: '5d' }
             );
-
             try {
                 await prisma.credentials.update({
                     where: { id: foundUser.id }, // Używamy ID do zlokalizowania rekordu
@@ -56,7 +55,7 @@ const handleLogin = async (req, res) => {
             httpOnly: true, 
             secure: process.env.NODE_ENV === 'production', 
             sameSite: 'None', 
-            maxAge: 60 * 1000 // 60sek
+            maxAge: 60 * 1000 * 60 *24 * 5// 5 dni (1000 bo milisekundy)
         });
         
           // Send access token

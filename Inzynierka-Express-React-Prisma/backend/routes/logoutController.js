@@ -26,7 +26,7 @@ const handleLogout = async (req, res) => {  // Dodano 'async' przed funkcją
             // nie ma takiego użytkownika z takim refreshToken, to należy go wyczyścić z cookies
 
             //jesli blad to dodać "secure:true"
-            res.clearCookie('jwt', { httpOnly: true, sameSite:'None', maxAge: 60 * 1000 }); // załączamy opcje cookie, maxAge, expiration  nie wymagane
+            res.clearCookie('jwt', { httpOnly: true, sameSite:'None', maxAge:  60 * 1000 * 60 *24 * 5 }); // załączamy opcje cookie, maxAge, expiration  nie wymagane
             return res.sendStatus(204);
         }else{
             console.log(`Znaleziono użytkownika ${foundUser.credentials.login}`);
@@ -43,7 +43,7 @@ const handleLogout = async (req, res) => {  // Dodano 'async' przed funkcją
         });
 
         //jesli uzyjemy https to musimy dodać secure: true
-        res.clearCookie('jwt', { httpOnly: true, maxAge: 60 * 1000 }); // Wyczyść cookie
+        res.clearCookie('jwt', { httpOnly: true, maxAge:  60 * 1000 * 60 *24 * 5 }); // Wyczyść cookie
         res.sendStatus(204); // Zwrot statusu 204 (No Content to send back) jako odpowiedź
 
     } catch (err) {
