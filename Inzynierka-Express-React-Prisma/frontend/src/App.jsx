@@ -12,6 +12,8 @@ import EventDetail from './components/EventDetail';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 
+import ResetPassword from './components/ResetPassword';
+
 function App() {
   return (
     <BrowserRouter>
@@ -20,17 +22,25 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} /> 
 
-      <Route element = {<RequireAuth />}> 
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/events" element={<EventList />} />
-        <Route path="/create-event" element={<CreateEvent />} />
-      </Route>
       
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/events" element={<EventList />} />
+          <Route path="/create-event" element={<CreateEvent />} />
+        
+
+        {/* <Route element={<RequireAuth />}>
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/events" element={<EventList />} />
+          <Route path="/create-event" element={<CreateEvent />} />
+        /</Route> */}
+        
         <Route path="/event/:id" element={<EventDetail />} />
       </Routes>
     </BrowserRouter>
-  );s
+  );
 }
-//dodac Routes dla admina z allowedRole="admin"
+
 export default App;
+

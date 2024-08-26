@@ -32,36 +32,36 @@ const Login = () => {
     e.preventDefault();
 
     try {
-        const response = await axios.post('/login', 
-            JSON.stringify({ user, pwd }), 
-            {
-                headers: { 'Content-Type': 'application/json' },
-                withCredentials: true
-            }
-        );
-        console.log(JSON.stringify(response?.data));
-       
-        
-        setAuth({ user, pwd, accessToken: response.data.accessToken });
-        setUser('');
-        setPwd('');
-        setSuccessMsg('Zalogowano'); // ustawienie komunikatu o sukcesie
-        setErrMsg(''); // wyczyszczenie komunikatu o błędzie
-        setTimeout(() => {
-          navigate(from, { replace: true }); // przekierowanie po 2 sekundach
-        }, 2000);
-    } catch (err) {
-        if (!err?.response) {
-            setErrMsg('No server response');
-        } else if (err.response?.status === 400) {
-            setErrMsg('Missing username or password');
-        } else if (err.response?.status === 401) {
-            setErrMsg('Unauthorized');
-        } else {
-            setErrMsg('Login failed');
+      const response = await axios.post('/login',
+        JSON.stringify({ user, pwd }),
+        {
+          headers: { 'Content-Type': 'application/json' },
+          withCredentials: true
         }
+      );
+      console.log(JSON.stringify(response?.data));
 
-        setSuccessMsg(''); // wyczyszczenie komunikatu o sukcesie
+
+      setAuth({ user, pwd, accessToken: response.data.accessToken });
+      setUser('');
+      setPwd('');
+      setSuccessMsg('Zalogowano'); // ustawienie komunikatu o sukcesie
+      setErrMsg(''); // wyczyszczenie komunikatu o błędzie
+      setTimeout(() => {
+        navigate(from, { replace: true }); // przekierowanie po 2 sekundach
+      }, 2000);
+    } catch (err) {
+      if (!err?.response) {
+        setErrMsg('No server response');
+      } else if (err.response?.status === 400) {
+        setErrMsg('Missing username or password');
+      } else if (err.response?.status === 401) {
+        setErrMsg('Unauthorized');
+      } else {
+        setErrMsg('Login failed');
+      }
+
+      setSuccessMsg(''); // wyczyszczenie komunikatu o sukcesie
     }
   };
 
@@ -75,31 +75,35 @@ const Login = () => {
         <h1>Login</h1>
         <form onSubmit={handleSubmit}>
           <label htmlFor="user">Email or Login</label>
-          <input 
-            type="text" 
-            id="user" 
-            name="user" 
+          <input
+            type="text"
+            id="user"
+            name="user"
             ref={userRef}
-            onChange={(e) => setUser(e.target.value)} 
-            value={user} 
-            required 
+            onChange={(e) => setUser(e.target.value)}
+            value={user}
+            required
           />
-          
+
           <label htmlFor="password">Password</label>
-          <input 
-            type="password" 
-            id="password" 
+          <input
+            type="password"
+            id="password"
             name="password"
-            onChange={(e) => setPwd(e.target.value)} 
-            value={pwd} 
-            required 
+            onChange={(e) => setPwd(e.target.value)}
+            value={pwd}
+            required
           />
-          
+
           <button type="submit">Login</button>
         </form>
         <p className="register-link">
           Don't have an account? <Link to="/register">Register</Link>
         </p>
+        <p className="forgot-password-link">
+          Forgot your password? <Link to="/reset-password">Reset it here</Link>
+        </p>
+
       </div>
     </div>
   );

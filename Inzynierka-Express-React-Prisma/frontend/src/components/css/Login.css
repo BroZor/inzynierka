@@ -1,4 +1,3 @@
-/* src/css/Login.css */
 
 /* Kontener formularza logowania */
 .login-container {
@@ -69,6 +68,21 @@
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); 
     transform: scale(1.05); /* Lekki efekt powiększenia przy najechaniu */
 }
+
+
+.login-form a {
+    color: #ff80ab;
+    text-decoration: none; /* Usuń podkreślenie linków */
+    font-weight: bold; /* Pogrubienie tekstu linków */
+    transition: color 0.3s ease; /* Płynne przejście koloru */
+}
+
+.login-form a:hover {
+    color: #ff4081; /* Inny kolor linków po najechaniu, np. ciemniejszy róż */
+    text-decoration: underline; /* Podkreślenie linków po najechaniu */
+}
+
+
 
 /* Responsywność */
 @media (max-width: 768px) {
