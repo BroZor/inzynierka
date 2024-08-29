@@ -3,6 +3,7 @@ import './css/Login.css';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../hooks/useAuth.jsx';
 import axios from '../api/axios.jsx';
+import Joi from 'joi';
 
 const Login = () => {
 
@@ -17,8 +18,11 @@ const Login = () => {
 
   const [user, setUser] = useState('');
   const [pwd, setPwd] = useState('');
+  const [errors, setErrors] = useState({});
   const [errMsg, setErrMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState(''); // stan do przechowywania komunikatu o sukcesie
+
+
 
   useEffect(() => {
     userRef.current.focus();
@@ -28,8 +32,34 @@ const Login = () => {
     setErrMsg(''); // przy zmianie usuwa błędne komunikaty
   }, [user, pwd]);
 
+ //validate data
+ 
+ const schema = Joi.object({
+  user: Joi.string().required().messages({
+    'string.empty': 'Username is required'
+  }),
+  pwd: Joi.string().required().messages({
+    'string.empty': 'Password is required'
+  })
+});
+
+const validate = () => {
+  const result = schema.validate({ user, pwd }, { abortEarly: false });
+  if (!result.error) return null;
+
+  const errorData = {};
+  result.error.details.forEach((error) => {
+    errorData[error.path[0]] = error.message;
+  });
+
+  return errorData;
+};
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = validate();
+    setErrors(errors || {});
+    if (errors) return;
 
     try {
       const response = await axios.post('/login',
@@ -65,15 +95,18 @@ const Login = () => {
     }
   };
 
+  
+
   return (
     <div className="login-container">
+      
+      <div className="login-form">
       <section>
         {errMsg && <p ref={errRef} className="errmsg">{errMsg}</p>}
         {successMsg && <p className="successmsg">{successMsg}</p>}
       </section>
-      <div className="login-form">
         <h1>Login</h1>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}  noValidate>
           <label htmlFor="user">Email or Login</label>
           <input
             type="text"
@@ -84,7 +117,7 @@ const Login = () => {
             value={user}
             required
           />
-
+          {errors.user && <p className="errmsg">{errors.user}</p>}
           <label htmlFor="password">Password</label>
           <input
             type="password"
@@ -94,7 +127,7 @@ const Login = () => {
             value={pwd}
             required
           />
-
+          {errors.pwd && <p className="errmsg">{errors.pwd}</p>}
           <button type="submit">Login</button>
         </form>
         <p className="register-link">
