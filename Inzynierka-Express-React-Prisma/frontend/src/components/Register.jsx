@@ -1,183 +1,286 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import './css/Register.css';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import Joi from 'joi';
+
 const Register = () => {
-   //pola formularza
-   const [name,setName] = useState();
-   const [surname,setSurname] = useState();
-   const [login,setLogin] = useState();
-   const [email,setEmail] = useState();
-   const [password, setPassword] = useState();
-   const [username, setUsername] = useState();
-   const [birthdate, setBirthdate] = useState();
-  const [errMsg,setErrMsg] = useState();
-  const [countries, setCountries] = useState([])
-  const [states, setStates] = useState([])
-  const [cities, setCities] = useState([])
-  const [selectedCountry, setSelectedCountry] = useState(null)
-  const [selectedState,setSelectedState] = useState(null);
-  const [selectedCity,setSelectedCity] = useState(null);
-  
- 
+  const [firstname, setFirstname] = useState('');
+  const [surname, setSurname] = useState('');
+  const [login, setLogin] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [birthdate, setBirthdate] = useState('');
+  const [errMsg, setErrMsg] = useState('');
+  const [countries, setCountries] = useState([]);
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedState, setSelectedState] = useState(null);
+  const [selectedCity, setSelectedCity] = useState(null);
 
+  //error messages for inputs validation
+  const [errors, setErrors] = useState({});
 
+  const errRef = useRef();
 
-  
-  
-  useEffect(()=>{
-    const getCountries = async () =>{
-      try{
-        const res = await axios.get('http://localhost:3000/countries')
-        setCountries(res.data)
-        
-      }catch(error){
-        console.error("couldn't get countries: ",error);
+  useEffect(() => {
+    const getCountries = async () => {
+      try {
+        const res = await axios.get('http://localhost:3000/countries');
+        setCountries(res.data);
+      } catch (error) {
+        console.error("Couldn't get countries: ", error);
+        setErrMsg('Could not load countries.');
       }
-    } 
+    };
     getCountries();
-  },[]);
+  }, []);
+
+  useEffect(() => {
+    console.log('Selected Country:', selectedCountry);
   
-  useEffect(()=>{
     const getStates = async () => {
-      if(selectedCountry){
-        try{
-          const res = await axios.get('http://localhost:3000/states',
-            {params:{
-              country: selectedCountry
-            }}
-          )
-          setStates(res.data)
-        }catch(error){
-          console.error("couldn't get states: ",error);
+      if (selectedCountry) {
+        try {
+          const res = await axios.get('http://localhost:3000/states', {
+            params: {
+              country: selectedCountry,
+            },
+          });
+          setStates(res.data);
+        } catch (error) {
+          console.error("Couldn't get states: ", error);
+          setErrMsg('Could not load states.');
         }
       }
-    }
+    };
     getStates();
-  },[selectedCountry]);
-  useEffect(()=>{
+  }, [selectedCountry]);
+
+  useEffect(() => {
     const getCities = async () => {
-      if(selectedState){
-        try{
-          const res = await axios.get('http://localhost:3000/cities',
-            {params:{
-              state: selectedState
-            }}
-          )
-          setCities(res.data)
-        }catch(error){
-          console.error("couldn't get cities: ",error);
+      if (selectedState) {
+        try {
+          const res = await axios.get('http://localhost:3000/cities', {
+            params: {
+              state: selectedState,
+            },
+          });
+          setCities(res.data);
+        } catch (error) {
+          console.error("Couldn't get cities: ", error);
+          setErrMsg('Could not load cities.');
         }
       }
-    }
+    };
     getCities();
-  },[selectedState]);
+  }, [selectedState]);
+
+
+  const schema = Joi.object({
+    firstname: Joi.string().required().messages({
+      'string.empty': 'Firstname is required'
+    }),
+    surname: Joi.string().required().messages({
+      'string.empty': 'Surname is required'
+    }),
+    login: Joi.string().min(5).required().messages({
+      'string.empty': 'Login is required',
+      'string.min': 'Login must be at least 5 characters long'
+    }),
+    password: Joi.string().required().messages({
+      'string.empty': 'Password is required'
+    }),
+    email: Joi.string().email({ tlds: { allow: false } }).required().messages({
+      'string.empty': 'Email is required',
+      'string.email': 'Email must be valid'
+    }),
+    name: Joi.string().required().messages({
+      'string.empty': 'Name (Username) is required'
+    })
+  });
+
+  const validate = () => {
+    const result = schema.validate(firstname,surname,login,password,email,name, { abortEarly: false });
+    if (!result.error) return null;
   
+    const errorData = {};
+    result.error.details.forEach((error) => {
+      errorData[error.path[0]] = error.message;
+    });
+  
+    return errorData;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    /* //walidacja
-    const errors = validate();
+    setErrMsg(''); 
+  /*  const errors = validate();
     setErrors(errors || {});
-    if (errors) return;
-    */
-   try{
-      const response = await axios.post('http://localhost:3000/register', 
-        JSON.stringify({name,surname,login,password,email,username,birthdate,selectedCountry,selectedState,selectedCity}),
+    if (errors) return; */
+
+    try {
+      const response = await axios.post(
+        'http://localhost:3000/register',
+        JSON.stringify({
+          firstname,
+          surname,
+          login,
+          password,
+          email,
+          name,
+          birthdate,
+          Country_id: selectedCountry,
+          City_id: selectedCity,
+          State_id: selectedState,
+        }),
         {
           headers: { 'Content-Type': 'application/json' },
-          withCredentials: true
+          withCredentials: true,
         }
       );
       console.log(JSON.stringify(response?.data));
-   }catch(err){
-    if (!err?.response) {
-      setErrMsg('No server response');
-    } else if (err.response?.status === 400) {
-      setErrMsg('Missing username or password');
-    } else if (err.response?.status === 401) {
-      setErrMsg('Unauthorized');
-    } else {
-      setErrMsg('Register failed');
+      // Możesz przekierować użytkownika na inną stronę po pomyślnej rejestracji.
+    } catch (err) {
+      if (!err?.response) {
+        setErrMsg('No server response');
+      } else if (err.response?.status === 400) {
+        setErrMsg(err.response.data || 'Invalid request'); // Backend może zwrócić dokładniejszą wiadomość
+      } else if (err.response?.status === 401) {
+        setErrMsg('Unauthorized');
+      } else if (err.response?.status === 409) {
+        setErrMsg('Username or email already exists');
+      } else {
+        setErrMsg('Registration failed');
+      }
+      errRef.current.focus(); // Skupienie na błędzie
     }
-   }
+  };
 
-  }
-
-
-  return (
+    return (
     <div className="register-container">
       <div className="register-form">
         <h1>Register</h1>
-        <form onSubmit={handleSubmit} >
-          <label htmlFor='name'>Name*</label>
-          <input type="text" id="name" name="name"
-           onChange={e=> {setName(e.target.value)}}
-            required />
+        {errMsg && <p ref={errRef} className="errmsg">{errMsg}</p>}
+        <form onSubmit={handleSubmit} noValidate>
+          <label htmlFor="firstname">First Name*</label>
+          <input
+            type="text"
+            id="firstname"
+            name="firstname"
+            onChange={(e) => setFirstname(e.target.value)}
+            required
+          />
+          {errors.firstname && <p className="error">{errors.firstname}</p>}
 
-          <label htmlFor='surname'>Surname*</label>
-          <input type="text" id="surname" name="surname" 
-           onChange={e=> {setSurname(e.target.value)}}
-           required />
+          <label htmlFor="surname">Surname*</label>
+          <input
+            type="text"
+            id="surname"
+            name="surname"
+            onChange={(e) => setSurname(e.target.value)}
+            required
+          />
+          {errors.surname && <p className="error">{errors.surname}</p>}
 
           <label htmlFor="login">Login*</label>
-          <input type="text" id="login" name="login"
-            onChange={e=> {setLogin(e.target.value)}}
-             required />
-          
+          <input
+            type="text"
+            id="login"
+            name="login"
+            onChange={(e) => setLogin(e.target.value)}
+            required
+          />
+          {errors.login && <p className="error">{errors.login}</p>}
+
           <label htmlFor="email">Email*</label>
-          <input type="email" id="email" name="email" 
-            onChange={e=> {setEmail(e.target.value)}}
-            required />
-          
+          <input
+            type="email"
+            id="email"
+            name="email"
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          {errors.email && <p className="error">{errors.email}</p>}
+
           <label htmlFor="password">Password*</label>
-          <input type="password" id="password" name="password" 
-            onChange={e=> {setPassword(e.target.value)}}
-            required />
-          
-          <label htmlFor="username">Username*</label>
-          <input type="text" id="username" name="username" 
-           onChange={e=> {setUsername(e.target.value)}}
-           required 
-         />
+          <input
+            type="password"
+            id="password"
+            name="password"
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          {errors.password && <p className="error">{errors.password}</p>}
+
+          <label htmlFor="name">Username*</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          {errors.name && <p className="error">{errors.name}</p>}
 
           <label htmlFor="birthdate">Birthdate*</label>
-          <input type="date" id="birthdate" name="birthdate" 
-           onChange={e=>{
-            setBirthdate(e.target.value)
-          }}
-          required />
+          <input
+            type="date"
+            id="birthdate"
+            name="birthdate"
+            onChange={(e) => setBirthdate(e.target.value)}
+            required
+          />
 
           <label htmlFor="country">Country</label>
-          <select id="country" name="selectedCountry"
-            onChange={e=>{
-              setSelectedCountry(e.target.value)
+          <select
+            id="country"
+            name="selectedCountry"
+            onChange={(e) => {
+              setSelectedCountry(e.target.value);
             }}
           >
-            {countries.map((item,i)=>(
-              <option value={i+1}>{item.name}</option>
+            <option value="">Select Country</option>
+            {countries.map((item, i) => (
+              <option key={i} value={item.id}>
+                {item.name}
+              </option>
             ))}
           </select>
+
           <label htmlFor="state">State</label>
-          <select id="state" name="selectedState"
-            onChange={e=>{
-              setSelectedState(e.target.value)
+          <select
+            id="state"
+            name="selectedState"
+            onChange={(e) => {
+              setSelectedState(e.target.value);
             }}
           >
-            {states.map((item,i)=>(
-              <option value={item.id}>{item.name}</option>
+            <option value="">Select State</option>
+            {states.map((item, i) => (
+              <option key={i} value={item.id}>
+                {item.name}
+              </option>
             ))}
           </select>
 
           <label htmlFor="city">City</label>
-          <select id="city" name="selectedCity"
+          <select
+            id="city"
+            name="selectedCity"
             value={selectedCity}
-            onChange={e=>{
-              setSelectedCity(e.target.value)
-              console.log(selectedCity)
+            onChange={(e) => {
+              setSelectedCity(e.target.value);
+              console.log(selectedCity);
             }}
           >
-            {cities.map((item,i)=>(
-              <option value={item.id}>{item.name}</option>
+            <option value="">Select City</option>
+            {cities.map((item, i) => (
+              <option key={i} value={item.id}>
+                {item.name}
+              </option>
             ))}
           </select>
 
@@ -189,6 +292,5 @@ const Register = () => {
       </div>
     </div>
   );
-}
-
+};
 export default Register;

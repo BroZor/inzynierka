@@ -2,12 +2,14 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const bcrypt = require('bcrypt');
 const handleRegister = async (req, res) => {
-        const {login,password,email,name,firstname,surname,birthdate,Country_id: country,City_id: city,State_id: state} = req.body;
+        const {firstname,surname,login,password,email,name,birthdate,Country_id,City_id,State_id} = req.body;
         console.log(req.body);
         console.log(login);
-      
+        if((!firstname || !surname || !login || !password || !email || !name || !birthdate )){
+          return res.status(400).send('Missing required fields!');
+        }
         try {
-    
+          
           const existingLogin = await prisma.credentials.findUnique({ where: { login } });
           if (existingLogin) {
             return res.status(400).send('Login already exists!');
@@ -56,26 +58,26 @@ const handleRegister = async (req, res) => {
             status_changed_at: date
           };
       
-          if (city) {
+          if (City_id) {
             userData.city = {
               connect: {
-                id: city
+                id: parseInt(City_id)
               }
             };
           }
       
-          if (state) {
+          if (State_id) {
             userData.state = {
               connect: {
-                id: state
+                id: parseInt(State_id)
               }
             };
           }
       
-          if (country) {
+          if (Country_id) {
             userData.country = {
               connect: {
-                id: country
+                id: parseInt(Country_id)
               }
             };
           }

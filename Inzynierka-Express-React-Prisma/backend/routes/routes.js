@@ -24,14 +24,7 @@ router.post('/logout',handleLogout);
 router.post('/register', handleRegister);
 
 
-router.get('/countries', async(req,res)=>{
-  try{
-    const countries = await prisma.country.findMany({select: {name:true}});
-    res.json(countries);
-  }catch(error){
-    res.status(500).json({error: "Could not fetch countries"});
-  }
-});
+
 
 router.post('/event/save',async(req,res)=>{
   try{
@@ -137,34 +130,48 @@ router.get('/event/filter',async(req,res)=>{
   }
 });
 
-router.get('/states',async(req,res)=>{
+
+router.get('/countries', async(req,res)=>{
   try{
-    const country = Number(req.query.country);
-    console.log(country);
-  
-    const states = await prisma.state.findMany({where: {Country_id: country}},{select: {name:true}});
-    console.log(states)
-    res.json(states);
+    const countries = await prisma.country.findMany({select: {id:true,name:true}});
+    res.json(countries);
   }catch(error){
-    console.log(error)
-    res.status(500).json({error: "Could not fetch States"});
+    res.status(500).json({error: "Could not fetch countries"});
   }
 });
 
-router.get('/cities',async(req,res)=>{
-  try{
+router.get('/states', async (req, res) => {
+  try {
+    const country = Number(req.query.country); 
+    console.log(country);
+  
+    const states = await prisma.state.findMany({
+      where: { Country_id: country },
+      select: { id: true, name: true } 
+    });
+    res.json(states);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Could not fetch States" });
+  }
+});
+
+
+router.get('/cities', async (req, res) => {
+  try {
     const state = Number(req.query.state);
     console.log(state);
   
-    const cities = await prisma.city.findMany({where: {State_id: state}},{select: {name:true}});
-    console.log(cities)
+    const cities = await prisma.city.findMany({
+      where: { State_id: state },
+      select: { id: true, name: true }
+    });
     res.json(cities);
-  }catch(error){
-    console.log(error)
-    res.status(500).json({error: "Could not fetch Cities"});
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Could not fetch Cities" });
   }
 });
-
 
 
 
