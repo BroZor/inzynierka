@@ -36,7 +36,7 @@ const Login = () => {
  
  const schema = Joi.object({
   user: Joi.string().required().messages({
-    'string.empty': 'Username is required'
+    'string.empty': 'Email or Login is required'
   }),
   pwd: Joi.string().required().messages({
     'string.empty': 'Password is required'

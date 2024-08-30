@@ -13,20 +13,27 @@ import PersistLogin from './components/PersistLogin';
 import Missing from './components/Missing';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
+import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
 
 import ResetPassword from './components/ResetPassword';
+
+//zakazać zalogowanemu uzytkownikowi dostep do /register /login /reset-password
 
 function App() {
   return (
     <BrowserRouter>
       <Navbar />
       <Routes>
+      <Route element = {<PersistLogin />}>
         <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/reset-password" element={<ResetPassword />} /> 
 
-<Route element = {<PersistLogin />}>
+        
+        <Route element={<RedirectIfAuthenticated />}>
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<ResetPassword />} /> 
+        </Route>
+
       <Route element = {<RequireAuth />}> 
         <Route path="/profile" element={<Profile />} />
         <Route path="/events" element={<EventList />} />
