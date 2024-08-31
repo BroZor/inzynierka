@@ -103,7 +103,7 @@ const Register = () => {
   });
 
   const validate = () => {
-    const result = schema.validate(firstname,surname,login,password,email,name, { abortEarly: false });
+    const result = schema.validate({firstname,surname,login,password,email,name}, { abortEarly: false });
     if (!result.error) return null;
   
     const errorData = {};
@@ -117,9 +117,9 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrMsg(''); 
-  /*  const errors = validate();
+    const errors = validate();
     setErrors(errors || {});
-    if (errors) return; */
+    if (errors) return; 
 
     try {
       const response = await axios.post(
@@ -142,12 +142,14 @@ const Register = () => {
         }
       );
       console.log(JSON.stringify(response?.data));
-      // Możesz przekierować użytkownika na inną stronę po pomyślnej rejestracji.
+      
+        
+
     } catch (err) {
       if (!err?.response) {
         setErrMsg('No server response');
       } else if (err.response?.status === 400) {
-        setErrMsg(err.response.data || 'Invalid request'); // Backend może zwrócić dokładniejszą wiadomość
+        setErrMsg(err.response.data || 'Invalid request'); 
       } else if (err.response?.status === 401) {
         setErrMsg('Unauthorized');
       } else if (err.response?.status === 409) {
@@ -155,7 +157,7 @@ const Register = () => {
       } else {
         setErrMsg('Registration failed');
       }
-      errRef.current.focus(); // Skupienie na błędzie
+      errRef.current.focus(); 
     }
   };
 
