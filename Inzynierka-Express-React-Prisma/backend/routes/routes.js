@@ -17,7 +17,7 @@ router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
       res.status(500).json({ error: 'Could not fetch users' });
     }
   });
-
+router.post('/profile',verifyJWT,handleProfileInfo);
 router.post('/login', handleLogin);
 router.get('/refresh', handleRefreshToken);
 router.post('/logout',handleLogout);
