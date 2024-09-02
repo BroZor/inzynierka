@@ -12,10 +12,16 @@ const handleProfileInfo = async (req, res) => {
                 credentials:{
                     login:user
                 }
+            },
+            include: {
+                credentials: true // Pobieramy również dane logowania
             }
-        })
+        });
+    } catch (err) {
+        console.error(err);
+        res.sendStatus(500); // W przypadku błędu serwera zwróć status 500
     }
    
-}
+};
 
 module.exports = { handleProfileInfo };
