@@ -4,7 +4,7 @@ const { PrismaClient } = require('@prisma/client'); //musi się podłączyć do 
 const prisma = new PrismaClient(); //instancja prismy na to działanie. Tworzy połączenie z bazą
 
 const handleProfileInfo = async (req, res) => {
-    const { user, pwd } = req.body;
+    const { user} = req.body;
 
     try{
         await prisma.credentials.findFirst({
