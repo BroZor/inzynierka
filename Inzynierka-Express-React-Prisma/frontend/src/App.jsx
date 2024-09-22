@@ -11,6 +11,8 @@ import CreateEvent from './components/CreateEvent';
 import EventDetail from './components/EventDetail';
 import PersistLogin from './components/PersistLogin';
 import Missing from './components/Missing';
+import Reports from './components/Reports';
+import ReportDetails from './components/ReportDetails';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
@@ -40,6 +42,9 @@ function App() {
         <Route path="/create-event" element={<CreateEvent />} />
 
         <Route path="/event/:id" element={<EventDetail />} />
+
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/reports/:id" element={<ReportDetails />} />
       </Route>
 </Route>
 

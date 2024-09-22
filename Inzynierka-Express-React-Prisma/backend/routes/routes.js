@@ -17,7 +17,7 @@ router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
       res.status(500).json({ error: 'Could not fetch users' });
     }
   });
-router.post('/profile',verifyJWT,handleProfileInfo);
+//router.post('/profile',verifyJWT,handleProfileInfo);
 router.post('/login', handleLogin);
 router.get('/refresh', handleRefreshToken);
 router.post('/logout',handleLogout);
@@ -310,6 +310,37 @@ router.get('/events', async (req, res) => {
   } catch (err) {
     console.error('Error fetching events:', err);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
+//admin side of things
+router.get('/reports', async (req, res) => {
+  try {
+    const reports = await prisma.report_event.findMany();
+    res.json(reports); // Zwracamy dane w formacie JSON
+  } catch (error) {
+    console.error('Błąd podczas pobierania raportów:', error);
+    res.status(500).json({ error: 'Błąd serwera' }); // Zwracamy błąd jako JSON
+  }
+});
+
+router.get('/reports/:id', async (req, res) => {
+  const reportId = parseInt(req.params.id);
+  
+  try {
+    const report = await prisma.report_event.findUnique({
+      where: { id: reportId }
+    });
+
+    if (report) {
+      res.json(report);
+    } else {
+      res.status(404).json({ error: 'Nie znaleziono raportu' });
+    }
+  } catch (error) {
+    console.error('Błąd podczas pobierania raportu:', error);
+    res.status(500).json({ error: 'Błąd serwera' });
   }
 });
 
