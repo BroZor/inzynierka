@@ -174,35 +174,7 @@ router.get('/cities', async (req, res) => {
 });
 
 
-
-  router.post('/addevent',  async (req, res) => {
-    const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, eventImages } = req.body;
-
-    try {
-        const user = await prisma.user.findUnique({ where: { name: UserName } });
-
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-
-        
-        const newEvent = await prisma.event.create({ //utworzenie eventu
-            data: {
-                name: eventName,
-                description,
-                status,
-                tags,
-                website,
-                ticket_cost,
-                User_id: user.id, //powiązanie z organizatorem wydarzenia
-
-                Country_id,
-                State_id,
-                City_id,
-            },
-        });
-
-        //UWAGA UWAGA
+//UWAGA UWAGA
         //Promise.all() jest dobre gdy potrzebujemy wszystkich promises spełnionych! (Wszystko albo nic)
 
         //ale Promise.all() jest ryzykowne!!!! (realizacja wielu Promises po kolei np. w pętli) 
@@ -214,66 +186,122 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
-
-
-
-        //Bierzemy categories. Mapuje dla każdej kategorii, topika, daty, obrazków
-         if (categories && categories.length > 0) {
-      const categoryPromises = categories.map(async (categoryId) => {
-        await prisma.event_category.create({
-          data: {
-            Event_id: newEvent.id,
-            Category_id: categoryId,
-          },
-        });
-      });
-      await Promise.all(categoryPromises);
-    }
-
-    if (topics && topics.length > 0) {
-      const topicPromises = topics.map(async (topicId) => {
-        await prisma.event_topic.create({
-          data: {
-            Event_id: newEvent.id,
-            Topic_id: topicId,
-          },
-        });
-      });
-      await Promise.all(topicPromises);
-    }
-
-
-        if (eventDates && eventDates.length > 0) {
-            const datePromises = eventDates.map(async (date) => {
-                await prisma.event_date.create({
-                    data: {
-                        date: new Date(date),
-                        Event_id: newEvent.id,
-                    },
-                });
+router.post('/addevent', async (req, res) => {
+          const {
+            eventName,
+            description,
+            status,
+            tags,
+            website,
+            ticket_cost,
+            UserName,
+            Country_id,
+            State_id,
+            City_id,
+            topics,
+            categories,
+            eventDates,
+            eventImages
+          } = req.body;
+        
+          try {
+            // Znalezienie użytkownika
+            const user = await prisma.user.findUnique({ where: { name: UserName } });
+        
+            if (!user) {
+              return res.status(404).json({ message: 'User not found' });
+            }
+        
+            // Utworzenie eventu
+            const newEvent = await prisma.event.create({
+              data: {
+                name: eventName,
+                description,
+                status,
+                tags,
+                website,
+                ticket_cost,
+                User_id: user.id, // powiązanie z organizatorem wydarzenia
+                Country_id,
+                State_id,
+                City_id,
+              },
             });
-            await Promise.all(datePromises);
-        }
-
-/* // powinno odbyć się tutaj zapisanie obrazków do
-        if (eventImages && eventImages.length > 0) {
-            const imagePromises = eventImages.map(async (imagePath) => {
-                await prisma.event_image.create({
+        
+            // Obsługa kategorii
+            if (categories && categories.length > 0) {
+              const categoryPromises = categories.map(async (categoryId) => {
+                try {
+                  await prisma.event_category.create({
                     data: {
-                        image_path: imagePath,
-                        Event_id: newEvent.id,
+                      Event_id: newEvent.id,
+                      Category_id: categoryId,
                     },
-                });
-            });
-            await Promise.all(imagePromises);
-        }
-*/
-        res.status(201).json({ message: 'Event created successfully', event: newEvent });
-    } catch (err) {
-        console.error('Error creating event:', err);
-        res.status(500).json({ message: 'Server error', error: err });
-    }
-});
+                  });
+                } catch (error) {
+                  console.error('Error adding category:', error);
+                }
+              });
+              await Promise.allSettled(categoryPromises);
+            }
+        
+            // Obsługa tematów
+            if (topics && topics.length > 0) {
+              const topicPromises = topics.map(async (topicId) => {
+                try {
+                  await prisma.event_topic.create({
+                    data: {
+                      Event_id: newEvent.id,
+                      Topic_id: topicId,
+                    },
+                  });
+                } catch (error) {
+                  console.error('Error adding topic:', error);
+                }
+              });
+              await Promise.allSettled(topicPromises);
+            }
+        
+            // Obsługa dat wydarzenia
+            if (eventDates && eventDates.length > 0) {
+              const datePromises = eventDates.map(async (date) => {
+                try {
+                  await prisma.event_date.create({
+                    data: {
+                      date: new Date(date),
+                      Event_id: newEvent.id,
+                    },
+                  });
+                } catch (error) {
+                  console.error('Error adding event date:', error);
+                }
+              });
+              await Promise.allSettled(datePromises);
+            }
+        
+            // Obsługa obrazów wydarzenia (jeśli potrzebne)
+            if (eventImages && eventImages.length > 0) {
+              const imagePromises = eventImages.map(async (image) => {
+                try {
+                  await prisma.event_image.create({
+                    data: {
+                      url: image,
+                      Event_id: newEvent.id,
+                    },
+                  });
+                } catch (error) {
+                  console.error('Error adding event image:', error);
+                }
+              });
+              await Promise.allSettled(imagePromises);
+            }
+        
+            res.status(201).json({ message: 'Event created successfully', event: newEvent });
+          } catch (err) {
+            console.error('Error creating event:', err);
+            res.status(500).json({ message: 'Server error', error: err });
+          }
+        });
 
 
 //narazie z chata dla zarysu bo zastanawiam sie ze składnią prisma, "some"
