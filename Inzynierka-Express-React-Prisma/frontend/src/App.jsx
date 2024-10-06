@@ -11,8 +11,6 @@ import CreateEvent from './components/CreateEvent';
 import EventDetail from './components/EventDetail';
 import PersistLogin from './components/PersistLogin';
 import Missing from './components/Missing';
-import Reports from './components/Reports';
-import ReportDetails from './components/ReportDetails';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
@@ -30,6 +28,7 @@ function App() {
           <Route path="/" element={<Home />} />
 
 
+<<<<<<< HEAD
           <Route element={<RedirectIfAuthenticated />}>
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
@@ -40,6 +39,11 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/events" element={<EventList />} />
             <Route path="/create-event" element={<CreateEvent />} />
+=======
+        <Route path="/event/:id" element={<EventDetail />} />
+      </Route>
+</Route>
+>>>>>>> parent of 09a692f (event reports)
 
             <Route path="/event/:id" element={<EventDetail />} />
 
