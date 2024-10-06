@@ -1,108 +1,126 @@
+/* Ogólne ustawienia */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;    
+    background-color: #121212; 
+    color: #e0e0e0; 
+    overflow-x: hidden; /* Zapobiega przewijaniu w poziomie */
+}
 
-/* Kontener formularza */
 .register-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: calc(100vh - 60px); /* Odejmij wysokość nawigacji */
-    background-color: #0e0e0e; /* Ciemne tło dla strony rejestracji */
-    padding: 20px;
+    min-height: calc(100vh - 120px); /* Zmniejszenie wysokości formularza o wysokość paska menu i stopki */
+    padding: 20px; /* Zwiększenie paddingu */
+    padding-top: 80px; /* Odstęp od góry, aby nie nachodził na navbar */
     box-sizing: border-box;
 }
 
-/* Stylizacja formularza rejestracji */
 .register-form {
-    background-color: #1a1a1a; /* Ciemniejsze tło dla formularza */
-    border-radius: 12px; /* Zaokrąglone rogi formularza */
-    padding: 30px;
+    background-color: #1a1a1a;
+    border-radius: 12px;
+    padding: 40px;
     width: 100%;
-    max-width: 600px; /* Zwiększenie maksymalnej szerokości formularza */
+    max-width: 800px;
     box-sizing: border-box;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); /* Głębszy cień formularza */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
+
+/* Układ grup obok siebie dla par pól */
+.input-group {
+    display: flex;
+    gap: 20px;
+    width: 100%; /* Upewnij się, że grupa zajmuje całą szerokość */
+}
+
+/* Dostosowanie marginesów w formularzu, aby uniknąć nachodzenia */
+.register-form label {
+    margin-top: 10px; /* Dodanie górnego marginesu do etykiet */
+}
+
+/* Styl dla każdego pola input */
+.register-form input,
+.register-form select,
+.register-form textarea {
+    padding: 14px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #262626;
+    color: #e0e0e0;
+    width: 100%;
+}
+
+/* Styl dla przycisku */
+.register-form button {
+    background: linear-gradient(135deg, #ff4081, #ff80ab);
+    border: none;
+    color: #fff;
+    padding: 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 18px;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.register-form button:hover {
+    background: linear-gradient(135deg, #ff80ab, #ff4081);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    transform: scale(1.05);
+}
+
+/* Styl dla błędów */
+.error {
+    color: #ff4d4d;
+    margin-top: 3px; 
+    margin-bottom: 5px; 
+    font-size: 0.9rem;
+}
+
+/* Nagłówki */
+.register-form h1 {
+    margin-bottom: 30px;
+    color: #d3a4e4;
+    font-size: 2.5rem;
+    text-align: center;
+}
+
+/* Styl dla linków */
 .register-form a {
     color: #ff80ab;
-    text-decoration: none; /* Usuń podkreślenie linków */
-    font-weight: bold; /* Pogrubienie tekstu linków */
-    transition: color 0.3s ease; /* Płynne przejście koloru */
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s ease;
 }
 
 .register-form a:hover {
-    color: #ff4081; /* Inny kolor linków po najechaniu, np. ciemniejszy róż */
-    text-decoration: underline; /* Podkreślenie linków po najechaniu */
+    color: #ff4081;
+    text-decoration: underline;
 }
 
-/* Stylizacja nagłówków formularza */
-.register-form h1 {
-    margin-bottom: 20px;
-    color: #d3a4e4; /* Jasny fioletowy kolor nagłówka */
-    font-size: 2.5rem; /* Większy rozmiar czcionki nagłówka */
-    text-align: center; /* Wyśrodkowanie nagłówka */
+/* Styl dla textarea */
+textarea {
+    resize: vertical;
+    min-height: 100px;
 }
-
-/* Stylizacja etykiet formularza */
-.register-form label {
-    color: #d0d0d0; /* Jasny szary kolor etykiet */
-    display: block;
-    margin-bottom: 10px; /* Większa przestrzeń między etykietami a polami */
-    font-weight: bold; /* Pogrubienie etykiet */
-}
-
-/* Stylizacja pól tekstowych w formularzu */
-.register-form input,
-.register-form textarea,
-.register-form select {
-    width: 100%;
-    padding: 14px; /* Większe padding w polach */
-    margin-bottom: 20px; /* Większa przestrzeń między polami */
-    border: 1px solid #333;
-    border-radius: 8px; /* Większe zaokrąglenie rogów */
-    background-color: #262626; /* Ciemniejsze tło dla pól */
-    color: #e0e0e0; /* Jasny kolor tekstu w polach */
-    box-sizing: border-box;
-}
-
-/* Stylizacja przycisku w formularzu */
-.register-form button {
-    background: linear-gradient(135deg, #ff4081, #ff80ab); /* Gradientowy różowy kolor */
-    border: none;
-    color: #fff;
-    padding: 14px; /* Większe padding w przycisku */
-    border-radius: 8px; /* Większe zaokrąglenie rogów */
-    cursor: pointer;
-    width: 100%;
-    font-size: 18px; /* Większy rozmiar czcionki przycisku */
-    transition: background 0.3s, transform 0.3s; /* Płynna zmiana koloru tła i efekt powiększenia */
-}
-
-/* Efekt po najechaniu na przycisk w formularzu */
-.register-form button:hover {
-    background: linear-gradient(135deg, #ff80ab, #ff4081);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); 
-    transform: scale(1.05); /* Lekki efekt powiększenia przy najechaniu */
-}
-
-/* Stylizacja textarea */
-.register-form textarea {
-    resize: vertical; /* Pozwól na zmianę rozmiaru tylko w pionie */
-    min-height: 120px; /* Większa minimalna wysokość dla textarea */
-}
-
-
-
-
 
 /* Responsywność */
 @media (max-width: 768px) {
     .register-form {
-        padding: 20px; /* Dostosowanie paddingu formularza dla mniejszych ekranów */
-        width: 90%; /* Szerokość formularza dla mniejszych ekranów */
-        max-width: 100%; /* Usunięcie maksymalnej szerokości dla mniejszych ekranów */
+        padding: 20px;
+        max-width: 100%;
+    }
+
+    /* Układ pól w kolumnie na mniejszych ekranach */
+    .input-group {
+        flex-direction: column;
+        gap: 10px;
     }
 }
-
-form{
-    display: flex;
-    flex-direction: column;
-}
-

@@ -26,29 +26,29 @@ function App() {
     <BrowserRouter>
       <Navbar />
       <Routes>
-      <Route element = {<PersistLogin />}>
-        <Route path="/" element={<Home />} />
-
         
-        <Route element={<RedirectIfAuthenticated />}>
-          <Route path="/register" element={<Register />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/reset-password" element={<ResetPassword />} /> 
-        </Route>
+          <Route path="/" element={<Home />} />
 
-      <Route element = {<RequireAuth />}> 
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/events" element={<EventList />} />
-        <Route path="/create-event" element={<CreateEvent />} />
 
-        <Route path="/event/:id" element={<EventDetail />} />
+          <Route element={<RedirectIfAuthenticated />}>
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+          </Route>
 
-        <Route path="/reports" element={<Reports />} />
-        <Route path="/reports/:id" element={<ReportDetails />} />
-      </Route>
-</Route>
+          <Route element={<RequireAuth />}>
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/events" element={<EventList />} />
+            <Route path="/create-event" element={<CreateEvent />} />
 
-    <Route path="*" element = {<Missing/>} />
+            <Route path="/event/:id" element={<EventDetail />} />
+
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/reports/:id" element={<ReportDetails />} />
+          </Route>
+        
+
+        <Route path="*" element={<Missing />} />
       </Routes>
     </BrowserRouter>
   );
