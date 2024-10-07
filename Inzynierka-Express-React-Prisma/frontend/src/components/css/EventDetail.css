@@ -2,7 +2,7 @@
   padding: 40px; 
   max-width: 1500px; 
   margin: 40px auto; 
-  background-color: #f7f4f9;
+  background-color: #10002b;
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75); 
 }
@@ -18,9 +18,9 @@
 .event-detail-right {
   flex: 1;
   padding: 25px;
-  background-color: #ccb4cb;
+  background-color: #3c096c;
   border-radius: 10px;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
 }
 
 .event-detail-image {
@@ -32,7 +32,7 @@
 .event-detail-title {
   font-size: 2.4em;
   font-weight: bold;
-  color: #370665; 
+  color: #000000; 
   margin-bottom: 15px;
 }
 
@@ -40,14 +40,14 @@
 .event-detail-city,
 .event-detail-description {
   font-size: 1.3em;
-  color: #555;
+  color: #000000;
   margin-bottom: 12px;
 }
 
 .event-detail-status {
   font-size: 1.2em;
   font-weight: bold;
-  color: #84147c; 
+  color:#ffffff;
   margin-bottom: 20px;
 }
 
@@ -61,7 +61,7 @@
 .event-detail-category,
 .event-detail-attendees {
   font-size: 1.2em;
-  color: #333;
+  color: #ffffff;
   margin-bottom: 10px;
 }
 
