@@ -1,137 +1,132 @@
 .event-detail {
-  max-width: 900px;
-  margin: 30px auto;
-  padding: 30px;
-  border: 1px solid #dddddd;
+  padding: 40px; 
+  max-width: 1500px; 
+  margin: 40px auto; 
+  background-color: #f7f4f9;
   border-radius: 12px;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-  background-color: #e6dce2;
-}
-
-.event-detail-image {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.event-detail-title {
-  font-size: 2.8em;
-  margin: 0 0 15px;
-  color: #333;
-  text-align: center;
-}
-
-.event-detail-date,
-.event-detail-city,
-.event-detail-description,
-.event-detail-status,
-.event-detail-tags,
-.event-detail-website,
-.event-detail-ticket-cost,
-.event-detail-country,
-.event-detail-state {
-  color: #555;
-  margin: 12px 0;
-  font-size: 1.2em;
-}
-
-.event-detail-description {
-  font-size: 1.1em;
-  line-height: 1.7;
-}
-
-.event-detail-website a {
-  color: #007bff;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.event-detail-website a:hover {
-  text-decoration: underline;
-}
-
-.event-detail-ticket-cost,
-.event-detail-country,
-.event-detail-state {
-  font-weight: bold;
-  color: #333;
-}
-
-.event-detail-status {
-  font-size: 1.2em;
-  color: #106240;
-  font-weight: bold;
-}
-
-.event-detail-tags {
-  font-style: italic;
-  color: #777;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75); 
 }
 
 .event-detail-wrapper {
   display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 30px; 
+}
+
+.event-detail-left, 
+.event-detail-right {
+  flex: 1;
+  padding: 25px;
+  background-color: #ccb4cb;
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+.event-detail-image {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.event-detail-title {
+  font-size: 2.4em;
+  font-weight: bold;
+  color: #370665; 
+  margin-bottom: 15px;
+}
+
+.event-detail-date,
+.event-detail-city,
+.event-detail-description {
+  font-size: 1.3em;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.event-detail-status {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #84147c; 
+  margin-bottom: 20px;
+}
+
+.event-detail-rating,
+.event-detail-tags,
+.event-detail-website,
+.event-detail-ticket-cost,
+.event-detail-country,
+.event-detail-state,
+.event-detail-organizer,
+.event-detail-category,
+.event-detail-attendees {
+  font-size: 1.2em;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.event-detail-actions {
+  margin-top: 30px;
+  display: flex;
   justify-content: center;
+  gap: 20px;
 }
 
-.event-detail-left,
-.event-detail-right {
-  flex: 1;
-  min-width: 280px;
+.event-button {
+  padding: 6px 12px;
+  font-size: 1.2em;
+  color: white;
+  background-color: #370665; 
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
-.event-detail-left {
-  flex: 2;
+.event-button.active {
+  background-color: #84147c; 
 }
 
-.event-detail-right {
-  flex: 1;
-  max-width: 300px;
+.event-button:hover {
+  background-color: #5a0478;
+  transform: scale(1.05);
 }
 
-@media (max-width: 768px) {
-  .event-detail-title {
-    font-size: 2.4em;
-  }
-
-  .event-detail-date,
-  .event-detail-city,
-  .event-detail-description,
-  .event-detail-status,
-  .event-detail-tags,
-  .event-detail-website,
-  .event-detail-ticket-cost,
-  .event-detail-country,
-  .event-detail-state {
-    font-size: 1.1em;
-  }
-
-  .event-detail-wrapper {
-    flex-direction: column;
-  }
-
-  .event-detail-left,
-  .event-detail-right {
-    min-width: 100%;
-  }
+.event-button:active {
+  transform: scale(0.95);
 }
-
-
 
 .back-button {
-  margin-top: 20px;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 4px;
   background-color: #370665;
   color: white;
-  font-size: 16px;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  margin-top: 40px;
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+  transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
 .back-button:hover {
   background-color: #84147c;
+  transform: scale(1.05);
 }
+
+.back-button:active {
+  transform: scale(0.95);
+}
+
+.star {
+  font-size: 24px;
+  color: #ddd; 
+  margin-right: 4px;
+}
+
+.star.filled {
+  color: #ffcc00; 
+}
+

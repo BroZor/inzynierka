@@ -1,7 +1,6 @@
-// src/EventDetail.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './css/EventDetail.css';
 
 const events = [
@@ -10,100 +9,61 @@ const events = [
     name: 'Event 1',
     date: '2024-07-20',
     city: 'New York',
-    image_path: './public/tlo_home.jpg',
+    image_path: '../public/tlo_home.jpg',
     description: 'Description for Event 1',
     status: 'Active',
     tags: 'music, festival',
     website: 'https://event1.com',
     ticket_cost: '$50',
     country: 'USA',
-    state: 'New York'
-  },
-  {
-    id: 2,
-    name: 'Event 1',
-    date: '2024-07-20',
-    city: 'New York',
-    image_path: 'public/tlo_home.jpg',
-    description: 'Description for Event 1',
-    status: 'Active',
-    tags: 'music, festival',
-    website: 'https://event1.com',
-    ticket_cost: '0',
-    country: 'USA',
-    state: 'New York'
-  },
-  {
-    id: 3,
-    name: 'Event 1',
-    date: '2024-07-20',
-    city: 'New York',
-    image_path: './public/tlo_home.jpg',
-    description: 'Description for Event 1',
-    status: 'Active',
-    tags: 'music, festival',
-    website: 'https://event1.com',
-    ticket_cost: '$50',
-    country: 'USA',
-    state: 'New York'
-  },
-  {
-    id: 4,
-    name: 'Event 1',
-    date: '2024-07-20',
-    city: 'New York',
-    image_path: './public/tlo_home.jpg',
-    description: 'Description for Event 1',
-    status: 'Active',
-    tags: 'music, festival',
-    website: 'https://event1.com',
-    ticket_cost: '$50',
-    country: 'USA',
-    state: 'New York'
-  },
-  {
-    id: 5,
-    name: 'Event 1',
-    date: '2024-07-20',
-    city: 'New York',
-    image_path: './public/tlo_home.jpg',
-    description: 'Description for Event 1',
-    status: 'Active',
-    tags: 'music, festival',
-    website: 'https://event1.com',
-    ticket_cost: '$50',
-    country: 'USA',
-    state: 'New York'
-  },
-  {
-    id: 6,
-    name: 'Event 1',
-    date: '2024-07-20',
-    city: 'New York',
-    image_path: './public/tlo_home.jpg',
-    description: 'Description for Event 1',
-    status: 'Active',
-    tags: 'music, festival',
-    website: 'https://event1.com',
-    ticket_cost: '$50',
-    country: 'USA',
-    state: 'New York'
+    state: 'New York',
+    organizer: 'Organizer Name',
+    category: 'Music Festival',
+    attendees: 120,
+    costRating: 3,
+
   },
   
-  
-  // ... pozostałe wydarzenia
 ];
-
-
 
 const EventDetail = () => {
   const { id } = useParams();
   const event = events.find(event => event.id === parseInt(id));
   const navigate = useNavigate();
+  const [interested, setInterested] = useState(false);
+  const [attending, setAttending] = useState(false);
 
   if (!event) {
     return <div>Event not found</div>;
   }
+
+  const handleInterested = () => {
+    if (!interested) {
+      setAttending(false); 
+    }
+    setInterested(!interested);
+  };
+
+  const handleAttending = () => {
+    if (!attending) {
+      setInterested(false); 
+    }
+    setAttending(!attending); 
+  };
+
+  //ocenki gwiazdeczki
+  const renderStars = (rating) => {
+    const fullStars = Math.floor(rating); // Pełne gwiazdki
+    const starsArray = [];
+    for (let i = 1; i <= 5; i++) {
+      if (i <= fullStars) {
+        starsArray.push(<span key={i} className="star filled">★</span>); // pelna gwiazdka
+      } else {
+        starsArray.push(<span key={i} className="star">☆</span>); // psta gwiazdka
+      }
+    }
+    return starsArray;
+  };
 
   return (
     <div className="event-detail">
@@ -122,7 +82,23 @@ const EventDetail = () => {
           <p className="event-detail-ticket-cost">Ticket Cost: {event.ticket_cost}</p>
           <p className="event-detail-country">Country: {event.country}</p>
           <p className="event-detail-state">State: {event.state}</p>
+          <p className="event-detail-organizer">Organizer: {event.organizer}</p>
+          <p className="event-detail-category">Category: {event.category}</p>
+          <p className="event-detail-attendees">Attendees: {event.attendees}</p>
+
+          {/* Wyświetlanie gwiazdek */}
+          <div className="event-detail-rating">
+            <p>Price Rating: {renderStars(event.costRating)}</p>
+          </div>
         </div>
+      </div>
+      <div className="event-detail-actions">
+        <button className={`event-button ${interested ? 'active' : ''}`} onClick={handleInterested}>
+          {interested ? 'Not Interested' : 'Interested'}
+        </button>
+        <button className={`event-button ${attending ? 'active' : ''}`} onClick={handleAttending}>
+          {attending ? 'Not Attending' : 'Attending'}
+        </button>
       </div>
       <button className="back-button" onClick={() => navigate('/events')}>
         Back to Events List

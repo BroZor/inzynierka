@@ -23,35 +23,14 @@
   font-size: 18px;
 }
 
-.filter-input {
-  flex: 2;
-  min-width: 200px;
-  padding: 12px;
-  font-size: 18px;
-}
-
-.add-filter-button {
-  padding: 12px 20px;
-  border: none;
-  background-color: #370665;
-  color: white;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
-}
-
-.add-filter-button:hover {
-  background-color: #84147c;
-}
-
 .view-buttons {
   display: flex;
-  justify-content: center;
-  margin-bottom: 20px;
+  align-items: center; 
+  gap: 15px; 
+  padding: 25px;
 }
 
 .view-button {
-  margin: 0 15px;
   padding: 12px 20px;
   border: none;
   background-color: #370665;
@@ -77,13 +56,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
+  justify-content: center;
 }
 
 .event-item {
   flex: 0 0 30%;
-  text-align: left; 
+  text-align: center; 
   box-sizing: border-box;
-  text-align: center;
   border: 1px solid #ddd;
   padding: 15px;
   border-radius: 8px;
@@ -110,6 +89,7 @@
   color: #666;
   font-size: 1.1em;
 }
+
 .event-city,
 .event-country,
 .event-state,
@@ -146,7 +126,6 @@
   background-color: #84147c;
 }
 
-
 .event-tags {
   margin: 10px 0;
   display: flex;
@@ -163,8 +142,8 @@
   border-radius: 20px;
   font-size: 14px;
   font-weight: 500;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Lekki cień */
-  transition: background-color 0.3s ease, color 0.3s ease; /* Płynne przejścia */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .event-tag:hover {
