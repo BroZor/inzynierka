@@ -16,43 +16,42 @@ import ReportDetails from './components/ReportDetails';
 import './App.css';
 import RequireAuth from './components/RequireAuth';
 import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
-
+import MyEvents from './components/MyEvents';
 import ResetPassword from './components/ResetPassword';
 
-//zakazać zalogowanemu uzytkownikowi dostep do /register /login /reset-password
+// Zakazać zalogowanemu użytkownikowi dostęp do /register /login /reset-password
 
 function App() {
   return (
     <BrowserRouter>
       <Navbar />
       <Routes>
-      <Route element = {<PersistLogin />}>
-        <Route path="/" element={<Home />} />
+        <Route element={<PersistLogin />}>
+          <Route path="/" element={<Home />} />
 
-        
-        <Route element={<RedirectIfAuthenticated />}>
-          <Route path="/register" element={<Register />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/reset-password" element={<ResetPassword />} /> 
+          <Route element={<RedirectIfAuthenticated />}>
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} /> 
+          </Route>
+
+          <Route element={<RequireAuth />}> 
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/events" element={<EventList />} />
+            <Route path="/create-event" element={<CreateEvent />} />
+            <Route path="/my-events" element={<MyEvents />} /> {/* Fixed path here */}
+
+            <Route path="/event/:id" element={<EventDetail />} />
+
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/reports/:id" element={<ReportDetails />} />
+          </Route>
         </Route>
 
-      <Route element = {<RequireAuth />}> 
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/events" element={<EventList />} />
-        <Route path="/create-event" element={<CreateEvent />} />
-
-        <Route path="/event/:id" element={<EventDetail />} />
-
-        <Route path="/reports" element={<Reports />} />
-        <Route path="/reports/:id" element={<ReportDetails />} />
-      </Route>
-</Route>
-
-    <Route path="*" element = {<Missing/>} />
+        <Route path="*" element={<Missing />} />
       </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
-

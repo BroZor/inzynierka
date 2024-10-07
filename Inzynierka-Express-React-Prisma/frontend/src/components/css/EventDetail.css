@@ -2,7 +2,8 @@
   padding: 40px; 
   max-width: 1500px; 
   margin: 40px auto; 
-  background-color: #10002b;
+  margin-bottom: 60px; 
+  background-color: #1a1a1a; 
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75); 
 }
@@ -18,7 +19,7 @@
 .event-detail-right {
   flex: 1;
   padding: 25px;
-  background-color: #3c096c;
+  background-color: #262626; 
   border-radius: 10px;
   box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
 }
@@ -32,7 +33,7 @@
 .event-detail-title {
   font-size: 2.4em;
   font-weight: bold;
-  color: #000000; 
+  color: #d3a4e4; 
   margin-bottom: 15px;
 }
 
@@ -40,14 +41,14 @@
 .event-detail-city,
 .event-detail-description {
   font-size: 1.3em;
-  color: #000000;
+  color: #d0d0d0; 
   margin-bottom: 12px;
 }
 
 .event-detail-status {
   font-size: 1.2em;
   font-weight: bold;
-  color:#ffffff;
+  color: #ff4081; 
   margin-bottom: 20px;
 }
 
@@ -61,7 +62,7 @@
 .event-detail-category,
 .event-detail-attendees {
   font-size: 1.2em;
-  color: #ffffff;
+  color: #ffffff; 
   margin-bottom: 10px;
 }
 
@@ -76,7 +77,7 @@
   padding: 6px 12px;
   font-size: 1.2em;
   color: white;
-  background-color: #370665; 
+  background-color: #ff4081; 
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -84,11 +85,11 @@
 }
 
 .event-button.active {
-  background-color: #84147c; 
+  background-color: #ff80ab; 
 }
 
 .event-button:hover {
-  background-color: #5a0478;
+  background-color: #d30066; 
   transform: scale(1.05);
 }
 
@@ -97,9 +98,10 @@
 }
 
 .back-button {
-  background-color: #370665;
+  background-color: #ff4081; 
   color: white;
   padding: 15px 30px;
+  font-size: large;
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -112,7 +114,7 @@
 }
 
 .back-button:hover {
-  background-color: #84147c;
+  background-color: #d30066; 
   transform: scale(1.05);
 }
 
@@ -129,4 +131,3 @@
 .star.filled {
   color: #ffcc00; 
 }
-

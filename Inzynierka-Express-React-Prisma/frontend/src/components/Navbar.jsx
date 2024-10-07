@@ -26,6 +26,7 @@ const Navbar = () => {
         {auth?.accessToken ? (
           <>
         <Link to="/events" className="navbar-link">Events</Link>
+        <Link to="/my-events" className="navbar-link">My Events</Link>
         <Link to="/create-event" className="navbar-link">Create Event</Link>
         <Link to="/profile" className="navbar-link">Profile</Link>
         <Link className="navbar-link"><button onClick={signOut}>Log out</button></Link>

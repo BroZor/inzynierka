@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './css/EventList.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // Importujemy useNavigate
 
 const EventList = () => {
   const [interested, setInterested] = useState({});
@@ -10,6 +10,8 @@ const EventList = () => {
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [viewMode, setViewMode] = useState('all'); 
+  const navigate = useNavigate(); // Deklarujemy nawigację
+  
   const events = [
     {
       id: 1,
@@ -25,22 +27,22 @@ const EventList = () => {
     },
     {
       id: 2,
-      name: 'Event 2',
-      description: 'Description for Event 2',
-      date: '2024-08-15',
-      city: 'Warsaw',
+      name: 'Event 1',
+      description: 'Description for Event 1',
+      date: '2024-07-20',
+      city: 'Lublin',
       country: 'Poland',
-      state: 'Mazowieckie',
-      ticket_cost: '$50',
-      tags: ['#art', '#paid'],
+      state: 'Lubelskie',
+      ticket_cost: 'Free',
+      tags: ['#music', '#free'],
       image_path: './public/tlo_home.jpg'
     },
     {
       id: 3,
-      name: 'Event 3',
-      description: 'Description for Event 3',
-      date: '2024-07-21',
-      city: 'Chdkc',
+      name: 'Event 1',
+      description: 'Description for Event 1',
+      date: '2024-07-20',
+      city: 'Lublin',
       country: 'Poland',
       state: 'Lubelskie',
       ticket_cost: 'Free',
@@ -49,16 +51,17 @@ const EventList = () => {
     },
     {
       id: 4,
-      name: 'Event 4',
-      description: 'Description for Event 4',
-      date: '2024-08-16',
-      city: 'Warsaw',
+      name: 'Event 1',
+      description: 'Description for Event 1',
+      date: '2024-07-20',
+      city: 'Lublin',
       country: 'Poland',
-      state: 'Mazowieckie',
-      ticket_cost: '$50',
-      tags: ['#art', '#paid'],
+      state: 'Lubelskie',
+      ticket_cost: 'Free',
+      tags: ['#music', '#free'],
       image_path: './public/tlo_home.jpg'
     },
+    
   ];
 
   const uniqueCountries = [...new Set(events.map(event => event.country))];
@@ -75,7 +78,6 @@ const EventList = () => {
       const isInterested = interested[event.id] || false;
       const isAttending = attending[event.id] || false;
 
-      // interasted all i attendik
       if (viewMode === 'interested') {
         return matchesSearch && matchesCountry && matchesState && matchesCity && isInterested;
       } else if (viewMode === 'attending') {
@@ -95,6 +97,8 @@ const EventList = () => {
       const newInterested = { ...prevState, [id]: !prevState[id] };
       if (newInterested[id]) {
         setAttending(prevState => ({ ...prevState, [id]: false }));
+        // Removed the navigation to "MyEvents"
+        // navigate('/my-events'); // Przekierowanie do "MyEvents" po zaznaczeniu "Interested"
       }
       return newInterested;
     });

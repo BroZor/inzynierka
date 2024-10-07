@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // Import useNavigate
 import './css/CreateEvent.css';
 
 const CreateEvent = () => {
+    const navigate = useNavigate(); // Initialize useNavigate
+
     const [eventDetails, setEventDetails] = useState({
         name: '',
         description: '',
-        status: '',
         tags: '',
         website: '',
         ticketCost: '',
@@ -14,7 +16,7 @@ const CreateEvent = () => {
         city: '',
     });
 
-    const [imagePreviews, setImagePreviews] = useState([]); // Stan dla wielu miniatur
+    const [imagePreviews, setImagePreviews] = useState([]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -31,7 +33,6 @@ const CreateEvent = () => {
             image: files,
         });
 
-        // Generowanie miniatur dla wybranych plików
         const previews = files.map(file => {
             const fileReader = new FileReader();
             fileReader.onloadend = () => {
@@ -46,11 +47,9 @@ const CreateEvent = () => {
         e.preventDefault();
         console.log('Event Details:', eventDetails);
 
-        // Użycie FormData do przesyłania danych formularza
         const formData = new FormData();
         formData.append('name', eventDetails.name);
         formData.append('description', eventDetails.description);
-        formData.append('status', eventDetails.status);
         formData.append('tags', eventDetails.tags);
         formData.append('website', eventDetails.website);
         formData.append('ticketCost', eventDetails.ticketCost);
@@ -58,14 +57,13 @@ const CreateEvent = () => {
         formData.append('state', eventDetails.state);
         formData.append('city', eventDetails.city);
 
-        // Dodawanie wielu plików do FormData
         if (eventDetails.image) {
             eventDetails.image.forEach(file => {
                 formData.append('images', file);
             });
         }
 
-        // Wysłanie formData do serwera
+        // Send formData to server
         // fetch('/api/events', {
         //     method: 'POST',
         //     body: formData,
@@ -73,6 +71,11 @@ const CreateEvent = () => {
         // .then(response => response.json())
         // .then(data => console.log('Success:', data))
         // .catch(error => console.error('Error:', error));
+    };
+
+    const handleCancel = () => {
+        // Redirect to the EventList
+        navigate('/events'); // Use the path to your EventList component
     };
 
     return (
@@ -94,16 +97,6 @@ const CreateEvent = () => {
                     id="description"
                     name="description"
                     value={eventDetails.description}
-                    onChange={handleChange}
-                    required
-                />
-
-                <label htmlFor="status">Status</label>
-                <input
-                    type="text"
-                    id="status"
-                    name="status"
-                    value={eventDetails.status}
                     onChange={handleChange}
                     required
                 />
@@ -183,7 +176,10 @@ const CreateEvent = () => {
                     ))}
                 </div>
 
-                <button type="submit">Save Event</button>
+                <div className="form-buttons">
+                    <button type="submit">Save Event</button>
+                    <button type="button" onClick={handleCancel}>Cancel</button>
+                </div>
             </form>
         </div>
     );
