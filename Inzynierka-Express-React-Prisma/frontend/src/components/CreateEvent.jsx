@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { axiosPrivate } from '../api/axios';
 import './css/CreateEvent.css';
 
 const CreateEvent = () => {
@@ -42,29 +43,46 @@ const CreateEvent = () => {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         console.log('Event Details:', eventDetails);
-
+    
         // Użycie FormData do przesyłania danych formularza
         const formData = new FormData();
-        formData.append('name', eventDetails.name);
+        formData.append('eventName', eventDetails.name); // Poprawka na eventName
         formData.append('description', eventDetails.description);
         formData.append('status', eventDetails.status);
         formData.append('tags', eventDetails.tags);
         formData.append('website', eventDetails.website);
-        formData.append('ticketCost', eventDetails.ticketCost);
-        formData.append('country', eventDetails.country);
-        formData.append('state', eventDetails.state);
-        formData.append('city', eventDetails.city);
-
+        formData.append('ticket_cost', eventDetails.ticketCost); // Poprawka na ticket_cost
+        formData.append('Country_id', eventDetails.country); // Wartości ID powinny być liczbami
+        formData.append('State_id', eventDetails.state);
+        formData.append('City_id', eventDetails.city);
+    
         // Dodawanie wielu plików do FormData
         if (eventDetails.image) {
             eventDetails.image.forEach(file => {
                 formData.append('images', file);
             });
         }
-
+    
+        try {
+            // Wysłanie formData do serwera
+            const response = await axiosPrivate.post('/api/events/addevent', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data', // Upewnij się, że typ jest ustawiony na multipart/form-data
+                },
+            });
+    
+            console.log('Success:', response.data);
+            alert('Event created successfully!'); // Powiadomienie o sukcesie
+    
+        } catch (error) {
+            console.error('Error:', error);
+            alert(`Error: ${error.response ? error.response.data.message : error.message}`);
+        }
+    };
+/*
         // Wysłanie formData do serwera
         // fetch('/api/events', {
         //     method: 'POST',
@@ -73,7 +91,7 @@ const CreateEvent = () => {
         // .then(response => response.json())
         // .then(data => console.log('Success:', data))
         // .catch(error => console.error('Error:', error));
-    };
+    };*/
 
     return (
         <div className="create-event-container">
