@@ -224,16 +224,34 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
-router.post('/addevent', upload.array('images', 5), async (req, res) => {
-          const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
+router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
+          const { eventName, description,status, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
         
           try {
             // Znalezienie użytkownika po nazwie
-            const user = await prisma.user.findUnique({ where: { name: UserName } });
-            if (!user) {
+            const foundCredentials = await prisma.credentials.findUnique({
+              where: {
+                  login: req.username,
+              },
+          });
+          
+          if (!foundCredentials) {
+              return res.status(404).json({ message: 'Credentials not found' });
+          }
+          
+          // Teraz użyj id z foundCredentials do wyszukania użytkownika
+          const foundUser = await prisma.user.findFirst({
+            where: {
+                Credentials_id: foundCredentials.id, // Użyj Credentials_id
+            },
+        });
+          
+          if (!foundUser) {
               return res.status(404).json({ message: 'User not found' });
-            }
+          }
+          
 
+          console.log("znaleziono uzytkownika ",foundUser);
             //na potrzeby Postmana w trybie form-data, który wysyła tylko dane typu String
            
             const parsedCountryId = parseInt(Country_id, 10);
@@ -257,7 +275,7 @@ router.post('/addevent', upload.array('images', 5), async (req, res) => {
                 tags,
                 website,
                 ticket_cost,
-                User_id: user.id,
+                User_id: foundUser.id,
                 Country_id:parsedCountryId,
                 State_id:parsedStateId,
                 City_id:parsedCityId,
