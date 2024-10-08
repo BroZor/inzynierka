@@ -12,6 +12,9 @@ const verifyJWT = (req,res,next) => {
         process.env.ACCESS_TOKEN_SECRET,
         (err,decoded) => { //zwaracamy możliwe errory i zdekodowany token. funkcja typu callback
             if(err) return res.sendStatus(403); //forbidden, invalid token
+            console.log('Decoded JWT:', decoded);
+
+            
             req.username = decoded.UserInfo.username; //jesli token jest spoko, to ustawiamy req.login jako decoded.username
             console.log(`accessToken należy do usera: ${req.username}`);
             next();

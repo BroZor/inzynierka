@@ -124,3 +124,21 @@
   height: 100%; /* Rozciąga obraz do wysokości kontenera */
   object-fit: cover; /* Utrzymuje proporcje obrazu */
 }
+
+
+.checkbox-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.checkbox-container label {
+  display: flex;
+  width: 100px; 
+  white-space: nowrap;
+}
+
+.checkbox-container input {
+  margin-right: 1px;
+}
+
+

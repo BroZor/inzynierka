@@ -168,6 +168,23 @@ router.get('/event/filter',async(req,res)=>{
   }
 });
 
+router.get('/categories', async(req,res)=>{
+  try{
+    const categories = await prisma.category.findMany({select: {id:true,name:true}});
+    res.json(categories);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch categories"});
+  }
+});
+router.get('/topics', async(req,res)=>{
+  try{
+    const topics = await prisma.topic.findMany({select: {id:true,name:true}});
+    res.json(topics);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch topics"});
+  }
+});
+
 
 router.get('/countries', async(req,res)=>{
   try{
@@ -250,21 +267,23 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
               return res.status(404).json({ message: 'User not found' });
           }
           
-
+          
           console.log("znaleziono uzytkownika ",foundUser);
             //na potrzeby Postmana w trybie form-data, który wysyła tylko dane typu String
            
             const parsedCountryId = parseInt(Country_id, 10);
             const parsedStateId = parseInt(State_id, 10);
             const parsedCityId = parseInt(City_id, 10);
-             
+               //lub
+        /*  
             const parsedCategories = categories ? categories.split(',').map(id => parseInt(id.trim(), 10)) : [];
             const parsedTopics = topics ? topics.split(',').map(id => parseInt(id.trim(), 10)) : [];
             const parsedEventDates = eventDates ? eventDates.split(',').map(date => new Date(date.trim())) : [];
-            //lub
-        /*    parsedCategories = categories;
-            parsedTopics = topics;
-            parsedEventDates = eventDates;*/
+          */  
+            const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
+            const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
+            const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
+    
             
             // Utworzenie nowego wydarzenia
             const newEvent = await prisma.event.create({
@@ -282,31 +301,31 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
               },
             });
         
-            // Zapis kategorii, jeśli są
-            if (parsedCategories && parsedCategories.length > 0) {
-              const categoryPromises = parsedCategories.map(async (categoryId) => {
-                await prisma.event_category.create({
+           // Zapis kategorii, jeśli są
+        if (parsedCategories.length > 0) {
+          const categoryPromises = parsedCategories.map(async (categoryId) => {
+              return await prisma.event_category.create({
                   data: {
-                    Event_id: newEvent.id,
-                    Category_id: categoryId,
+                      Event_id: newEvent.id,
+                      Category_id: categoryId,
                   },
-                });
               });
-              await Promise.allSettled(categoryPromises);
-            }
-        
-            // Zapis tematów, jeśli są
-            if (parsedTopics && parsedTopics.length > 0) {
-              const topicPromises = parsedTopics.map(async (topicId) => {
-                await prisma.event_topic.create({
+          });
+          await Promise.all(categoryPromises);
+      }
+
+      // Zapis tematów, jeśli są
+      if (parsedTopics.length > 0) {
+          const topicPromises = parsedTopics.map(async (topicId) => {
+              return await prisma.event_topic.create({
                   data: {
-                    Event_id: newEvent.id,
-                    Topic_id: topicId,
+                      Event_id: newEvent.id,
+                      Topic_id: topicId,
                   },
-                });
               });
-              await Promise.allSettled(topicPromises);
-            }
+          });
+          await Promise.all(topicPromises);
+      }
         
             // Zapis dat wydarzeń, jeśli są
             if (parsedEventDates && parsedEventDates.length > 0) {

@@ -46,7 +46,9 @@ const handleRefreshToken = async (req, res) => {
                 // generowanie nowego access tokena
                 const accessToken = jwt.sign(
                     { 
-                        "username": decoded.username 
+                        "UserInfo": {   //zmiana wymagana w dwoch miejscach!
+                            "username": decoded.username,
+                        }
                     },
                     process.env.ACCESS_TOKEN_SECRET,
                     { expiresIn: '30s' } // 
@@ -56,7 +58,8 @@ const handleRefreshToken = async (req, res) => {
             }
         );
     } catch (error) {
-        res.status(500).json({ 'message': error.message });
+        console.log("Blad w refreshu!");
+        res.status(500).json({ 'błąd po refreshu !!!! message': error.message });
     }
 };
 
