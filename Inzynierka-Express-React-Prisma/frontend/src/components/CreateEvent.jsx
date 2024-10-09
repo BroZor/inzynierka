@@ -10,8 +10,8 @@ const CreateEvent = () => {
     const [countries, setCountries] = useState([]);
     const [states, setStates] = useState([]);
     const [cities, setCities] = useState([]);
-    const [categories, setCategories] = useState([]); // Dodano stan dla kategorii
-    const [topics, setTopics] = useState([]); // Dodano stan dla tematów
+    const [categories, setCategories] = useState([]);
+    const [topics, setTopics] = useState([]);
     const [errMsg, setErrMsg] = useState('');
     const [eventDates, setEventDates] = useState([]);
     const [eventDetails, setEventDetails] = useState({
@@ -24,16 +24,13 @@ const CreateEvent = () => {
         country: '',
         state: '',
         city: '',
-        categories: [], // Umożliwia przechowywanie wybranych kategorii
-        topics: [], // Umożliwia przechowywanie wybranych tematów
+        categories: [],
+        topics: [],
         image: []
     });
-    const handleDateChange = (dates) => {
-        const validDates = dates.filter(date => date instanceof Date && !isNaN(date));
-        setEventDates(validDates);
-    };
     const [imagePreviews, setImagePreviews] = useState([]);
 
+    // Funkcja do obsługi zmian w polach tekstowych
     const handleChange = (e) => {
         const { name, value } = e.target;
         setEventDetails({
@@ -42,6 +39,7 @@ const CreateEvent = () => {
         });
     };
 
+    // Funkcja do obsługi zmian w checkboxach (Kategorie/Tematy)
     const handleCheckboxChange = (e) => {
         const { value, checked } = e.target;
         if (checked) {
@@ -57,6 +55,16 @@ const CreateEvent = () => {
         }
     };
 
+    const [currentMonth, setCurrentMonth] = useState(new Date());
+
+    const handleMonthChange = (increment) => {
+        const newDate = new Date(currentMonth);
+        newDate.setMonth(currentMonth.getMonth() + increment);
+        setCurrentMonth(newDate);
+    };
+
+
+    // Funkcja do dodawania obrazów
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
         setEventDetails({
@@ -71,6 +79,20 @@ const CreateEvent = () => {
             };
             fileReader.readAsDataURL(file);
             return file;
+        });
+    };
+
+    // Funkcja do dodawania i usuwania dat
+    const handleDateChange = (date) => {
+        if (!date) return;
+        setEventDates(prevDates => {
+            // Sprawdź, czy data już istnieje, aby ją usunąć (toggle)
+            const exists = prevDates.some(d => d.getTime() === date.getTime());
+            if (exists) {
+                return prevDates.filter(d => d.getTime() !== date.getTime());
+            } else {
+                return [...prevDates, date];
+            }
         });
     };
 
@@ -125,7 +147,7 @@ const CreateEvent = () => {
         const getCategories = async () => {
             try {
                 const res = await axiosPrivate.get('/categories');
-                setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name))); // Sortowanie alfabetyczne
+                setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name)));
             } catch (error) {
                 console.error("Couldn't get categories: ", error);
                 setErrMsg('Could not load categories.');
@@ -138,7 +160,7 @@ const CreateEvent = () => {
         const getTopics = async () => {
             try {
                 const res = await axiosPrivate.get('/topics');
-                setTopics(res.data.sort((a, b) => a.name.localeCompare(b.name))); // Sortowanie alfabetyczne
+                setTopics(res.data.sort((a, b) => a.name.localeCompare(b.name)));
             } catch (error) {
                 console.error("Couldn't get topics: ", error);
                 setErrMsg('Could not load topics.');
@@ -162,15 +184,14 @@ const CreateEvent = () => {
         formData.append('State_id', eventDetails.state);
         formData.append('City_id', eventDetails.city);
         eventDetails.categories.forEach(id => {
-            formData.append('categories', id); // Dodaje ID kategorii
+            formData.append('categories', id);
         });
     
-        // Dodanie tematów
         eventDetails.topics.forEach(id => {
-            formData.append('topics', id); // Dodaje ID tematów
+            formData.append('topics', id);
         });
         eventDates.forEach(date => {
-            formData.append('eventDates', date.toISOString()); // Zapis daty w formacie ISO
+            formData.append('eventDates', date.toISOString());
         });
 
         if (eventDetails.image.length > 0) {
@@ -239,21 +260,12 @@ const CreateEvent = () => {
                         ))}
                     </div>
                 </fieldset>
+
                 <label htmlFor="description">Event Description</label>
                 <textarea
                     id="description"
                     name="description"
                     value={eventDetails.description}
-                    onChange={handleChange}
-                    required
-                />
-
-                <label htmlFor="status">Status</label>
-                <input
-                    type="text"
-                    id="status"
-                    name="status"
-                    value={eventDetails.status}
                     onChange={handleChange}
                     required
                 />
@@ -335,13 +347,27 @@ const CreateEvent = () => {
                 </select>
 
                 <label htmlFor="eventDates">Select Event Dates</label>
+                <div className="datepicker-navigation">
+                    <button type="button" onClick={() => handleMonthChange(-1)}>&lt; Previous</button>
+                    <span>{currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}</span>
+                    <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
+                </div>
                 <DatePicker
-                    selected={eventDates.length > 0 ? eventDates[0] : null} // Użyj pierwszej daty lub null
-                    onChange={handleDateChange}
-                    selectsRange // Umożliwia wybór zakresu dat
-                    startDate={eventDates[0] || null} // Użyj null, jeśli brak daty
-                    endDate={eventDates[1] || null} // Użyj null, jeśli brak daty
+                    selected={eventDates[0] || null}
+                    onChange={(date) => {
+                        if (date && !eventDates.includes(date)) {
+                            setEventDates((prevDates) => [...prevDates, date]);
+                        }
+                    }}
                     inline
+                    highlightDates={eventDates}
+                    isClearable
+                    dateFormat="dd.MM.yyyy"
+                    showPopperArrow={false}
+                    monthsShown={1}
+                    minDate={new Date()} 
+                    openToDate={currentMonth} // Otwórz kalendarz na wybranym miesiącu
+                    onCalendarClose={() => setCurrentMonth(new Date())} // Resetuj miesiąc po zamknięciu
                 />
 
                 <label htmlFor="images">Images</label>

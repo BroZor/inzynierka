@@ -242,7 +242,7 @@ router.get('/cities', async (req, res) => {
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
-          const { eventName, description,status, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
+          const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
         
           try {
             // Znalezienie użytkownika po nazwie
@@ -284,13 +284,13 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
             const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
             const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
     
-            
+            const status = "active";
             // Utworzenie nowego wydarzenia
             const newEvent = await prisma.event.create({
               data: {
                 name: eventName,
                 description,
-                status,
+                status: status,
                 tags,
                 website,
                 ticket_cost,
@@ -330,9 +330,12 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
             // Zapis dat wydarzeń, jeśli są
             if (parsedEventDates && parsedEventDates.length > 0) {
               const datePromises = parsedEventDates.map(async (date) => {
+                // Przekształć datę, aby była w lokalnej strefie czasowej
+                const localDate = new Date(date.getTime() + Math.abs(date.getTimezoneOffset() * 60000));
+                
                 await prisma.event_date.create({
                   data: {
-                    date: new Date(date), // Upewnij się, że daty są w poprawnym formacie
+                    date: localDate, // Zapisywanie daty jako lokalnej
                     Event_id: newEvent.id,
                   },
                 });
