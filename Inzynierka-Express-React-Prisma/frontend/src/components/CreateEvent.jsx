@@ -1,23 +1,36 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import React, { useState, useEffect } from 'react';
+import axios from '../api/axios';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
 import './css/CreateEvent.css';
 
 const CreateEvent = () => {
-    const navigate = useNavigate(); // Initialize useNavigate
-
+    const axiosPrivate = useAxiosPrivate();
+    const [countries, setCountries] = useState([]);
+    const [states, setStates] = useState([]);
+    const [cities, setCities] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [topics, setTopics] = useState([]);
+    const [errMsg, setErrMsg] = useState('');
+    const [eventDates, setEventDates] = useState([]);
     const [eventDetails, setEventDetails] = useState({
         name: '',
         description: '',
+        status: '',
         tags: '',
         website: '',
         ticketCost: '',
         country: '',
         state: '',
         city: '',
+        categories: [],
+        topics: [],
+        image: []
     });
-
     const [imagePreviews, setImagePreviews] = useState([]);
 
+    // Funkcja do obsługi zmian w polach tekstowych
     const handleChange = (e) => {
         const { name, value } = e.target;
         setEventDetails({
@@ -26,6 +39,32 @@ const CreateEvent = () => {
         });
     };
 
+    // Funkcja do obsługi zmian w checkboxach (Kategorie/Tematy)
+    const handleCheckboxChange = (e) => {
+        const { value, checked } = e.target;
+        if (checked) {
+            setEventDetails(prev => ({
+                ...prev,
+                [e.target.name]: [...prev[e.target.name], value]
+            }));
+        } else {
+            setEventDetails(prev => ({
+                ...prev,
+                [e.target.name]: prev[e.target.name].filter(id => id !== value)
+            }));
+        }
+    };
+
+    const [currentMonth, setCurrentMonth] = useState(new Date());
+
+    const handleMonthChange = (increment) => {
+        const newDate = new Date(currentMonth);
+        newDate.setMonth(currentMonth.getMonth() + increment);
+        setCurrentMonth(newDate);
+    };
+
+
+    // Funkcja do dodawania obrazów
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
         setEventDetails({
@@ -43,39 +82,136 @@ const CreateEvent = () => {
         });
     };
 
-    const handleSubmit = (e) => {
+    // Funkcja do dodawania i usuwania dat
+    const handleDateChange = (date) => {
+        if (!date) return;
+        setEventDates(prevDates => {
+            // Sprawdź, czy data już istnieje, aby ją usunąć (toggle)
+            const exists = prevDates.some(d => d.getTime() === date.getTime());
+            if (exists) {
+                return prevDates.filter(d => d.getTime() !== date.getTime());
+            } else {
+                return [...prevDates, date];
+            }
+        });
+    };
+
+    useEffect(() => {
+        const getCountries = async () => {
+            try {
+                const res = await axios.get('http://localhost:3000/countries');
+                setCountries(res.data);
+            } catch (error) {
+                console.error("Couldn't get countries: ", error);
+                setErrMsg('Could not load countries.');
+            }
+        };
+        getCountries();
+    }, []);
+
+    useEffect(() => {
+        if (eventDetails.country) {
+            const getStates = async () => {
+                try {
+                    const res = await axios.get('http://localhost:3000/states', {
+                        params: { country: eventDetails.country }
+                    });
+                    setStates(res.data);
+                } catch (error) {
+                    console.error("Couldn't get states: ", error);
+                    setErrMsg('Could not load states.');
+                }
+            };
+            getStates();
+        }
+    }, [eventDetails.country]);
+
+    useEffect(() => {
+        if (eventDetails.state) {
+            const getCities = async () => {
+                try {
+                    const res = await axios.get('http://localhost:3000/cities', {
+                        params: { state: eventDetails.state }
+                    });
+                    setCities(res.data);
+                } catch (error) {
+                    console.error("Couldn't get cities: ", error);
+                    setErrMsg('Could not load cities.');
+                }
+            };
+            getCities();
+        }
+    }, [eventDetails.state]);
+
+    useEffect(() => {
+        const getCategories = async () => {
+            try {
+                const res = await axiosPrivate.get('/categories');
+                setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name)));
+            } catch (error) {
+                console.error("Couldn't get categories: ", error);
+                setErrMsg('Could not load categories.');
+            }
+        };
+        getCategories();
+    }, []);
+
+    useEffect(() => {
+        const getTopics = async () => {
+            try {
+                const res = await axiosPrivate.get('/topics');
+                setTopics(res.data.sort((a, b) => a.name.localeCompare(b.name)));
+            } catch (error) {
+                console.error("Couldn't get topics: ", error);
+                setErrMsg('Could not load topics.');
+            }
+        };
+        getTopics();
+    }, []);
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         console.log('Event Details:', eventDetails);
 
         const formData = new FormData();
-        formData.append('name', eventDetails.name);
+        formData.append('eventName', eventDetails.name);
         formData.append('description', eventDetails.description);
+        formData.append('status', eventDetails.status);
         formData.append('tags', eventDetails.tags);
         formData.append('website', eventDetails.website);
-        formData.append('ticketCost', eventDetails.ticketCost);
-        formData.append('country', eventDetails.country);
-        formData.append('state', eventDetails.state);
-        formData.append('city', eventDetails.city);
+        formData.append('ticket_cost', eventDetails.ticketCost);
+        formData.append('Country_id', eventDetails.country);
+        formData.append('State_id', eventDetails.state);
+        formData.append('City_id', eventDetails.city);
+        eventDetails.categories.forEach(id => {
+            formData.append('categories', id);
+        });
+    
+        eventDetails.topics.forEach(id => {
+            formData.append('topics', id);
+        });
+        eventDates.forEach(date => {
+            formData.append('eventDates', date.toISOString());
+        });
 
-        if (eventDetails.image) {
+        if (eventDetails.image.length > 0) {
             eventDetails.image.forEach(file => {
                 formData.append('images', file);
             });
         }
 
-        // Send formData to server
-        // fetch('/api/events', {
-        //     method: 'POST',
-        //     body: formData,
-        // })
-        // .then(response => response.json())
-        // .then(data => console.log('Success:', data))
-        // .catch(error => console.error('Error:', error));
-    };
-
-    const handleCancel = () => {
-        // Redirect to the EventList
-        navigate('/events'); // Use the path to your EventList component
+        try {
+            const response = await axiosPrivate.post('/addevent', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+            console.log('Success:', response.data);
+            alert('Event created successfully!');
+        } catch (error) {
+            console.error('Error:', error);
+            alert(`Error: ${error.response ? error.response.data.message : error.message}`);
+        }
     };
 
     return (
@@ -91,7 +227,40 @@ const CreateEvent = () => {
                     onChange={handleChange}
                     required
                 />
-                
+                <fieldset>
+                    <legend>Categories</legend>
+                    <div className="checkbox-container">
+                        {categories.map(category => (
+                            <label key={category.id}>
+                                <input
+                                    type="checkbox"
+                                    name="categories"
+                                    value={category.id}
+                                    onChange={handleCheckboxChange}
+                                />
+                                {category.name}
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Topics</legend>
+                    <div className="checkbox-container">
+                        {topics.map(topic => (
+                            <label key={topic.id}>
+                                <input
+                                    type="checkbox"
+                                    name="topics"
+                                    value={topic.id}
+                                    onChange={handleCheckboxChange}
+                                />
+                                {topic.name}
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
+
                 <label htmlFor="description">Event Description</label>
                 <textarea
                     id="description"
@@ -130,33 +299,75 @@ const CreateEvent = () => {
                 />
 
                 <label htmlFor="country">Country</label>
-                <input
-                    type="text"
+                <select
                     id="country"
                     name="country"
                     value={eventDetails.country}
-                    onChange={handleChange}
+                    onChange={(e) => setEventDetails({ ...eventDetails, country: e.target.value })}
                     required
-                />
+                >
+                    <option value="">Select Country</option>
+                    {countries.map((item) => (
+                        <option key={item.id} value={item.id}>
+                            {item.name}
+                        </option>
+                    ))}
+                </select>
 
                 <label htmlFor="state">State</label>
-                <input
-                    type="text"
+                <select
                     id="state"
                     name="state"
                     value={eventDetails.state}
-                    onChange={handleChange}
+                    onChange={(e) => setEventDetails({ ...eventDetails, state: e.target.value })}
                     required
-                />
+                >
+                    <option value="">Select State</option>
+                    {states.map((item) => (
+                        <option key={item.id} value={item.id}>
+                            {item.name}
+                        </option>
+                    ))}
+                </select>
 
                 <label htmlFor="city">City</label>
-                <input
-                    type="text"
+                <select
                     id="city"
                     name="city"
                     value={eventDetails.city}
-                    onChange={handleChange}
+                    onChange={(e) => setEventDetails({ ...eventDetails, city: e.target.value })}
                     required
+                >
+                    <option value="">Select City</option>
+                    {cities.map((item) => (
+                        <option key={item.id} value={item.id}>
+                            {item.name}
+                        </option>
+                    ))}
+                </select>
+
+                <label htmlFor="eventDates">Select Event Dates</label>
+                <div className="datepicker-navigation">
+                    <button type="button" onClick={() => handleMonthChange(-1)}>&lt; Previous</button>
+                    <span>{currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}</span>
+                    <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
+                </div>
+                <DatePicker
+                    selected={eventDates[0] || null}
+                    onChange={(date) => {
+                        if (date && !eventDates.includes(date)) {
+                            setEventDates((prevDates) => [...prevDates, date]);
+                        }
+                    }}
+                    inline
+                    highlightDates={eventDates}
+                    isClearable
+                    dateFormat="dd.MM.yyyy"
+                    showPopperArrow={false}
+                    monthsShown={1}
+                    minDate={new Date()} 
+                    openToDate={currentMonth} // Otwórz kalendarz na wybranym miesiącu
+                    onCalendarClose={() => setCurrentMonth(new Date())} // Resetuj miesiąc po zamknięciu
                 />
 
                 <label htmlFor="images">Images</label>
@@ -176,10 +387,7 @@ const CreateEvent = () => {
                     ))}
                 </div>
 
-                <div className="form-buttons">
-                    <button type="submit">Save Event</button>
-                    <button type="button" onClick={handleCancel}>Cancel</button>
-                </div>
+                <button type="submit">Save Event</button>
             </form>
         </div>
     );

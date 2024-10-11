@@ -121,3 +121,61 @@
   height: 100%;
   object-fit: cover;
 }
+
+
+
+
+
+
+.checkbox-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.checkbox-container label {
+  display: flex;
+  width: 100px; 
+  white-space: nowrap;
+}
+
+.checkbox-container input {
+  margin-right: 1px;
+}
+
+
+.react-datepicker {
+  font-family: 'Arial', sans-serif;
+  width: 100%;
+  max-width: 300px; 
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.datepicker-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.datepicker-navigation button {
+  background-color: #007bff; /* Kolor przycisku */
+  color: white; /* Kolor tekstu */
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.datepicker-navigation button:hover {
+  background-color: #0056b3; /* Kolor przycisku na hover */
+}
+
+.datepicker-navigation span {
+  font-size: 1.2em; /* Rozmiar tekstu miesiąca */
+}
+.react-datepicker__navigation {
+  display: none; /* Ukryj wszystkie ikony nawigacji */
+}

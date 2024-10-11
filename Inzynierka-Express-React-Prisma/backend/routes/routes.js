@@ -7,6 +7,7 @@ const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
+const {returnProfileInfo} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
@@ -168,6 +169,23 @@ router.get('/event/filter',async(req,res)=>{
   }
 });
 
+router.get('/categories', async(req,res)=>{
+  try{
+    const categories = await prisma.category.findMany({select: {id:true,name:true}});
+    res.json(categories);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch categories"});
+  }
+});
+router.get('/topics', async(req,res)=>{
+  try{
+    const topics = await prisma.topic.findMany({select: {id:true,name:true}});
+    res.json(topics);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch topics"});
+  }
+});
+
 
 router.get('/countries', async(req,res)=>{
   try{
@@ -224,78 +242,103 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
-router.post('/addevent', upload.array('images', 5), async (req, res) => {
-          const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
+router.post('/profile-data',verifyJWT,returnProfileInfo);
+
+router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
+          const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
         
           try {
             // Znalezienie użytkownika po nazwie
-            const user = await prisma.user.findUnique({ where: { name: UserName } });
-            if (!user) {
+            const foundCredentials = await prisma.credentials.findUnique({
+              where: {
+                  login: req.username,
+              },
+          });
+          
+          if (!foundCredentials) {
+              return res.status(404).json({ message: 'Credentials not found' });
+          }
+          
+          // Teraz użyj id z foundCredentials do wyszukania użytkownika
+          const foundUser = await prisma.user.findFirst({
+            where: {
+                Credentials_id: foundCredentials.id, // Użyj Credentials_id
+            },
+        });
+          
+          if (!foundUser) {
               return res.status(404).json({ message: 'User not found' });
-            }
-
+          }
+          
+          
+          console.log("znaleziono uzytkownika ",foundUser);
             //na potrzeby Postmana w trybie form-data, który wysyła tylko dane typu String
            
             const parsedCountryId = parseInt(Country_id, 10);
             const parsedStateId = parseInt(State_id, 10);
             const parsedCityId = parseInt(City_id, 10);
-             
+               //lub
+        /*  
             const parsedCategories = categories ? categories.split(',').map(id => parseInt(id.trim(), 10)) : [];
             const parsedTopics = topics ? topics.split(',').map(id => parseInt(id.trim(), 10)) : [];
             const parsedEventDates = eventDates ? eventDates.split(',').map(date => new Date(date.trim())) : [];
-            //lub
-        /*    parsedCategories = categories;
-            parsedTopics = topics;
-            parsedEventDates = eventDates;*/
-            
+          */  
+            const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
+            const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
+            const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
+    
+            const status = "active";
             // Utworzenie nowego wydarzenia
             const newEvent = await prisma.event.create({
               data: {
                 name: eventName,
                 description,
-                status,
+                status: status,
                 tags,
                 website,
                 ticket_cost,
-                User_id: user.id,
+                User_id: foundUser.id,
                 Country_id:parsedCountryId,
                 State_id:parsedStateId,
                 City_id:parsedCityId,
               },
             });
         
-            // Zapis kategorii, jeśli są
-            if (parsedCategories && parsedCategories.length > 0) {
-              const categoryPromises = parsedCategories.map(async (categoryId) => {
-                await prisma.event_category.create({
+           // Zapis kategorii, jeśli są
+        if (parsedCategories.length > 0) {
+          const categoryPromises = parsedCategories.map(async (categoryId) => {
+              return await prisma.event_category.create({
                   data: {
-                    Event_id: newEvent.id,
-                    Category_id: categoryId,
+                      Event_id: newEvent.id,
+                      Category_id: categoryId,
                   },
-                });
               });
-              await Promise.allSettled(categoryPromises);
-            }
-        
-            // Zapis tematów, jeśli są
-            if (parsedTopics && parsedTopics.length > 0) {
-              const topicPromises = parsedTopics.map(async (topicId) => {
-                await prisma.event_topic.create({
+          });
+          await Promise.all(categoryPromises);
+      }
+
+      // Zapis tematów, jeśli są
+      if (parsedTopics.length > 0) {
+          const topicPromises = parsedTopics.map(async (topicId) => {
+              return await prisma.event_topic.create({
                   data: {
-                    Event_id: newEvent.id,
-                    Topic_id: topicId,
+                      Event_id: newEvent.id,
+                      Topic_id: topicId,
                   },
-                });
               });
-              await Promise.allSettled(topicPromises);
-            }
+          });
+          await Promise.all(topicPromises);
+      }
         
             // Zapis dat wydarzeń, jeśli są
             if (parsedEventDates && parsedEventDates.length > 0) {
               const datePromises = parsedEventDates.map(async (date) => {
+                // Przekształć datę, aby była w lokalnej strefie czasowej
+                const localDate = new Date(date.getTime() + Math.abs(date.getTimezoneOffset() * 60000));
+                
                 await prisma.event_date.create({
                   data: {
-                    date: new Date(date), // Upewnij się, że daty są w poprawnym formacie
+                    date: localDate, // Zapisywanie daty jako lokalnej
                     Event_id: newEvent.id,
                   },
                 });
