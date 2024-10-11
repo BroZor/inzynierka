@@ -7,6 +7,7 @@ const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
+const {returnProfileInfo} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
@@ -241,6 +242,8 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
+router.post('/profile-data',verifyJWT,returnProfileInfo);
+
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
           const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
         
