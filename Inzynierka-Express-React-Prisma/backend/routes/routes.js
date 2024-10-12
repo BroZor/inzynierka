@@ -12,6 +12,7 @@ const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
 const multer = require('multer');
+const verifyRole = require('../middleware/verifyRole');
 
 const imagesDir = path.join(__dirname, 'uploads', 'images');
 // Tworzenie folderu, jeśli nie istnieje
@@ -62,8 +63,13 @@ router.get('/refresh', handleRefreshToken);
 router.post('/logout',handleLogout);
 router.post('/register', handleRegister);
 
-
-
+//do sprawdzenia
+router.get('/admin',verifyJWT,verifyRole('admin'),(req,res)=>{
+  res.json({ message: `Witaj, adminie ${req.username}` });
+})
+router.get('/user',verifyJWT,verifyRole('user'),(req,res)=>{
+  res.json({ message: `Witaj, user ${req.username}` });
+})
 
 router.post('/event/save',async(req,res)=>{
   try{

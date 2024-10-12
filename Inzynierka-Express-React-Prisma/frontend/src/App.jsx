@@ -35,14 +35,18 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} /> 
           </Route>
 
-          <Route element={<RequireAuth />}> 
+          <Route element={<RequireAuth allowedRole={'user'} />}> 
             <Route path="/profile" element={<Profile />} />
             <Route path="/events" element={<EventList />} />
             <Route path="/create-event" element={<CreateEvent />} />
-            <Route path="/my-events" element={<MyEvents />} /> {/* Fixed path here */}
+            <Route path="/my-events" element={<MyEvents />} /> 
 
             <Route path="/event/:id" element={<EventDetail />} />
 
+            
+          </Route>
+          <Route element={<RequireAuth allowedRole={'admin'} />}> 
+            <Route path="/admin" element={ <div>Hejka adminie</div>} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/reports/:id" element={<ReportDetails />} />
           </Route>

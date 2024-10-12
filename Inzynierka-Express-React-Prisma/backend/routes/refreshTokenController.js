@@ -13,41 +13,38 @@ const handleRefreshToken = async (req, res) => {
     const refreshToken = cookies.jwt; //pobieramy token z ciasteczek
     console.log('Received refresh token:', refreshToken);
     try {
-        // szukamy użytkownika z refreshTokenem
-        const foundUser = await prisma.user.findFirst({
+        // Znalezienie użytkownika na podstawie refreshToken
+        const foundCredentials = await prisma.credentials.findFirst({
             where: {
-                credentials: {
-                    refreshToken: refreshToken //identyfikacja uzytkownika na bazie tokenu refresh
-                }
+                refreshToken: refreshToken
             },
             include: {
-                credentials: true // Pobieramy również dane logowania
+                user: true // Pobieramy również dane z powiązanej tabeli user
             }
         });
 
-        if (!foundUser) return res.sendStatus(403); // Zakaz dostępu
+        if (!foundCredentials) return res.sendStatus(403); // Forbidden
         console.log(`znaleziono uzytkownika z refreshTokenem`);
+    
         // Weryfikacja JWT
-        jwt.verify( //middleware do zapytan żądań do serwera
+        jwt.verify(
             refreshToken,
             process.env.REFRESH_TOKEN_SECRET,
             (err, decoded) => {
-
-                //jeśli refreshtoken jest poprawny i zgadza się z danymi zalogowanego użytkownika
-                if (err || foundUser.credentials.login !== decoded.username) {// czy refreshToken należy do użytkownika, któremu jest przypisany w bazie danych
-                                            //chodzi o to, ze w ciasteczku zakodowane są dane właściciela ciasteczka
-                                            //powiedzmy, że nagle pomiesza się baza danych z polami refreshToken.
-                                            //to nie skończy się to sytuacją, że wejdę na platformę i znajdę się przez przypadek na czyimś koncie. 
-                                            //Bo ciasteczko pomimo, że przypisanie jest do user1, to ma zakodowane w sobie dane user2
-
-                    return res.sendStatus(403); // zakaz dostępu forbidden
+                if (err || foundCredentials.login !== decoded.username) {
+                    return res.sendStatus(403); // Forbidden
                 }
+
+                // Pobieranie roli użytkownika z powiązanej tabeli user
+                const userRole = foundCredentials.user?.admin ? "admin" : "user"; 
+                console.log(`Decoded refresh token for user: ${decoded.username}, role: ${userRole}`);
 
                 // generowanie nowego access tokena
                 const accessToken = jwt.sign(
                     { 
                         "UserInfo": {   //zmiana wymagana w dwoch miejscach!
-                            "username": decoded.username,
+                           "username": decoded.username,
+                           "role": userRole
                         }
                     },
                     process.env.ACCESS_TOKEN_SECRET,
@@ -57,6 +54,7 @@ const handleRefreshToken = async (req, res) => {
                 res.json({ accessToken });
             }
         );
+        
     } catch (error) {
         console.log("Blad w refreshu!");
         res.status(500).json({ 'błąd po refreshu !!!! message': error.message });
