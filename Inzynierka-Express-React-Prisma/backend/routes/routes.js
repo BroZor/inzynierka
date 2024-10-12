@@ -250,6 +250,19 @@ router.get('/cities', async (req, res) => {
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 router.post('/profile-data',verifyJWT,returnProfileInfo);
 
+
+//czy post czy get nie wiem
+router.post('/event-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+  //co tu wszystko
+  //dla kasi
+
+}))
+router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+  //co tu wszystko
+  //dla kasi
+
+}))
+
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
           const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
         
