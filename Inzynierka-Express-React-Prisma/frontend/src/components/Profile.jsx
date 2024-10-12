@@ -6,57 +6,50 @@ import useRefreshToken from '../hooks/useRefreshToken';
 import { useNavigate } from 'react-router-dom';
 
 const Profile = ({ userId }) => {
-  const [users, setUsers] = useState([]);
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
   const refresh = useRefreshToken();
+  
+  const [profile, setProfile] = useState({
+    name: '',
+    email: '',
+    login: '',
+    password: '',
+    firstname: '',
+    surname: '',
+    birthdate: '',
+    status: '',
+    countryName: '',
+    stateName: '',
+    cityName: '',
+    admin: false,
+    created_at: '',
+    status_changed_at: '',
+    profilePicture: defaultProfilePicture,
+  });
+  const [isEditing, setIsEditing] = useState(false);
+  const [image, setImage] = useState(null);
 
   useEffect(() => {
-    let isMounted = true;
     const controller = new AbortController();
 
-    const getUsers = async () => {
+    const getProfile = async () => {
       try {
-        const response = await axiosPrivate.get('/users', {
+        const response = await axiosPrivate.post('/profile-data', {
           signal: controller.signal,
         });
-        if (isMounted) setUsers(response.data);
+        setProfile(response.data); 
       } catch (err) {
         console.error(err);
-        navigate('/login', { replace: true });
       }
     };
 
-    getUsers();
+    getProfile();
 
     return () => {
-      isMounted = false;
+      controller.abort(); // Cleanup the abort controller
     };
-  }, [axiosPrivate, navigate]);
-
-  const staticProfile = {
-    name: 'JohnDoe',
-    email: 'john.doe@example.com',
-    login: 'john_doe',
-    password: '********',
-    firstname: 'John',
-    surname: 'Doe',
-    birthdate: '1990-01-01',
-    status: 'Active',
-    countryName: 'USA',
-    stateName: 'California',
-    cityName: 'Los Angeles',
-    admin: false,
-    created_at: '2020-01-01',
-    status_changed_at: '2021-01-01',
-    profilePicture: defaultProfilePicture,
-  };
-
-  const loggedIn = !!userId;
-
-  const [profile, setProfile] = useState(staticProfile);
-  const [isEditing, setIsEditing] = useState(false);
-  const [image, setImage] = useState(null);
+  }, [axiosPrivate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -75,11 +68,13 @@ const Profile = ({ userId }) => {
   const handleSave = () => {
     setIsEditing(false);
     console.log('Profile updated:', profile);
+    // Here you might want to call an API to save the updated profile
   };
 
   const handleCancel = () => {
     setIsEditing(false);
-    setProfile(staticProfile);
+    // Optionally fetch the profile again to discard changes
+    // getProfile(); // Uncomment if needed
   };
 
   const handleDeactivate = () => {
@@ -88,19 +83,6 @@ const Profile = ({ userId }) => {
 
   return (
     <div className="profile-container">
-      
-      <div className="user-list">
-        {Array.isArray(users) && users.length > 0 ? (
-          users.map((user, index) => (
-            <div key={index} className="user-item">
-              <p>{user.name}</p>
-            </div>
-          ))
-        ) : (
-          <p>No users available.</p>
-        )}
-      </div>
-
       <div className="profile-details">
         <div className="profile-picture">
           <img
@@ -129,7 +111,6 @@ const Profile = ({ userId }) => {
                   name="login"
                   value={profile.login}
                   onChange={handleChange}
-                  disabled={!loggedIn}
                 />
               </label>
               <label>
@@ -139,7 +120,6 @@ const Profile = ({ userId }) => {
                   name="email"
                   value={profile.email}
                   onChange={handleChange}
-                  disabled={!loggedIn}
                 />
               </label>
               <label>
@@ -149,7 +129,6 @@ const Profile = ({ userId }) => {
                   name="password"
                   value={profile.password}
                   onChange={handleChange}
-                  disabled={!loggedIn}
                 />
               </label>
               <label>
@@ -159,7 +138,6 @@ const Profile = ({ userId }) => {
                   name="firstname"
                   value={profile.firstname}
                   onChange={handleChange}
-                  disabled={!loggedIn}
                 />
               </label>
               <label>
@@ -169,7 +147,6 @@ const Profile = ({ userId }) => {
                   name="surname"
                   value={profile.surname}
                   onChange={handleChange}
-                  disabled={!loggedIn}
                 />
               </label>
               <label>
@@ -179,7 +156,6 @@ const Profile = ({ userId }) => {
                   name="birthdate"
                   value={profile.birthdate}
                   onChange={handleChange}
-                  disabled={!loggedIn}
                 />
               </label>
               <div className="profile-edit-buttons">
@@ -194,14 +170,12 @@ const Profile = ({ userId }) => {
               <p><strong>First Name:</strong> {profile.firstname}</p>
               <p><strong>Last Name:</strong> {profile.surname}</p>
               <p><strong>Birthdate:</strong> {profile.birthdate}</p>
-              {loggedIn && (
-                <div className="profile-action-buttons">
-                  <button onClick={() => setIsEditing(true)}>Edit Profile</button>
-                  <button onClick={handleDeactivate} className="deactivate-button">
-                    Deactivate Account
-                  </button>
-                </div>
-              )}
+              <div className="profile-action-buttons">
+                <button onClick={() => setIsEditing(true)}>Edit Profile</button>
+                <button onClick={handleDeactivate} className="deactivate-button">
+                  Deactivate Account
+                </button>
+              </div>
             </div>
           )}
 
