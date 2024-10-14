@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import './css/Register.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Joi from 'joi';
 
@@ -13,6 +13,7 @@ const Register = () => {
   const [name, setName] = useState('');
   const [birthdate, setBirthdate] = useState('');
   const [errMsg, setErrMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState(''); // Nowy stan na wiadomość sukcesu
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -20,10 +21,9 @@ const Register = () => {
   const [selectedState, setSelectedState] = useState(null);
   const [selectedCity, setSelectedCity] = useState(null);
 
-  //error messages for inputs validation
   const [errors, setErrors] = useState({});
-
   const errRef = useRef();
+  const navigate = useNavigate(); // Hook do przekierowania
 
   useEffect(() => {
     const getCountries = async () => {
@@ -39,15 +39,11 @@ const Register = () => {
   }, []);
 
   useEffect(() => {
-    console.log('Selected Country:', selectedCountry);
-  
     const getStates = async () => {
       if (selectedCountry) {
         try {
           const res = await axios.get('http://localhost:3000/states', {
-            params: {
-              country: selectedCountry,
-            },
+            params: { country: selectedCountry },
           });
           setStates(res.data);
         } catch (error) {
@@ -64,9 +60,7 @@ const Register = () => {
       if (selectedState) {
         try {
           const res = await axios.get('http://localhost:3000/cities', {
-            params: {
-              state: selectedState,
-            },
+            params: { state: selectedState },
           });
           setCities(res.data);
         } catch (error) {
@@ -78,48 +72,51 @@ const Register = () => {
     getCities();
   }, [selectedState]);
 
-
   const schema = Joi.object({
     firstname: Joi.string().required().messages({
-      'string.empty': 'Firstname is required'
+      'string.empty': 'Firstname is required',
     }),
     surname: Joi.string().required().messages({
-      'string.empty': 'Surname is required'
+      'string.empty': 'Surname is required',
     }),
     login: Joi.string().min(5).required().messages({
       'string.empty': 'Login is required',
-      'string.min': 'Login must be at least 5 characters long'
+      'string.min': 'Login must be at least 5 characters long',
     }),
     password: Joi.string().required().messages({
-      'string.empty': 'Password is required'
+      'string.empty': 'Password is required',
     }),
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
       'string.empty': 'Email is required',
-      'string.email': 'Email must be valid'
+      'string.email': 'Email must be valid',
     }),
     name: Joi.string().required().messages({
-      'string.empty': 'Name (Username) is required'
-    })
+      'string.empty': 'Name (Username) is required',
+    }),
   });
 
   const validate = () => {
-    const result = schema.validate({firstname,surname,login,password,email,name}, { abortEarly: false });
+    const result = schema.validate(
+      { firstname, surname, login, password, email, name },
+      { abortEarly: false }
+    );
     if (!result.error) return null;
-  
+
     const errorData = {};
     result.error.details.forEach((error) => {
       errorData[error.path[0]] = error.message;
     });
-  
+
     return errorData;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrMsg(''); 
+    setErrMsg('');
+    setSuccessMsg(''); // Resetujemy wiadomość o sukcesie
     const errors = validate();
     setErrors(errors || {});
-    if (errors) return; 
+    if (errors) return;
 
     try {
       const response = await axios.post(
@@ -142,14 +139,20 @@ const Register = () => {
         }
       );
       console.log(JSON.stringify(response?.data));
+
+      // Ustawienie wiadomości sukcesu
+      setSuccessMsg('Registration successful! Redirecting to login page...');
       
-        
+      // Przekierowanie po 3 sekundach na stronę logowania
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
 
     } catch (err) {
       if (!err?.response) {
         setErrMsg('No server response');
       } else if (err.response?.status === 400) {
-        setErrMsg(err.response.data || 'Invalid request'); 
+        setErrMsg(err.response.data || 'Invalid request');
       } else if (err.response?.status === 401) {
         setErrMsg('Unauthorized');
       } else if (err.response?.status === 409) {
@@ -157,15 +160,16 @@ const Register = () => {
       } else {
         setErrMsg('Registration failed');
       }
-      errRef.current.focus(); 
+      errRef.current.focus();
     }
   };
 
-    return (
+  return (
     <div className="register-container">
       <div className="register-form">
         <h1>Register</h1>
         {errMsg && <p ref={errRef} className="errmsg">{errMsg}</p>}
+        {successMsg && <p className="successmsg">{successMsg}</p>} {/* Komunikat sukcesu */}
         <form onSubmit={handleSubmit} noValidate>
           <label htmlFor="firstname">First Name*</label>
           <input
@@ -240,9 +244,7 @@ const Register = () => {
           <select
             id="country"
             name="selectedCountry"
-            onChange={(e) => {
-              setSelectedCountry(e.target.value);
-            }}
+            onChange={(e) => setSelectedCountry(e.target.value)}
           >
             <option value="">Select Country</option>
             {countries.map((item, i) => (
@@ -256,9 +258,7 @@ const Register = () => {
           <select
             id="state"
             name="selectedState"
-            onChange={(e) => {
-              setSelectedState(e.target.value);
-            }}
+            onChange={(e) => setSelectedState(e.target.value)}
           >
             <option value="">Select State</option>
             {states.map((item, i) => (
@@ -273,10 +273,7 @@ const Register = () => {
             id="city"
             name="selectedCity"
             value={selectedCity}
-            onChange={(e) => {
-              setSelectedCity(e.target.value);
-              console.log(selectedCity);
-            }}
+            onChange={(e) => setSelectedCity(e.target.value)}
           >
             <option value="">Select City</option>
             {cities.map((item, i) => (
@@ -295,4 +292,5 @@ const Register = () => {
     </div>
   );
 };
+
 export default Register;
