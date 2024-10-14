@@ -84,21 +84,7 @@ const Profile = ({ userId }) => {
   return (
     <div className="profile-container">
       <div className="profile-details">
-        <div className="profile-picture">
-          <img
-            src={image || profile.profilePicture}
-            alt="Profile"
-            className="profile-picture-img"
-          />
-          {isEditing && (
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="profile-picture-upload"
-            />
-          )}
-        </div>
+        
 
         <div className="profile-info">
           <h2>Personal Information</h2>

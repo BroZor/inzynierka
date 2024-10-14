@@ -79,23 +79,23 @@
   margin-top: 20px;
   text-align: center;
 }
-
 .profile-edit-buttons button,
 .profile-action-buttons button {
   padding: 10px 20px;
   border: none;
   border-radius: 5px;
   color: #fff;
-  background-color: #007bff;
+  background: linear-gradient(135deg, #ff80ab, #ff4081);
   font-size: 16px;
   cursor: pointer;
   margin: 0 10px;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s, transform 0.3s; 
 }
 
 .profile-edit-buttons button:hover,
 .profile-action-buttons button:hover {
-  background-color: #0056b3;
+  background: linear-gradient(135deg, #ff4081, #ff80ab); 
+  transform: scale(1.05); 
 }
 
 .profile-edit-buttons button:disabled {
@@ -109,10 +109,17 @@
 }
 
 .deactivate-button {
-  background-color: red;
+  background: linear-gradient(135deg, #f44336, #e57373); 
   margin-left: 10px;
+  padding: 10px 20px;
+  border-radius: 5px;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s; 
 }
 
 .deactivate-button:hover {
-  background-color: darkred;
+  background: linear-gradient(135deg, #e57373, #f44336); 
+  transform: scale(1.05); 
 }
