@@ -146,7 +146,7 @@ const CreateEvent = () => {
     useEffect(() => {
         const getCategories = async () => {
             try {
-                const res = await axiosPrivate.get('/categories');
+                const res = await axios.get('/categories');
                 setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name)));
             } catch (error) {
                 console.error("Couldn't get categories: ", error);
@@ -353,22 +353,18 @@ const CreateEvent = () => {
                     <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
                 </div>
                 <DatePicker
-                    selected={eventDates[0] || null}
-                    onChange={(date) => {
-                        if (date && !eventDates.includes(date)) {
-                            setEventDates((prevDates) => [...prevDates, date]);
-                        }
-                    }}
-                    inline
-                    highlightDates={eventDates}
-                    isClearable
-                    dateFormat="dd.MM.yyyy"
-                    showPopperArrow={false}
-                    monthsShown={1}
-                    minDate={new Date()} 
-                    openToDate={currentMonth} // Otwórz kalendarz na wybranym miesiącu
-                    onCalendarClose={() => setCurrentMonth(new Date())} // Resetuj miesiąc po zamknięciu
-                />
+                selected={null}  // Usuwamy domyślne `selected`
+                onChange={handleDateChange}  // Używamy funkcji do obsługi daty
+                inline
+                highlightDates={eventDates}  // Wyróżniamy zaznaczone daty
+                isClearable={false}  // Wyłączamy isClearable, bo obsługujemy daty ręcznie
+                dateFormat="dd.MM.yyyy"
+                showPopperArrow={false}
+                monthsShown={1}
+                minDate={new Date()} 
+                openToDate={currentMonth} 
+                onCalendarClose={() => setCurrentMonth(new Date())} 
+/>
 
                 <label htmlFor="images">Images</label>
                 <input

@@ -224,6 +224,7 @@ model user {
   City_id                                      Int?
   created_at                                   DateTime?        @db.DateTime(0)
   status_changed_at                            DateTime         @db.DateTime(0)
+  picture                                      String?          @db.VarChar(255)
   event                                        event[]
   opinion                                      opinion[]
   report_event_report_event_User_idTouser      report_event[]   @relation("report_event_User_idTouser")
