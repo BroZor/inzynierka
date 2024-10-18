@@ -1,3 +1,40 @@
+.image-preview-container {
+  position: relative; /* Ustawiamy kontener w tryb "relative", aby można było pozycjonować elementy wewnątrz */
+  display: inline-block; /* Ustawiamy obrazy obok siebie */
+  margin: 10px; /* Dodajemy odstęp między zdjęciami */
+}
+
+.image-preview {
+  width: 150px; /* Możesz dostosować szerokość obrazu */
+  height: auto; /* Automatyczna wysokość proporcjonalna do szerokości */
+  border-radius: 8px; /* Dodaj zaokrąglone rogi, jeśli chcesz */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Opcjonalny cień dla estetyki */
+}
+
+.remove-image-btn {
+  position: absolute; /* Absolutne pozycjonowanie wewnątrz kontenera */
+  top: 5px; /* Odsunięcie od góry */
+  right: 5px; /* Odsunięcie od prawej */
+  background-color: rgba(255, 0, 0, 0.8); /* Półprzezroczyste czerwone tło */
+  border: none; /* Usunięcie obramowania */
+  color: white; /* Kolor tekstu */
+  font-size: 16px; /* Wielkość "X" */
+  font-weight: bold; /* Grubość czcionki */
+  border-radius: 50%; /* Zaokrąglenie przycisku */
+  width: 24px; /* Szerokość przycisku */
+  height: 24px; /* Wysokość przycisku */
+  cursor: pointer; /* Zmiana kursora na "rękę" */
+  display: flex; /* Wyrównanie "X" wewnątrz przycisku */
+  justify-content: center;
+  align-items: center;
+  padding: 0; /* Usuń domyślną przestrzeń wewnętrzną */
+}
+
+.remove-image-btn:hover {
+  background-color: rgba(255, 0, 0, 1); /* Pełny czerwony kolor przy najechaniu */
+}
+
+
 .create-event-container {
   margin-top: 10px;
   margin-bottom: 20px;

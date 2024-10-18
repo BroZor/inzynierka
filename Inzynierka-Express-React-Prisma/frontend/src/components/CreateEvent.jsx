@@ -67,20 +67,33 @@ const CreateEvent = () => {
     // Funkcja do dodawania obrazów
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
+    
+        // Dodaj nowe pliki do istniejących
+        const updatedImages = [...eventDetails.image, ...files];
         setEventDetails({
             ...eventDetails,
-            image: files,
+            image: updatedImages,
         });
-
-        const previews = files.map(file => {
+    
+        // Generuj podgląd nowych plików
+        files.forEach((file) => {
             const fileReader = new FileReader();
             fileReader.onloadend = () => {
                 setImagePreviews(prevPreviews => [...prevPreviews, fileReader.result]);
             };
             fileReader.readAsDataURL(file);
-            return file;
         });
     };
+    
+    const handleRemoveImage = (index) => {
+    // Usuń obraz z listy plików
+    const updatedImages = eventDetails.image.filter((_, i) => i !== index);
+    setEventDetails({ ...eventDetails, image: updatedImages });
+
+    // Usuń podgląd obrazu
+    const updatedPreviews = imagePreviews.filter((_, i) => i !== index);
+    setImagePreviews(updatedPreviews);
+};
 
     // Funkcja do dodawania i usuwania dat
     const handleDateChange = (date) => {
@@ -379,6 +392,9 @@ const CreateEvent = () => {
                     {imagePreviews.map((preview, index) => (
                         <div className="image-preview" key={index}>
                             <img src={preview} alt={`Preview ${index + 1}`} />
+                            <button type="button" onClick={() => handleRemoveImage(index)}>
+                                Remove
+                            </button>
                         </div>
                     ))}
                 </div>
