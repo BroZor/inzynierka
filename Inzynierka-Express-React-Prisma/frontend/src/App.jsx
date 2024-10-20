@@ -18,6 +18,7 @@ import RequireAuth from './components/RequireAuth';
 import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
 import MyEvents from './components/MyEvents';
 import ResetPassword from './components/ResetPassword';
+import EditEvent from './components/EditEvent';
 
 // Zakazać zalogowanemu użytkownikowi dostęp do /register /login /reset-password
 
@@ -39,6 +40,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/events" element={<EventList />} />
             <Route path="/create-event" element={<CreateEvent />} />
+            <Route path="/edit-event/:id" element={<EditEvent />} />
             <Route path="/my-events" element={<MyEvents />} /> 
 
             <Route path="/event/:id" element={<EventDetail />} />

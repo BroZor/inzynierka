@@ -366,11 +366,11 @@ const CreateEvent = () => {
                     <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
                 </div>
                 <DatePicker
-                selected={null}  // Usuwamy domyślne `selected`
-                onChange={handleDateChange}  // Używamy funkcji do obsługi daty
+                selected={null} 
+                onChange={handleDateChange}  
                 inline
-                highlightDates={eventDates}  // Wyróżniamy zaznaczone daty
-                isClearable={false}  // Wyłączamy isClearable, bo obsługujemy daty ręcznie
+                highlightDates={eventDates} 
+                isClearable={false}  
                 dateFormat="dd.MM.yyyy"
                 showPopperArrow={false}
                 monthsShown={1}
@@ -388,16 +388,17 @@ const CreateEvent = () => {
                     onChange={handleFileChange}
                 />
 
-                <div className="image-previews">
-                    {imagePreviews.map((preview, index) => (
-                        <div className="image-preview" key={index}>
-                            <img src={preview} alt={`Preview ${index + 1}`} />
-                            <button type="button" onClick={() => handleRemoveImage(index)}>
-                                Remove
-                            </button>
-                        </div>
-                    ))}
-                </div>
+<div className="image-previews">
+    {imagePreviews.map((preview, index) => (
+        <div className="image-preview" key={index}>
+            <img src={preview} alt={`Preview ${index + 1}`} />
+            <button id={`remove-button-${index}`} type="button" onClick={() => handleRemoveImage(index)}>
+                &times; {}
+            </button>
+        </div>
+    ))}
+</div>
+
 
                 <button type="submit">Save Event</button>
             </form>
