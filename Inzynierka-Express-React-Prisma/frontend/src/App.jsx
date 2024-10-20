@@ -40,7 +40,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/events" element={<EventList />} />
             <Route path="/create-event" element={<CreateEvent />} />
-            <Route path="/edit-event/:id" element={<EditEvent />} />
+            <Route path="/edit-event/:eventId" element={<EditEvent />} />
             <Route path="/my-events" element={<MyEvents />} /> 
 
             <Route path="/event/:id" element={<EventDetail />} />

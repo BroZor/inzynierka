@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../api/axios';
-import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import DatePicker from 'react-datepicker';
+import { useParams } from 'react-router-dom';
 import "react-datepicker/dist/react-datepicker.css";
 import './css/CreateEvent.css';
 
-const EditEvent = ({ eventId }) => {
-    const axiosPrivate = useAxiosPrivate();
+const EditEvent = () => {
+    const { eventId } = useParams();
     const [countries, setCountries] = useState([]);
     const [states, setStates] = useState([]);
     const [cities, setCities] = useState([]);
@@ -15,6 +15,7 @@ const EditEvent = ({ eventId }) => {
     const [errMsg, setErrMsg] = useState('');
     const [eventDates, setEventDates] = useState([]);
     const [currentMonth, setCurrentMonth] = useState(new Date());
+    
     const [eventDetails, setEventDetails] = useState({
         name: '',
         description: '',
@@ -31,35 +32,44 @@ const EditEvent = ({ eventId }) => {
     });
     const [imagePreviews, setImagePreviews] = useState([]);
 
-    useEffect(() => {
-        const fetchEventData = async () => {
-            try {
-                const response = await axiosPrivate.get(`/edit-event/${eventId}`);
-                const eventData = response.data.event;
-                setEventDetails({
-                    name: eventData.name,
-                    description: eventData.description,
-                    status: eventData.status,
-                    tags: eventData.tags,
-                    website: eventData.website,
-                    ticketCost: eventData.ticket_cost,
-                    country: eventData.Country_id,
-                    state: eventData.State_id,
-                    city: eventData.City_id,
-                    categories: eventData.categories.map(cat => cat.id),
-                    topics: eventData.topics.map(top => top.id),
-                    image: [] 
-                });
-                setEventDates(eventData.eventDates.map(date => new Date(date)));
-                setImagePreviews(eventData.images.map(img => img.url));
-            } catch (error) {
-                console.error('Failed to fetch event data', error);
-            }
-        };
+    const fetchEventData = async () => {
+        console.log("Fetching event data for eventId:", eventId); // Debugging eventId
+        try {
+            const response = await axios.get(`http://localhost:3000/editevent/${eventId}`);
+            const eventData = response.data;
+    
+            console.log('Fetched event data:', eventData); // Logowanie odpowiedzi
+    
+            setEventDetails({
+                name: eventData.name,
+                description: eventData.description,
+                status: eventData.status,
+                tags: eventData.tags,
+                website: eventData.website,
+                ticketCost: eventData.ticket_cost,
+                country: eventData.Country_id,
+                state: eventData.State_id,
+                city: eventData.City_id,
+                categories: eventData.event_category ? eventData.event_category.map(cat => cat.Category_id) : [], // Sprawdzenie przed mapowaniem
+                topics: eventData.event_topic ? eventData.event_topic.map(top => top.id) : [], // Sprawdzenie przed mapowaniem
+                image: eventData.event_image ? eventData.event_image.map(img => img.id) : [], // Sprawdzenie przed mapowaniem
+            });
+    
+            // Sprawdzenie czy są daty
 
+            setEventDates(eventData.event_date ? eventData.event_date.map(date => new Date(date.date)) : []);
+            setImagePreviews(eventData.event_image ? eventData.event_image.map(img => img.url) : []);
+        } catch (error) {
+            console.error('Failed to fetch event data', error);
+            setErrMsg('Failed to fetch event data');
+        }
+    };
+    
+    useEffect(() => {
         fetchEventData();
     }, [eventId]);
-
+    
+      
     const handleChange = (e) => {
         const { name, value } = e.target;
         setEventDetails({
@@ -69,18 +79,14 @@ const EditEvent = ({ eventId }) => {
     };
 
     const handleCheckboxChange = (e) => {
-        const { value, checked } = e.target;
-        if (checked) {
-            setEventDetails(prev => ({
-                ...prev,
-                [e.target.name]: [...prev[e.target.name], value]
-            }));
-        } else {
-            setEventDetails(prev => ({
-                ...prev,
-                [e.target.name]: prev[e.target.name].filter(id => id !== value)
-            }));
-        }
+        const { name, value, checked } = e.target;
+        setEventDetails(prevDetails => {
+            const updatedList = checked
+                ? [...prevDetails[name], value]
+                : prevDetails[name].filter(id => id !== value);
+
+            return { ...prevDetails, [name]: updatedList };
+        });
     };
 
     const handleFileChange = (e) => {
@@ -99,6 +105,11 @@ const EditEvent = ({ eventId }) => {
         });
     };
 
+    const handleMonthChange = (increment) => {
+        const newDate = new Date(currentMonth);
+        newDate.setMonth(currentMonth.getMonth() + increment);
+        setCurrentMonth(newDate);
+    };
     const handleRemoveImage = (index) => {
         const updatedImages = eventDetails.image.filter((_, i) => i !== index);
         setEventDetails({ ...eventDetails, image: updatedImages });
@@ -117,6 +128,78 @@ const EditEvent = ({ eventId }) => {
             }
         });
     };
+    useEffect(() => {
+        const getCountries = async () => {
+            try {
+                const res = await axios.get('http://localhost:3000/countries');
+                setCountries(res.data);
+            } catch (error) {
+                console.error("Couldn't get countries: ", error);
+                setErrMsg('Could not load countries.');
+            }
+        };
+        getCountries();
+    }, []);
+
+    useEffect(() => {
+        if (eventDetails.country) {
+            const getStates = async () => {
+                try {
+                    const res = await axios.get('http://localhost:3000/states', {
+                        params: { country: eventDetails.country }
+                    });
+                    setStates(res.data);
+                } catch (error) {
+                    console.error("Couldn't get states: ", error);
+                    setErrMsg('Could not load states.');
+                }
+            };
+            getStates();
+        }
+    }, [eventDetails.country]);
+
+    useEffect(() => {
+        if (eventDetails.state) {
+            const getCities = async () => {
+                try {
+                    const res = await axios.get('http://localhost:3000/cities', {
+                        params: { state: eventDetails.state }
+                    });
+                    setCities(res.data);
+                } catch (error) {
+                    console.error("Couldn't get cities: ", error);
+                    setErrMsg('Could not load cities.');
+                }
+            };
+            getCities();
+        }
+    }, [eventDetails.state]);
+
+    useEffect(() => {
+        const getCategories = async () => {
+            try {
+                const res = await axios.get('/categories');
+                setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name)));
+            } catch (error) {
+                console.error("Couldn't get categories: ", error);
+                setErrMsg('Could not load categories.');
+            }
+        };
+        getCategories();
+    }, []);
+
+    useEffect(() => {
+        const getTopics = async () => {
+            try {
+                const res = await axios.get('/topics');
+                setTopics(res.data.sort((a, b) => a.name.localeCompare(b.name)));
+            } catch (error) {
+                console.error("Couldn't get topics: ", error);
+                setErrMsg('Could not load topics.');
+            }
+        };
+        getTopics();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
