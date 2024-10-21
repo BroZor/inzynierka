@@ -5,7 +5,6 @@ const prisma = new PrismaClient();
 
 const returnProfileInfo = async (req, res) => {
     try {
-        // Znalezienie użytkownika po nazwie
         const foundCredentials = await prisma.credentials.findUnique({
             where: {
                 login: req.username, // zakładamy, że login jest w req.username
@@ -15,8 +14,6 @@ const returnProfileInfo = async (req, res) => {
         if (!foundCredentials) {
             return res.status(404).json({ message: 'Credentials not found' });
         }
-
-        // Teraz użyj id z foundCredentials do wyszukania użytkownika
         const foundUser = await prisma.user.findFirst({
             where: {
                 Credentials_id: foundCredentials.id,
@@ -33,33 +30,42 @@ const returnProfileInfo = async (req, res) => {
         let city_name = null;
         let state_name = null;
 
-        // Jeśli użytkownik ma przypisane id do kraju, miasta lub stanu, pobierz te dane
-        if (foundUser.Country_id != null) {
+        // Pobieranie nazw lokalizacji, tylko jeżeli id jest dostępne
+        if (foundUser.Country_id) {
             const country = await prisma.country.findFirst({
                 where: {
                     id: foundUser.Country_id,
                 },
             });
-            if (country) country_name = country.name;
+            if (country) country_name = country.name; // Przypisanie nazwy kraju
         }
 
-        if (foundUser.City_id != null) {
+        if (foundUser.City_id) {
             const city = await prisma.city.findFirst({
                 where: {
                     id: foundUser.City_id,
                 },
             });
-            if (city) city_name = city.name;
+            if (city) city_name = city.name; // Przypisanie nazwy miasta
         }
 
-        if (foundUser.State_id != null) {
+        if (foundUser.State_id) {
             const state = await prisma.state.findFirst({
                 where: {
                     id: foundUser.State_id,
                 },
             });
-            if (state) state_name = state.name;
+            if (state) state_name = state.name; // Przypisanie nazwy stanu
         }
+        const formatDate = (date) => {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = ('0' + (d.getMonth() + 1)).slice(-2); // Dodanie 0 przed miesiącem, jeśli <10
+            const day = ('0' + d.getDate()).slice(-2); // Dodanie 0 przed dniem, jeśli <10
+            return `${year}-${month}-${day}`;
+        };
+
+        const formattedBirthdate = foundUser.birthdate ? formatDate(foundUser.birthdate) : null;
 
         return res.status(200).json({
             // Model credentials
@@ -69,10 +75,13 @@ const returnProfileInfo = async (req, res) => {
             name: foundUser.name,
             firstname: foundUser.firstname,
             surname: foundUser.surname,
-            birthdate: foundUser.birthdate,
+            birthdate: formattedBirthdate,
             country_name: country_name || null,
             state_name: state_name || null,
             city_name: city_name || null,
+            countryId : foundUser.Country_id,
+            cityId : foundUser.City_id,
+            stateId : foundUser.State_id,
         });
 
     } catch (err) {
@@ -83,50 +92,54 @@ const returnProfileInfo = async (req, res) => {
 
 // Funkcja do aktualizacji danych profilu
 const updateProfileInfo = async (req, res) => {
+
     try {
         const { email, name, firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
-        const login = req.user;
-        // Znalezienie użytkownika po loginie
-        const foundCredentials = await prisma.credentials.findUnique({
-            where: { login: req.username }, // login przekazywany w żądaniu
+        const formattedBirthdate = birthdate ? new Date(birthdate).toISOString() : null;
+         const foundCredentials = await prisma.credentials.findUnique({
+              where: {
+                  login: req.username,
+              },
+          });
+          
+          if (!foundCredentials) {
+              return res.status(404).json({ message: 'Credentials not found' });
+          }
+          
+          // Teraz użyj id z foundCredentials do wyszukania użytkownika
+          const foundUser = await prisma.user.findFirst({
+            where: {
+                Credentials_id: foundCredentials.id, 
+            },
         });
+          
+          if (!foundUser) {
+              return res.status(404).json({ message: 'User not found' });
+          }
+          
 
-        if (!foundCredentials) {
-            return res.status(404).json({ message: 'Credentials not found' });
-        }
-
-        // Sprawdź, czy dane w body są poprawne
-        if (!email || !name || !firstname || !surname || !birthdate) {
-            return res.status(400).json({ message: 'All fields are required.' });
-        }
-
+        const parsedCountryId = parseInt(countryId);
+        const parsedCityId = parseInt(cityId);
+        const parsedStateId = parseInt(stateId);
         // Zaktualizuj dane użytkownika
         const updatedUser = await prisma.user.update({
-            where: { Credentials_id: foundCredentials.id },
+            where: {
+                  id: foundUser.id
+              },
             data: {
                 name,
                 firstname,
                 surname,
-                birthdate,
-                Country_id: countryId || null,
-                State_id: stateId || null,
-                City_id: cityId || null,
-            },
-        });
-
-        // Zaktualizuj dane logowania
-        const updatedCredentials = await prisma.credentials.update({
-            where: { id: foundCredentials.id },
-            data: {
-                login,
-                email,
+                birthdate:formattedBirthdate,
+                Country_id: parsedCountryId || null,
+                State_id: parsedStateId || null,
+                City_id: parsedCityId || null,
             },
         });
 
         return res.status(200).json({
             message: 'Profile updated successfully',
-            user: updatedUser,
-            credentials: updatedCredentials,
+            user: updatedUser
         });
 
     } catch (err) {

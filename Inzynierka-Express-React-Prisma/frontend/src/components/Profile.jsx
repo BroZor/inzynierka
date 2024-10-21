@@ -24,15 +24,15 @@ const Profile = ({ userId }) => {
     name: '',
     email: '',
     login: '',
-    password: '',
     firstname: '',
     surname: '',
     birthdate: '',
-    status: '',
     countryName: '',
     stateName: '',
     cityName: '',
-    admin: false,
+    cityId:'',
+    countryId:'',
+    stateId:'',
     created_at: '',
     status_changed_at: '',
     profilePicture: defaultProfilePicture,
@@ -88,24 +88,30 @@ const Profile = ({ userId }) => {
 
 
   useEffect(() => {
-    const controller = new AbortController();
-
     const getProfile = async () => {
       try {
-        const response = await axiosPrivate.post('/profile-data', {
-          signal: controller.signal,
-        });
-        setProfile(response.data); 
+        const response = await axiosPrivate.post('/profile-data');
+        const userProfile = response.data;
+        setProfile(userProfile); 
+
+        setSelectedCountry(userProfile.countryId);
+        setSelectedState(userProfile.stateId);
+        setSelectedCity(userProfile.cityId);
+
+
+        // Set the country, state, city names for view
+        setProfile(prevProfile => ({
+          ...prevProfile,
+          countryName: userProfile.country_name || '',
+          stateName: userProfile.state_name || '',
+          cityName: userProfile.city_name || ''
+        }));
       } catch (err) {
         console.error(err);
       }
     };
 
     getProfile();
-
-    return () => {
-      controller.abort(); // Cleanup the abort controller
-    };
   }, [axiosPrivate]);
 
   const handleChange = (e) => {
@@ -124,8 +130,7 @@ const Profile = ({ userId }) => {
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Optionally fetch the profile again to discard changes
-    // getProfile(); // Uncomment if needed
+  
   };
 
   const handleDeactivate = () => {
@@ -134,18 +139,16 @@ const Profile = ({ userId }) => {
 
   const handleSave = async () => {
     setIsEditing(false);
-
+    console.log(selectedCity);
     // Prepare the data to update
     const updatedProfile = {
-      login: profile.login,
-      email: profile.email,
+      name: profile.name,
       firstname: profile.firstname,
       surname: profile.surname,
       birthdate: profile.birthdate,
       countryId: selectedCountry,
       stateId: selectedState,
       cityId: selectedCity,
-      
     };
 
     try {
@@ -173,22 +176,12 @@ const Profile = ({ userId }) => {
                <label>
                 <strong>Username:</strong>
                 <input
-                  type="username"
-                  name="username"
+                  type="text"
+                  name="name"
                   value={profile.name}
                   onChange={handleChange}
                 />
               </label>
-              <label>
-                <strong>Email:</strong>
-                <input
-                  type="email"
-                  name="email"
-                  value={profile.email}
-                  onChange={handleChange}
-                />
-              </label>
-             
               <label>
                 <strong>First Name:</strong>
                 <input
@@ -220,6 +213,7 @@ const Profile = ({ userId }) => {
           <select
             id="country"
             name="selectedCountry"
+            value={selectedCountry}
             onChange={(e) => setSelectedCountry(e.target.value)}
           >
             <option value="">Select Country</option>
@@ -234,6 +228,7 @@ const Profile = ({ userId }) => {
           <select
             id="state"
             name="selectedState"
+            value={selectedState}
             onChange={(e) => setSelectedState(e.target.value)}
           >
             <option value="">Select State</option>
@@ -274,7 +269,6 @@ const Profile = ({ userId }) => {
               <p><strong>First Name:</strong> {profile.firstname}</p>
               <p><strong>Last Name:</strong> {profile.surname}</p>
               <p><strong>Birthdate:</strong> {profile.birthdate}</p>
-              <h2>Contact Information</h2>
               <p><strong>Country:</strong> {profile.countryName}</p>
               <p><strong>State:</strong> {profile.stateName}</p>
               <p><strong>City:</strong> {profile.cityName}</p>

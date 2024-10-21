@@ -280,7 +280,8 @@ router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
 
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
           const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
-        
+          
+
           try {
             // Znalezienie użytkownika po nazwie
             const foundCredentials = await prisma.credentials.findUnique({
@@ -305,7 +306,7 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
           }
           
           
-          console.log("znaleziono uzytkownika ",foundUser);
+          console.log("user found ",foundUser);
             //na potrzeby Postmana w trybie form-data, który wysyła tylko dane typu String
            
             const parsedCountryId = parseInt(Country_id, 10);
