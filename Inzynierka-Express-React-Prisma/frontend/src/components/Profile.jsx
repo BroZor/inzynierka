@@ -142,7 +142,7 @@ const Profile = ({ userId }) => {
     console.log(selectedCity);
     // Prepare the data to update
     const updatedProfile = {
-      name: profile.name,
+    //  name: profile.name,
       firstname: profile.firstname,
       surname: profile.surname,
       birthdate: profile.birthdate,
@@ -173,15 +173,6 @@ const Profile = ({ userId }) => {
           <h2>Personal Information</h2>
           {isEditing ? (
             <div className="profile-edit">
-               <label>
-                <strong>Username:</strong>
-                <input
-                  type="text"
-                  name="name"
-                  value={profile.name}
-                  onChange={handleChange}
-                />
-              </label>
               <label>
                 <strong>First Name:</strong>
                 <input

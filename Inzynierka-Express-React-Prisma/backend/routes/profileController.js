@@ -94,7 +94,8 @@ const returnProfileInfo = async (req, res) => {
 const updateProfileInfo = async (req, res) => {
 
     try {
-        const { email, name, firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
+        const { name, firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
+        
         const formattedBirthdate = birthdate ? new Date(birthdate).toISOString() : null;
          const foundCredentials = await prisma.credentials.findUnique({
               where: {
