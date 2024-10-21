@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
-const {returnProfileInfo} = require ('./profileController');
+const {returnProfileInfo, updateProfileInfo} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
@@ -263,6 +263,7 @@ router.get('/cities', async (req, res) => {
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 router.post('/profile-data',verifyJWT,returnProfileInfo);
+router.post('/update-profile-data',verifyJWT,updateProfileInfo);
 
 
 //czy post czy get nie wiem

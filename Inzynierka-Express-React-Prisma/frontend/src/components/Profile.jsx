@@ -4,9 +4,19 @@ import defaultProfilePicture from '../assets/images.jpg'; // Update path as nece
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import useRefreshToken from '../hooks/useRefreshToken';
 import { useNavigate } from 'react-router-dom';
+import axios from '../api/axios';
 
 const Profile = ({ userId }) => {
   const axiosPrivate = useAxiosPrivate();
+  const [countries, setCountries] = useState([]);
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+
+  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedState, setSelectedState] = useState(null);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [ErrMsg, setErrMsg] = useState('');
+
   const navigate = useNavigate();
   const refresh = useRefreshToken();
   
@@ -29,6 +39,53 @@ const Profile = ({ userId }) => {
   });
   const [isEditing, setIsEditing] = useState(false);
   const [image, setImage] = useState(null);
+  useEffect(() => {
+    const getCountries = async () => {
+      try {
+        const res = await axios.get('http://localhost:3000/countries');
+        setCountries(res.data);
+      } catch (error) {
+        console.error("Couldn't get countries: ", error);
+        setErrMsg('Could not load countries.');
+      }
+    };
+    getCountries();
+  }, []);
+
+  useEffect(() => {
+    const getStates = async () => {
+      if (selectedCountry) {
+        try {
+          const res = await axios.get('http://localhost:3000/states', {
+            params: { country: selectedCountry },
+          });
+          setStates(res.data);
+        } catch (error) {
+          console.error("Couldn't get states: ", error);
+          setErrMsg('Could not load states.');
+        }
+      }
+    };
+    getStates();
+  }, [selectedCountry]);
+
+  useEffect(() => {
+    const getCities = async () => {
+      if (selectedState) {
+        try {
+          const res = await axios.get('http://localhost:3000/cities', {
+            params: { state: selectedState },
+          });
+          setCities(res.data);
+        } catch (error) {
+          console.error("Couldn't get cities: ", error);
+          setErrMsg('Could not load cities.');
+        }
+      }
+    };
+    getCities();
+  }, [selectedState]);
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -65,12 +122,6 @@ const Profile = ({ userId }) => {
     }
   };
 
-  const handleSave = () => {
-    setIsEditing(false);
-    console.log('Profile updated:', profile);
-    // Here you might want to call an API to save the updated profile
-  };
-
   const handleCancel = () => {
     setIsEditing(false);
     // Optionally fetch the profile again to discard changes
@@ -79,6 +130,35 @@ const Profile = ({ userId }) => {
 
   const handleDeactivate = () => {
     console.log('Account deactivated');
+  };
+
+  const handleSave = async () => {
+    setIsEditing(false);
+
+    // Prepare the data to update
+    const updatedProfile = {
+      login: profile.login,
+      email: profile.email,
+      firstname: profile.firstname,
+      surname: profile.surname,
+      birthdate: profile.birthdate,
+      countryId: selectedCountry,
+      stateId: selectedState,
+      cityId: selectedCity,
+      
+    };
+
+    try {
+      const response = await axiosPrivate.post('/update-profile-data', updatedProfile);
+      
+      if (response.status === 200) {
+        alert('Profile updated successfully!');
+        setProfile(response.data); // Update profile state with the latest data
+      }
+    } catch (err) {
+      console.error('Error updating profile:', err);
+      alert('There was an error updating your profile. Please try again later.');
+    }
   };
 
   return (
@@ -90,12 +170,12 @@ const Profile = ({ userId }) => {
           <h2>Personal Information</h2>
           {isEditing ? (
             <div className="profile-edit">
-              <label>
-                <strong>Login:</strong>
+               <label>
+                <strong>Username:</strong>
                 <input
-                  type="text"
-                  name="login"
-                  value={profile.login}
+                  type="username"
+                  name="username"
+                  value={profile.name}
                   onChange={handleChange}
                 />
               </label>
@@ -108,15 +188,7 @@ const Profile = ({ userId }) => {
                   onChange={handleChange}
                 />
               </label>
-              <label>
-                <strong>Password:</strong>
-                <input
-                  type="password"
-                  name="password"
-                  value={profile.password}
-                  onChange={handleChange}
-                />
-              </label>
+             
               <label>
                 <strong>First Name:</strong>
                 <input
@@ -144,6 +216,51 @@ const Profile = ({ userId }) => {
                   onChange={handleChange}
                 />
               </label>
+              <label htmlFor="country">Country</label>
+          <select
+            id="country"
+            name="selectedCountry"
+            onChange={(e) => setSelectedCountry(e.target.value)}
+          >
+            <option value="">Select Country</option>
+            {countries.map((item, i) => (
+              <option key={i} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="state">State</label>
+          <select
+            id="state"
+            name="selectedState"
+            onChange={(e) => setSelectedState(e.target.value)}
+          >
+            <option value="">Select State</option>
+            {states.map((item, i) => (
+              <option key={i} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="city">City</label>
+          <select
+            id="city"
+            name="selectedCity"
+            
+            value={selectedCity}
+            onChange={(e) => setSelectedCity(e.target.value)}
+          >
+            <option value="">Select City</option>
+            {cities.map((item, i) => (
+              <option key={i} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+
+
               <div className="profile-edit-buttons">
                 <button onClick={handleSave}>Save</button>
                 <button onClick={handleCancel}>Cancel</button>
@@ -152,24 +269,31 @@ const Profile = ({ userId }) => {
           ) : (
             <div className="profile-view">
               <p><strong>Login:</strong> {profile.login}</p>
+              <p><strong>Username:</strong> {profile.name}</p>
               <p><strong>Email:</strong> {profile.email}</p>
               <p><strong>First Name:</strong> {profile.firstname}</p>
               <p><strong>Last Name:</strong> {profile.surname}</p>
               <p><strong>Birthdate:</strong> {profile.birthdate}</p>
+              <h2>Contact Information</h2>
+              <p><strong>Country:</strong> {profile.countryName}</p>
+              <p><strong>State:</strong> {profile.stateName}</p>
+              <p><strong>City:</strong> {profile.cityName}</p>
               <div className="profile-action-buttons">
                 <button onClick={() => setIsEditing(true)}>Edit Profile</button>
-                <button onClick={handleDeactivate} className="deactivate-button">
+              </div>
+              <div>
+                <button onClick={handleDeactivate} className="deactivate-button" id="deactivate-button">
                   Deactivate Account
                 </button>
-              </div>
+       </div>
             </div>
           )}
 
-          <h2>Contact Information</h2>
-          <p><strong>Country:</strong> {profile.countryName}</p>
-          <p><strong>State:</strong> {profile.stateName}</p>
-          <p><strong>City:</strong> {profile.cityName}</p>
+          
+          
         </div>
+       
+      
       </div>
     </div>
   );

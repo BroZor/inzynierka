@@ -109,17 +109,18 @@
 }
 
 .deactivate-button {
-  background: linear-gradient(135deg, #f44336, #e57373); 
-  margin-left: 10px;
-  padding: 10px 20px;
-  border-radius: 5px;
+  background-color: red;
+  color: white;
   border: none;
-  color: #fff;
+  padding: 10px 20px;
+  font-size: 16px;
   cursor: pointer;
-  transition: background 0.3s, transform 0.3s; 
+  margin-top: 20px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #b10219ab, #4b1618); 
+  transform: scale(1.05); 
 }
 
 .deactivate-button:hover {
-  background: linear-gradient(135deg, #e57373, #f44336); 
-  transform: scale(1.05); 
+  background-color: darkred;
 }
