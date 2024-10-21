@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const router = require('./routes/routes.js');
+const path = require('path');
 const { handleRefreshToken } = require('./routes/refreshTokenController.js');
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -18,6 +19,7 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 
+app.use('/uploads/images', express.static(path.join(__dirname, 'uploads', 'images')));
 
 app.use('/', router);
 

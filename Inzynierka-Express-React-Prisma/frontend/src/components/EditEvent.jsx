@@ -59,7 +59,9 @@ const EditEvent = () => {
             // Sprawdzenie czy są daty
 
             setEventDates(eventData.event_date ? eventData.event_date.map(date => new Date(date.date)) : []);
-            setImagePreviews(eventData.event_image ? eventData.event_image.map(img => img.url) : []);
+            setImagePreviews(
+                eventData.event_image ? eventData.event_image.map(img => `http://localhost:3000${img.image_path}`) : []
+            );
         } catch (error) {
             console.error('Failed to fetch event data', error);
             setErrMsg('Failed to fetch event data');
@@ -436,7 +438,12 @@ const EditEvent = () => {
 <div className="image-previews">
     {imagePreviews.map((preview, index) => (
         <div className="image-preview" key={index}>
-            <img src={preview} alt={`Preview ${index + 1}`} width="100" height="100" />
+            <img 
+                src={preview} 
+                alt={`Preview ${index + 1}`} 
+                width="100" 
+                height="100" 
+            />
             <button
                 id={`remove-button-${index}`}
                 type="button"

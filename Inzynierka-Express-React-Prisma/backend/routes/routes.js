@@ -48,6 +48,20 @@ const upload = multer({
       }
   }
 });
+router.use('/uploads/images', express.static(path.join(__dirname, 'uploads', 'images')));
+
+router.post('/upload', upload.single('image'), (req, res) => {
+  if (!req.file) {
+      return res.status(400).send('No file uploaded');
+  }
+
+  // Sprawdzamy, czy plik został zapisany
+  console.log('Uploaded file:', req.file);
+
+  // Jeśli plik jest zapisany, odpowiedź serwera
+  res.send(`File uploaded successfully: ${req.file.filename}`);
+});
+
 
 router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
     try {
