@@ -1,63 +1,58 @@
-/* Ogólne ustawienia */
-html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    width: 100%;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;    
-    background-color: #121212; 
-    color: #e0e0e0; 
-    overflow-x: hidden; /* Zapobiega przewijaniu w poziomie */
-}
-
 .register-container {
     display: flex;
     justify-content: center;
-    align-items: center;
-    min-height: calc(100vh - 120px); /* Zmniejszenie wysokości formularza o wysokość paska menu i stopki */
-    padding: 20px; /* Zwiększenie paddingu */
-    padding-top: 80px; /* Odstęp od góry, aby nie nachodził na navbar */
+    align-items: flex-start;
+    height: calc(100vh - 60px);
+    padding-top: 60px;
+    padding: 20px;
     box-sizing: border-box;
+    background-color: #0e0e0e;
 }
 
 .register-form {
     background-color: #1a1a1a;
     border-radius: 12px;
-    padding: 40px;
+    padding: 30px;
     width: 100%;
-    max-width: 800px;
+    max-width: 600px;
     box-sizing: border-box;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
 }
 
-/* Układ grup obok siebie dla par pól */
-.input-group {
-    display: flex;
-    gap: 20px;
-    width: 100%; /* Upewnij się, że grupa zajmuje całą szerokość */
+.register-form h1 {
+    margin-bottom: 20px;
+    color: #d3a4e4;
+    font-size: 2.5rem;
+    text-align: center;
 }
 
-/* Dostosowanie marginesów w formularzu, aby uniknąć nachodzenia */
 .register-form label {
-    margin-top: 10px; /* Dodanie górnego marginesu do etykiet */
+    color: #d0d0d0;
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
 }
 
-/* Styl dla każdego pola input */
 .register-form input,
-.register-form select,
-.register-form textarea {
+.register-form textarea,
+.register-form select {
+    width: 100%;
     padding: 14px;
+    margin-bottom: 10px;
     border: 1px solid #333;
     border-radius: 8px;
     background-color: #262626;
     color: #e0e0e0;
-    width: 100%;
+    box-sizing: border-box;
 }
 
-/* Styl dla przycisku */
+.error {
+    color: red;
+    font-size: 0.9rem;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
 .register-form button {
     background: linear-gradient(135deg, #ff4081, #ff80ab);
     border: none;
@@ -76,51 +71,15 @@ html, body {
     transform: scale(1.05);
 }
 
-/* Styl dla błędów */
-.error {
-    color: #ff4d4d;
-    margin-top: 3px; 
-    margin-bottom: 5px; 
-    font-size: 0.9rem;
-}
-
-/* Nagłówki */
-.register-form h1 {
-    margin-bottom: 30px;
-    color: #d3a4e4;
-    font-size: 2.5rem;
-    text-align: center;
-}
-
-/* Styl dla linków */
-.register-form a {
-    color: #ff80ab;
-    text-decoration: none;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-.register-form a:hover {
-    color: #ff4081;
-    text-decoration: underline;
-}
-
-/* Styl dla textarea */
-textarea {
-    resize: vertical;
-    min-height: 100px;
-}
-
-/* Responsywność */
 @media (max-width: 768px) {
     .register-form {
         padding: 20px;
+        width: 90%;
         max-width: 100%;
     }
+}
 
-    /* Układ pól w kolumnie na mniejszych ekranach */
-    .input-group {
-        flex-direction: column;
-        gap: 10px;
-    }
+form {
+    display: flex;
+    flex-direction: column;
 }

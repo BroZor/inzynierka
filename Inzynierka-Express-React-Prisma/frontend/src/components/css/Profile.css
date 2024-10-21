@@ -1,35 +1,25 @@
-/* Global reset for margin and padding
-body {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-} */
-
-/* Container for the profile section */
 .profile-container {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  min-height: calc(100vh - 60px); /* Adjust for header height */
+  min-height: calc(100vh - 60px);
   background-color: #0e0e0e;
   padding: 20px;
-  overflow-y: auto; /* Allow vertical scrolling */
+  overflow-y: auto;
 }
 
-/* Styling for profile details section */
 .profile-details {
   background-color: #1a1a1a;
   border-radius: 12px;
   padding: 20px;
   width: 100%;
-  max-width: 900px; /* Increased max-width for better display */
+  max-width: 900px;
   box-sizing: border-box;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
 }
 
-/* Profile picture styling */
 .profile-picture {
   display: flex;
   flex-direction: column;
@@ -52,14 +42,15 @@ body {
   color: #f0f0f0;
 }
 
-/* Styling for profile edit and view */
-.profile-edit, .profile-view {
+.profile-edit,
+.profile-view {
   display: flex;
   flex-direction: column;
   width: 100%;
 }
 
-.profile-edit label, .profile-view p {
+.profile-edit label,
+.profile-view p {
   margin-bottom: 15px;
   font-size: 16px;
   color: #f0f0f0;
@@ -70,7 +61,7 @@ body {
 }
 
 .profile-edit input {
-  width: calc(100% - 22px); /* Adjust width to fit within padding */
+  width: calc(100% - 22px);
   padding: 10px;
   margin-top: 5px;
   border: 1px solid #444;
@@ -88,21 +79,23 @@ body {
   margin-top: 20px;
   text-align: center;
 }
-
-.profile-edit-buttons button {
+.profile-edit-buttons button,
+.profile-action-buttons button {
   padding: 10px 20px;
   border: none;
   border-radius: 5px;
   color: #fff;
-  background-color: #007bff;
+  background: linear-gradient(135deg, #ff80ab, #ff4081);
   font-size: 16px;
   cursor: pointer;
   margin: 0 10px;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s, transform 0.3s; 
 }
 
-.profile-edit-buttons button:hover {
-  background-color: #0056b3;
+.profile-edit-buttons button:hover,
+.profile-action-buttons button:hover {
+  background: linear-gradient(135deg, #ff4081, #ff80ab); 
+  transform: scale(1.05); 
 }
 
 .profile-edit-buttons button:disabled {
@@ -110,8 +103,24 @@ body {
   cursor: not-allowed;
 }
 
-/* Ensure paragraph elements in view mode are also styled properly */
 .profile-view p {
   margin-bottom: 10px;
   font-size: 16px;
+}
+
+.deactivate-button {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 20px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #b10219ab, #4b1618); 
+  transform: scale(1.05); 
+}
+
+.deactivate-button:hover {
+  background-color: darkred;
 }

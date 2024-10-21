@@ -1,13 +1,67 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
+const fs = require('fs');
 const prisma = new PrismaClient();
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
+const {returnProfileInfo, updateProfileInfo} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
+const path = require('path');
+const multer = require('multer');
+const verifyRole = require('../middleware/verifyRole');
+
+const imagesDir = path.join(__dirname, 'uploads', 'images');
+// Tworzenie folderu, jeśli nie istnieje
+if (!fs.existsSync(imagesDir)) {
+    fs.mkdirSync(imagesDir, { recursive: true });
+}
+
+// Konfiguracja Multera
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+      cb(null, imagesDir);  // Zapisujemy pliki w folderze uploads/images
+  },
+  filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const extension = path.extname(file.originalname);  // Zwraca np. .jpg
+      cb(null, uniqueSuffix + extension);  // Generowanie unikalnej nazwy pliku
+  }
+});
+
+// Middleware do uploadu
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 },  // Limit pliku: 5MB
+  fileFilter: (req, file, cb) => {
+      const allowedFileTypes = /jpeg|jpg|png|gif/;
+      const extname = allowedFileTypes.test(path.extname(file.originalname).toLowerCase());
+      const mimetype = allowedFileTypes.test(file.mimetype);
+
+      if (extname && mimetype) {
+          cb(null, true);
+      } else {
+          cb(new Error('Only images (jpeg, jpg, png, gif) are allowed!'));
+      }
+  }
+});
+router.use('/uploads/images', express.static(path.join(__dirname, 'uploads', 'images')));
+
+router.post('/upload', upload.single('image'), (req, res) => {
+  if (!req.file) {
+      return res.status(400).send('No file uploaded');
+  }
+
+  // Sprawdzamy, czy plik został zapisany
+  console.log('Uploaded file:', req.file);
+
+  // Jeśli plik jest zapisany, odpowiedź serwera
+  res.send(`File uploaded successfully: ${req.file.filename}`);
+});
+
 
 router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
     try {
@@ -17,14 +71,19 @@ router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
       res.status(500).json({ error: 'Could not fetch users' });
     }
   });
-router.post('/profile',verifyJWT,handleProfileInfo);
+//router.post('/profile',verifyJWT,handleProfileInfo);
 router.post('/login', handleLogin);
 router.get('/refresh', handleRefreshToken);
 router.post('/logout',handleLogout);
 router.post('/register', handleRegister);
 
-
-
+//do sprawdzenia
+router.get('/admin',verifyJWT,verifyRole('admin'),(req,res)=>{
+  res.json({ message: `Witaj, adminie ${req.username}` });
+})
+router.get('/user',verifyJWT,verifyRole('user'),(req,res)=>{
+  res.json({ message: `Witaj, user ${req.username}` });
+})
 
 router.post('/event/save',async(req,res)=>{
   try{
@@ -130,6 +189,23 @@ router.get('/event/filter',async(req,res)=>{
   }
 });
 
+router.get('/categories', async(req,res)=>{
+  try{
+    const categories = await prisma.category.findMany({select: {id:true,name:true}});
+    res.json(categories);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch categories"});
+  }
+});
+router.get('/topics', async(req,res)=>{
+  try{
+    const topics = await prisma.topic.findMany({select: {id:true,name:true}});
+    res.json(topics);
+  }catch(error){
+    res.status(500).json({error: "Could not fetch topics"});
+  }
+});
+
 
 router.get('/countries', async(req,res)=>{
   try{
@@ -174,35 +250,7 @@ router.get('/cities', async (req, res) => {
 });
 
 
-
-  router.post('/addevent',  async (req, res) => {
-    const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, eventImages } = req.body;
-
-    try {
-        const user = await prisma.user.findUnique({ where: { name: UserName } });
-
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-
-        
-        const newEvent = await prisma.event.create({ //utworzenie eventu
-            data: {
-                name: eventName,
-                description,
-                status,
-                tags,
-                website,
-                ticket_cost,
-                User_id: user.id, //powiązanie z organizatorem wydarzenia
-
-                Country_id,
-                State_id,
-                City_id,
-            },
-        });
-
-        //UWAGA UWAGA
+//UWAGA UWAGA
         //Promise.all() jest dobre gdy potrzebujemy wszystkich promises spełnionych! (Wszystko albo nic)
 
         //ale Promise.all() jest ryzykowne!!!! (realizacja wielu Promises po kolei np. w pętli) 
@@ -214,67 +262,339 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
+router.post('/profile-data',verifyJWT,returnProfileInfo);
+router.post('/update-profile-data',verifyJWT,updateProfileInfo);
 
 
+//czy post czy get nie wiem
+router.post('/event-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+  //co tu wszystko
+  //dla kasi
 
-        //Bierzemy categories. Mapuje dla każdej kategorii, topika, daty, obrazków
-         if (categories && categories.length > 0) {
-      const categoryPromises = categories.map(async (categoryId) => {
-        await prisma.event_category.create({
-          data: {
-            Event_id: newEvent.id,
-            Category_id: categoryId,
-          },
+}))
+router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+  //co tu wszystko
+  //dla kasi
+
+}))
+
+router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
+          const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
+        
+          try {
+            // Znalezienie użytkownika po nazwie
+            const foundCredentials = await prisma.credentials.findUnique({
+              where: {
+                  login: req.username,
+              },
+          });
+          
+          if (!foundCredentials) {
+              return res.status(404).json({ message: 'Credentials not found' });
+          }
+          
+          // Teraz użyj id z foundCredentials do wyszukania użytkownika
+          const foundUser = await prisma.user.findFirst({
+            where: {
+                Credentials_id: foundCredentials.id, // Użyj Credentials_id
+            },
         });
-      });
-      await Promise.all(categoryPromises);
-    }
+          
+          if (!foundUser) {
+              return res.status(404).json({ message: 'User not found' });
+          }
+          
+          
+          console.log("znaleziono uzytkownika ",foundUser);
+            //na potrzeby Postmana w trybie form-data, który wysyła tylko dane typu String
+           
+            const parsedCountryId = parseInt(Country_id, 10);
+            const parsedStateId = parseInt(State_id, 10);
+            const parsedCityId = parseInt(City_id, 10);
+               //lub
+        /*  
+            const parsedCategories = categories ? categories.split(',').map(id => parseInt(id.trim(), 10)) : [];
+            const parsedTopics = topics ? topics.split(',').map(id => parseInt(id.trim(), 10)) : [];
+            const parsedEventDates = eventDates ? eventDates.split(',').map(date => new Date(date.trim())) : [];
+          */  
+            const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
+            const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
+            const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
+    
+            const status = "active";
+            // Utworzenie nowego wydarzenia
+            const newEvent = await prisma.event.create({
+              data: {
+                name: eventName,
+                description,
+                status: status,
+                tags,
+                website,
+                ticket_cost,
+                User_id: foundUser.id,
+                Country_id:parsedCountryId,
+                State_id:parsedStateId,
+                City_id:parsedCityId,
+              },
+            });
+        
+           // Zapis kategorii, jeśli są
+        if (parsedCategories.length > 0) {
+          const categoryPromises = parsedCategories.map(async (categoryId) => {
+              return await prisma.event_category.create({
+                  data: {
+                      Event_id: newEvent.id,
+                      Category_id: categoryId,
+                  },
+              });
+          });
+          await Promise.all(categoryPromises);
+      }
 
-    if (topics && topics.length > 0) {
-      const topicPromises = topics.map(async (topicId) => {
-        await prisma.event_topic.create({
-          data: {
-            Event_id: newEvent.id,
-            Topic_id: topicId,
-          },
-        });
-      });
-      await Promise.all(topicPromises);
-    }
-
-
-        if (eventDates && eventDates.length > 0) {
-            const datePromises = eventDates.map(async (date) => {
+      // Zapis tematów, jeśli są
+      if (parsedTopics.length > 0) {
+          const topicPromises = parsedTopics.map(async (topicId) => {
+              return await prisma.event_topic.create({
+                  data: {
+                      Event_id: newEvent.id,
+                      Topic_id: topicId,
+                  },
+              });
+          });
+          await Promise.all(topicPromises);
+      }
+        
+            // Zapis dat wydarzeń, jeśli są
+            if (parsedEventDates && parsedEventDates.length > 0) {
+              const datePromises = parsedEventDates.map(async (date) => {
+                // Przekształć datę, aby była w lokalnej strefie czasowej
+                const localDate = new Date(date.getTime() + Math.abs(date.getTimezoneOffset() * 60000));
+                
                 await prisma.event_date.create({
-                    data: {
-                        date: new Date(date),
-                        Event_id: newEvent.id,
-                    },
+                  data: {
+                    date: localDate, // Zapisywanie daty jako lokalnej
+                    Event_id: newEvent.id,
+                  },
                 });
-            });
-            await Promise.all(datePromises);
-        }
+              });
+              await Promise.allSettled(datePromises);
+            }
+        
+            // Zapis przesłanych zdjęć do event_image
+            if (req.files && req.files.length > 0) {
+              const imagePromises = req.files.map((file) => {
+                  return prisma.event_image.create({
+                      data: {
+                          image_path: `/uploads/images/${file.filename}`,
+                          Event_id: newEvent.id,
+                      }
+                  });
+              });
+              await Promise.allSettled(imagePromises);
+            }
+        
+            res.status(201).json({ message: 'Event created successfully', event: newEvent });
+          } catch (err) {
+            console.error('Error creating event:', err);
+            res.status(500).json({ message: 'Server error', error: err });
+          }
+        });
 
-/* // powinno odbyć się tutaj zapisanie obrazków do
-        if (eventImages && eventImages.length > 0) {
-            const imagePromises = eventImages.map(async (imagePath) => {
-                await prisma.event_image.create({
-                    data: {
-                        image_path: imagePath,
-                        Event_id: newEvent.id,
-                    },
-                });
-            });
-            await Promise.all(imagePromises);
-        }
-*/
-        res.status(201).json({ message: 'Event created successfully', event: newEvent });
-    } catch (err) {
-        console.error('Error creating event:', err);
-        res.status(500).json({ message: 'Server error', error: err });
-    }
-});
 
+router.post('/editevent/:eventId', verifyJWT, upload.array('images', 5), async (req, res) => {
+          const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, imagesToDelete } = req.body;
+          const { eventId } = req.params;
+      
+          try {
+              // Znalezienie użytkownika po nazwie
+              const foundCredentials = await prisma.credentials.findUnique({
+                  where: {
+                      login: req.username,
+                  },
+              });
+      
+              if (!foundCredentials) {
+                  return res.status(404).json({ message: 'Credentials not found' });
+              }
+      
+              // Teraz użyj id z foundCredentials do wyszukania użytkownika
+              const foundUser = await prisma.user.findFirst({
+                  where: {
+                      Credentials_id: foundCredentials.id, // Użyj Credentials_id
+                  },
+              });
+      
+              if (!foundUser) {
+                  return res.status(404).json({ message: 'User not found' });
+              }
+      
+              // Sprawdzenie, czy event istnieje
+              const existingEvent = await prisma.event.findUnique({ where: { id: parseInt(eventId) } });
+              if (!existingEvent) {
+                  return res.status(404).json({ message: 'Event not found' });
+              }
+      
+              // Sprawdzenie, czy event należy do tego samego użytkownika
+              if (existingEvent.User_id !== foundUser.id) {
+                  return res.status(403).json({ message: 'You are not authorized to edit this event' });
+              }
+      
+              // Na potrzeby Postmana w trybie form-data, który wysyła tylko dane typu String
+              const parsedCountryId = isNaN(parseInt(Country_id)) ? null : parseInt(Country_id);
+const parsedStateId = isNaN(parseInt(State_id)) ? null : parseInt(State_id);
+const parsedCityId = isNaN(parseInt(City_id)) ? null : parseInt(City_id);
+
+             // Poprawka dla parsedCategories i parsedTopics
+const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id.trim(), 10)) : (typeof categories === 'string' ? categories.split(',').map(id => parseInt(id.trim(), 10)) : []);
+const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim(), 10)) : (typeof topics === 'string' ? topics.split(',').map(id => parseInt(id.trim(), 10)) : []);
+
+              const parsedEventDates = Array.isArray(eventDates) ? 
+    eventDates.map(date => {
+        const parsedDate = new Date(date); // Spróbuj przekonwertować datę
+        if (isNaN(parsedDate)) {
+            console.error(`Invalid date value: ${date}`);
+            return null; // Jeśli data jest niepoprawna, zwrócimy null
+        }
+        return parsedDate.toISOString(); // Konwertujemy poprawną datę na ISO
+    }).filter(date => date !== null) : []; // Usuwamy null (niepoprawne daty)
+
+              // Aktualizacja podstawowych informacji o wydarzeniu
+              const updatedEvent = await prisma.event.update({
+                  where: { id: parseInt(eventId) },
+                  data: {
+                      name: eventName,
+                      description,
+                      status,
+                      tags,
+                      website,
+                      ticket_cost,
+                      Country_id: parsedCountryId,
+                      State_id: parsedStateId,
+                      City_id: parsedCityId
+                  }
+              });
+      
+              // Aktualizacja kategorii
+              if (parsedCategories && parsedCategories.length > 0) {
+                  await prisma.event_category.deleteMany({ where: { Event_id: parseInt(eventId) } });
+      
+                  const categoryPromises = parsedCategories.map(async (categoryId) => {
+                      await prisma.event_category.create({
+                          data: { Event_id: parseInt(eventId), Category_id: categoryId }
+                      });
+                  });
+                  await Promise.allSettled(categoryPromises);
+              }
+      
+              // Aktualizacja tematów
+              if (parsedTopics && parsedTopics.length > 0) {
+                  await prisma.event_topic.deleteMany({ where: { Event_id: parseInt(eventId) } });
+      
+                  const topicPromises = parsedTopics.map(async (topicId) => {
+                      await prisma.event_topic.create({
+                          data: { Event_id: parseInt(eventId), Topic_id: topicId }
+                      });
+                  });
+                  await Promise.allSettled(topicPromises);
+              }
+      
+              // Aktualizacja dat wydarzenia
+              if (parsedEventDates && parsedEventDates.length > 0) {
+                  await prisma.event_date.deleteMany({ where: { Event_id: parseInt(eventId) } });
+      
+                  const datePromises = parsedEventDates.map(async (date) => {
+                      await prisma.event_date.create({
+                          data: { date: new Date(date), Event_id: parseInt(eventId) }
+                      });
+                  });
+                  await Promise.allSettled(datePromises);
+              }
+      
+              // Usunięcie wybranych zdjęć
+              if (imagesToDelete && imagesToDelete.length > 0) {
+                  const parsedImagesToDelete = imagesToDelete.split(',').map(imagePath => imagePath.trim());
+      
+                  const deleteImagePromises = parsedImagesToDelete.map(async (imagePath) => {
+                      // Znajdź obraz w bazie danych
+                      const imageRecord = await prisma.event_image.findFirst({
+                          where: { image_path: imagePath, Event_id: parseInt(eventId) }
+                      });
+      
+                      if (imageRecord) {
+                          // Usuń obraz z bazy danych
+                          await prisma.event_image.delete({ where: { id: imageRecord.id } });
+      
+                          // Usuń plik z serwera
+                          const filePath = path.join(__dirname, '..', 'public', imageRecord.image_path);
+                          if (fs.existsSync(filePath)) {
+                              fs.unlinkSync(filePath); // Usuń plik z serwera
+                          }
+                      }
+                  });
+      
+                  await Promise.allSettled(deleteImagePromises);
+              }
+      
+              // Dodanie nowych zdjęć
+              if (req.files && req.files.length > 0) {
+                  const imagePromises = req.files.map((file) => {
+                      return prisma.event_image.create({
+                          data: {
+                              image_path: `/uploads/images/${file.filename}`,
+                              Event_id: parseInt(eventId)
+                          }
+                      });
+                  });
+                  await Promise.allSettled(imagePromises);
+              }
+      
+              res.status(200).json({ message: 'Event updated successfully', event: updatedEvent });
+          } catch (err) {
+              console.error('Error updating event:', err);
+              res.status(500).json({ message: 'Server error', error: err });
+          }
+      });
+
+
+
+router.get('/editevent/:eventId', async (req, res) => {
+      const { eventId } = req.params;
+      const parsedEventId = parseInt(eventId, 10);
+      console.log('Received eventId:', eventId);  // Logowanie eventId
+      console.log('Parsed eventId:', parsedEventId);  // Logowanie parsedEventId
+  
+      if (isNaN(parsedEventId)) {
+          return res.status(400).json({ message: 'Invalid eventId' });  // Błąd, jeśli niepoprawne
+      }
+  
+      try {
+          const event = await prisma.event.findUnique({
+              where: { id: parsedEventId },
+              include: {
+                  event_category: true,
+                  event_topic: true,
+                  event_date: true,
+                  event_image: true,
+                  city: true,
+                  country: true,
+                  state: true,
+                  user: true,
+              }
+          });
+  
+          if (!event) {
+              return res.status(404).json({ message: 'Event not found' });
+          }
+  
+          res.status(200).json(event);
+  
+      } catch (err) {
+          console.error('Error fetching event:', err);
+          res.status(500).json({ message: 'Server error', error: err });
+      }
+  });
+  
+  
 
 //narazie z chata dla zarysu bo zastanawiam sie ze składnią prisma, "some"
 router.get('/events', async (req, res) => {
@@ -310,6 +630,37 @@ router.get('/events', async (req, res) => {
   } catch (err) {
     console.error('Error fetching events:', err);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
+//admin side of things
+router.get('/reports', async (req, res) => {
+  try {
+    const reports = await prisma.report_event.findMany();
+    res.json(reports); // Zwracamy dane w formacie JSON
+  } catch (error) {
+    console.error('Błąd podczas pobierania raportów:', error);
+    res.status(500).json({ error: 'Błąd serwera' }); // Zwracamy błąd jako JSON
+  }
+});
+
+router.get('/reports/:id', async (req, res) => {
+  const reportId = parseInt(req.params.id);
+  
+  try {
+    const report = await prisma.report_event.findUnique({
+      where: { id: reportId }
+    });
+
+    if (report) {
+      res.json(report);
+    } else {
+      res.status(404).json({ error: 'Nie znaleziono raportu' });
+    }
+  } catch (error) {
+    console.error('Błąd podczas pobierania raportu:', error);
+    res.status(500).json({ error: 'Błąd serwera' });
   }
 });
 

@@ -14,6 +14,9 @@ const handleLogin = async (req, res) => {
                     { login: user }, //uzytkownik loguje sie loginem lub
                     { email: user } //mailem
                 ]
+            },
+            include: { // pobieramy dane z tabeli User powiazanego z credentials
+                user: true
             }
         });
         if (!foundUser) return res.sendStatus(400); //Unauthorized 
@@ -28,6 +31,7 @@ const handleLogin = async (req, res) => {
                 {
                     "UserInfo": {
                         "username": foundUser.login,
+                        "role": foundUser.user.admin ? "admin" : "user" 
                     }
                 },
                 process.env.ACCESS_TOKEN_SECRET,
@@ -62,7 +66,7 @@ const handleLogin = async (req, res) => {
           console.log('Sending response: after Login:', { accessToken });
           res.json({ accessToken });
           
-          console.log(`User ${foundUser.login} jest zalogowany`)
+          console.log(`User ${foundUser.login} jest zalogowany. Rola: ${foundUser.user.admin ? "admin" : "user" }`)
             
         } else {
             res.sendStatus(403);

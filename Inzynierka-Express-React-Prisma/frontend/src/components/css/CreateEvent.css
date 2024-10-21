@@ -1,126 +1,281 @@
+.image-preview-container {
+  position: relative; 
+  display: inline-block;
+  margin: 10px; 
+}
 
-/* Container for the form */
+.image-preview {
+  width: 150px; 
+  height: auto;
+  border-radius: 8px; 
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
+}
+
+.remove-image-btn {
+  position: absolute; 
+  top: 5px; 
+  right: 5px; 
+  background-color: rgba(255, 0, 0, 0.8); 
+  border: none; 
+  color: white; 
+  font-size: 16px; 
+  font-weight: bold; 
+  border-radius: 50%; 
+  width: 24px; 
+  height: 24px; 
+  cursor: pointer; 
+  display: flex; 
+  justify-content: center;
+  align-items: center;
+  padding: 0; 
+}
+
+.remove-image-btn:hover {
+  background-color: rgba(255, 0, 0, 1);
+}
+
+
 .create-event-container {
   margin-top: 10px;
+  margin-bottom: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: calc(100vh - 60px); /* Subtract navigation height */
-  background-color: #0e0e0e; /* Dark background for the event creation page */
-  padding: 20px;
+  height: calc(100vh - 60px);
+  background-color: #0e0e0e;
+  padding: 10px 10px 20px;
   box-sizing: border-box;
 }
 
-/* Styling for the create event form */
 .create-event-form {
-  background-color: #1a1a1a; /* Darker background for the form */
-  border-radius: 12px; /* Rounded corners for the form */
+  background-color: #1a1a1a;
+  border-radius: 12px;
   padding: 30px;
   width: 100%;
-  max-width: 600px; /* Increased maximum width of the form */
-  max-height: calc(100vh - 60px); /* Maximum height of the form */
-  overflow-y: auto; /* Enable vertical scrolling */
+  max-width: 600px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
   box-sizing: border-box;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); /* Deeper shadow for the form */
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
 }
 
-/* Hide the scrollbar while keeping content scrollable */
 .create-event-form::-webkit-scrollbar {
   width: 0;
   background: transparent;
 }
 
 .create-event-form {
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* Styling for form headers */
 .create-event-form h1 {
   margin-bottom: 20px;
-  color: #d3a4e4; /* Light purple color for the header */
-  font-size: 2.5rem; /* Larger font size for the header */
-  text-align: center; /* Center the header */
+  color: #d3a4e4;
+  font-size: 2.5rem;
+  text-align: center;
 }
 
-/* Styling for form labels */
 .create-event-form label {
-  color: #d0d0d0; /* Light gray color for labels */
+  color: #d0d0d0;
   display: block;
-  margin-bottom: 10px; /* Larger space between labels and fields */
-  font-weight: bold; /* Bold labels */
+  margin-bottom: 10px;
+  font-weight: bold;
 }
 
-/* Styling for text fields in the form */
 .create-event-form input,
 .create-event-form textarea,
 .create-event-form select {
   width: 100%;
-  padding: 14px; /* Larger padding in fields */
-  margin-bottom: 20px; /* Larger space between fields */
+  padding: 14px;
+  margin-bottom: 20px;
   border: 1px solid #333;
-  border-radius: 8px; /* Larger rounded corners */
-  background-color: #262626; /* Darker background for fields */
-  color: #e0e0e0; /* Light text color in fields */
+  border-radius: 8px;
+  background-color: #262626;
+  color: #e0e0e0;
   box-sizing: border-box;
 }
 
-/* Styling for the button in the form */
+.form-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
 .create-event-form button {
-  background: linear-gradient(135deg, #ff4081, #ff80ab); /* Gradient pink color */
+  margin: 10px;
+  background: linear-gradient(135deg, #ff4081, #ff80ab);
   border: none;
   color: #fff;
-  padding: 14px; /* Larger padding in the button */
-  border-radius: 8px; /* Larger rounded corners */
+  padding: 14px;
+  border-radius: 8px;
   cursor: pointer;
   width: 100%;
-  font-size: 18px; /* Larger font size for the button */
-  transition: background 0.3s, transform 0.3s; /* Smooth transition for background and scale effect */
+  font-size: 18px;
+  transition: background 0.3s, transform 0.3s;
 }
 
-/* Hover effect for the button in the form */
 .create-event-form button:hover {
   background: linear-gradient(135deg, #ff80ab, #ff4081);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); 
-  transform: scale(1.05); /* Slight scaling effect on hover */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+  transform: scale(1.05);
 }
 
-/* Styling for textarea */
 .create-event-form textarea {
-  resize: vertical; /* Allow resizing only vertically */
-  min-height: 120px; /* Larger minimum height for textarea */
+  resize: vertical;
+  min-height: 120px;
 }
 
-/* Responsiveness */
 @media (max-width: 768px) {
   .create-event-form {
-      padding: 20px; /* Adjust padding for smaller screens */
-      width: 90%; /* Width of the form for smaller screens */
-      max-width: 100%; /* Remove maximum width for smaller screens */
+    padding: 20px;
+    width: 90%;
+    max-width: 100%;
   }
 }
 
-.image-previews {
+.checkbox-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px; /* Odstęp między miniaturkami */
-  margin-top: 10px;
 }
+
+.checkbox-container label {
+  display: flex;
+  width: 100px; 
+  white-space: nowrap;
+}
+
+.checkbox-container input {
+  margin-right: 1px;
+}
+
+
+
+.react-datepicker {
+  font-family: 'Arial', sans-serif;
+  width: auto; 
+  max-width: 300px; 
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 10px;
+  margin: 0 auto;
+}
+
+.react-datepicker__month {
+  width: 100%; 
+  padding: 0; 
+}
+
+.react-datepicker__header {
+  padding: 0; 
+}
+
+.react-datepicker__day {
+  margin: 0; 
+  padding: 5px; 
+}
+
+
+
+
+.datepicker-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  max-width: 300px; 
+  margin: 0 auto;
+}
+
+.datepicker-navigation button {
+  background-color: #007bff; 
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  width: 45%;
+  font-size: 14px; 
+}
+
+.datepicker-navigation button:hover {
+  background-color: #0056b3; 
+}
+
+.datepicker-navigation span {
+  font-size: 1.2em; 
+  text-align: center;
+  flex-grow: 1;
+}
+.react-datepicker__navigation {
+  display: none; 
+}
+
+
+
+.react-datepicker__day--highlighted {
+  background-color: #ff80ab; 
+  color: #fff; 
+}
+
+.react-datepicker__day--highlighted:hover {
+  background-color: #ff4081; 
+}
+
+
+[id^="remove-button-"] {
+  position: absolute;
+  top: 5px; 
+  right: 5px; 
+  background-color: transparent; 
+  border: none; 
+  color: rgb(255, 255, 255); 
+  font-size: 20px; 
+  padding: 0; 
+  cursor: pointer;
+  z-index: 10; 
+  line-height: 1; 
+  width: auto;
+  height: auto;
+  display: inline;
+}
+
+
+[id^="remove-button-"]:hover {
+  color: darkred;
+}
+
 
 .image-preview {
-  width: 150px; /* Szerokość kontenera miniaturki */
-  height: 150px; /* Wysokość kontenera miniaturki */
-  overflow: hidden; /* Ukrywa nadmiar obrazu */
-  border: 1px solid #ddd; /* Obramowanie */
-  border-radius: 5px; /* Zaokrąglenie rogów */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f0f0f0; /* Tło dla pustych miniatur */
+  position: relative;
+  display: inline-block;
+  margin-right: 10px;
+  max-width: 200px; 
+  overflow: hidden; 
 }
 
+
 .image-preview img {
-  width: 100%; /* Rozciąga obraz do szerokości kontenera */
-  height: 100%; /* Rozciąga obraz do wysokości kontenera */
-  object-fit: cover; /* Utrzymuje proporcje obrazu */
+  width: 100%;
+  height: auto;
+  display: block;
 }
+
+
+.image-preview button {
+  all: unset; 
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: rgb(0, 0, 0);
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+
+.image-preview button:hover {
+  color: darkred;
+}
+

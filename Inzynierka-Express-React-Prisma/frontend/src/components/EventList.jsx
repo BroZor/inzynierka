@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import './css/EventList.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // Importujemy useNavigate
 
 const EventList = () => {
   const [interested, setInterested] = useState({});
   const [attending, setAttending] = useState({});
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState([]);
-  const [selectedFilter, setSelectedFilter] = useState('');
-  const [filterValue, setFilterValue] = useState('');
-  const [viewMode, setViewMode] = useState('all'); // New state to manage view mode
-
+  const [selectedCountry, setSelectedCountry] = useState('');
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedCity, setSelectedCity] = useState('');
+  const [viewMode, setViewMode] = useState('all'); 
+  const navigate = useNavigate(); // Deklarujemy nawigację
+  
   const events = [
     {
       id: 1,
       name: 'Event 1',
+      description: 'Description for Event 1',
       date: '2024-07-20',
       city: 'Lublin',
       country: 'Poland',
@@ -25,20 +27,22 @@ const EventList = () => {
     },
     {
       id: 2,
-      name: 'Event 2',
-      date: '2024-08-15',
-      city: 'Warsaw',
+      name: 'Event 1',
+      description: 'Description for Event 1',
+      date: '2024-07-20',
+      city: 'Lublin',
       country: 'Poland',
-      state: 'Mazowieckie',
-      ticket_cost: '$50',
-      tags: ['#art', '#paid'],
+      state: 'Lubelskie',
+      ticket_cost: 'Free',
+      tags: ['#music', '#free'],
       image_path: './public/tlo_home.jpg'
     },
     {
       id: 3,
-      name: 'Event 3',
-      date: '2024-07-21',
-      city: 'Chdkc',
+      name: 'Event 1',
+      description: 'Description for Event 1',
+      date: '2024-07-20',
+      city: 'Lublin',
       country: 'Poland',
       state: 'Lubelskie',
       ticket_cost: 'Free',
@@ -47,59 +51,40 @@ const EventList = () => {
     },
     {
       id: 4,
-      name: 'Event 4',
-      date: '2024-08-16',
-      city: 'Warsaw',
+      name: 'Event 1',
+      description: 'Description for Event 1',
+      date: '2024-07-20',
+      city: 'Lublin',
       country: 'Poland',
-      state: 'Mazowieckie',
-      ticket_cost: '$50',
-      tags: ['#art', '#paid'],
+      state: 'Lubelskie',
+      ticket_cost: 'Free',
+      tags: ['#music', '#free'],
       image_path: './public/tlo_home.jpg'
     },
+    
   ];
 
-  const filterEvents = () => {
-    let filtered = events.filter(event => {
-      const matchesSearch = event.name.toLowerCase().includes(search.toLowerCase());
+  const uniqueCountries = [...new Set(events.map(event => event.country))];
+  const uniqueStates = [...new Set(events.map(event => event.state))];
+  const uniqueCities = [...new Set(events.map(event => event.city))];
 
-      const matchesFilters = filters.every(filter => {
-        const eventValue = event[filter.key]?.toString().toLowerCase();
-        return eventValue && eventValue.includes(filter.value.toLowerCase());
-      });
+  const filterEvents = () => {
+    return events.filter(event => {
+      const matchesSearch = event.name.toLowerCase().includes(search.toLowerCase());
+      const matchesCountry = selectedCountry ? event.country === selectedCountry : true;
+      const matchesState = selectedState ? event.state === selectedState : true;
+      const matchesCity = selectedCity ? event.city === selectedCity : true;
+
+      const isInterested = interested[event.id] || false;
+      const isAttending = attending[event.id] || false;
 
       if (viewMode === 'interested') {
-        return matchesSearch && matchesFilters && interested[event.id];
+        return matchesSearch && matchesCountry && matchesState && matchesCity && isInterested;
+      } else if (viewMode === 'attending') {
+        return matchesSearch && matchesCountry && matchesState && matchesCity && isAttending;
       }
 
-      if (viewMode === 'attending') {
-        return matchesSearch && matchesFilters && attending[event.id];
-      }
-
-      return matchesSearch && matchesFilters;
-    });
-
-    return filtered;
-  };
-
-  const handleInterested = (id) => {
-    setInterested(prevState => {
-      const newAttending = { ...attending };
-      if (attending[id]) {
-        delete newAttending[id];
-        setAttending(newAttending);
-      }
-      return { ...prevState, [id]: !prevState[id] };
-    });
-  };
-
-  const handleAttending = (id) => {
-    setAttending(prevState => {
-      const newInterested = { ...interested };
-      if (interested[id]) {
-        delete newInterested[id];
-        setInterested(newInterested);
-      }
-      return { ...prevState, [id]: !prevState[id] };
+      return matchesSearch && matchesCountry && matchesState && matchesCity;
     });
   };
 
@@ -107,23 +92,26 @@ const EventList = () => {
     setSearch(e.target.value);
   };
 
-  const handleFilterChange = (e) => {
-    setSelectedFilter(e.target.value);
+  const handleInterested = (id) => {
+    setInterested(prevState => {
+      const newInterested = { ...prevState, [id]: !prevState[id] };
+      if (newInterested[id]) {
+        setAttending(prevState => ({ ...prevState, [id]: false }));
+        // Removed the navigation to "MyEvents"
+        // navigate('/my-events'); // Przekierowanie do "MyEvents" po zaznaczeniu "Interested"
+      }
+      return newInterested;
+    });
   };
 
-  const handleFilterValueChange = (e) => {
-    setFilterValue(e.target.value);
-  };
-
-  const addFilter = () => {
-    if (selectedFilter && filterValue) {
-      setFilters([...filters, { key: selectedFilter, value: filterValue }]);
-      setFilterValue('');
-    }
-  };
-
-  const removeFilter = (index) => {
-    setFilters(filters.filter((_, i) => i !== index));
+  const handleAttending = (id) => {
+    setAttending(prevState => {
+      const newAttending = { ...prevState, [id]: !prevState[id] };
+      if (newAttending[id]) {
+        setInterested(prevState => ({ ...prevState, [id]: false }));
+      }
+      return newAttending;
+    });
   };
 
   return (
@@ -137,52 +125,37 @@ const EventList = () => {
           className="search-input"
         />
 
-        <select value={selectedFilter} onChange={handleFilterChange} className="filter-select">
-          <option value="">Select Filter</option>
-          <option value="country">Country</option>
-          <option value="state">State/Region</option>
-          <option value="city">City</option>
-          <option value="ticket_cost">Ticket Cost</option>
-          <option value="tags">Tags</option>
+        <select value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value)} className="filter-select">
+          <option value="">Select Country</option>
+          {uniqueCountries.map((country, index) => (
+            <option key={index} value={country}>{country}</option>
+          ))}
         </select>
 
-        {selectedFilter && (
-          <input
-            type="text"
-            value={filterValue}
-            onChange={handleFilterValueChange}
-            placeholder={`Search by ${selectedFilter}...`}
-            className="filter-input"
-          />
-        )}
+        <select value={selectedState} onChange={(e) => setSelectedState(e.target.value)} className="filter-select">
+          <option value="">Select State/Region</option>
+          {uniqueStates.map((state, index) => (
+            <option key={index} value={state}>{state}</option>
+          ))}
+        </select>
 
-        <button onClick={addFilter} className="add-filter-button">Add Filter</button>
-      </div>
+        <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} className="filter-select">
+          <option value="">Select City</option>
+          {uniqueCities.map((city, index) => (
+            <option key={index} value={city}>{city}</option>
+          ))}
+        </select>
 
-      <div className="active-filters">
-        {filters.map((filter, index) => (
-          <div key={index} className="filter-tag">
-            {filter.key}: {filter.value}
-            <button onClick={() => removeFilter(index)} className="remove-filter-button">x</button>
-          </div>
-        ))}
-      </div>
-
-      <div className="view-buttons">
-        <button onClick={() => setViewMode('all')} className={`view-button ${viewMode === 'all' ? 'active' : ''}`}>
-          All Events
-        </button>
-        <button onClick={() => setViewMode('interested')} className={`view-button ${viewMode === 'interested' ? 'active' : ''}`}>
-          Interested Events
-        </button>
-        <button onClick={() => setViewMode('attending')} className={`view-button ${viewMode === 'attending' ? 'active' : ''}`}>
-          Attending Events
-        </button>
+        <div className="view-buttons">
+          <button className={`view-button ${viewMode === 'all' ? 'active' : ''}`} onClick={() => setViewMode('all')}>All Events</button>
+          <button className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} onClick={() => setViewMode('interested')}>Interested</button>
+          <button className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} onClick={() => setViewMode('attending')}>Attending</button>
+        </div>
       </div>
 
       <div className="filtered-events">
         {filterEvents().map((event) => (
-          <div key={event.id} className="event-item">
+          <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
             <Link to={`/event/${event.id}`}>
               <img src={event.image_path} alt={event.name} className="event-image" />
             </Link>
@@ -195,24 +168,22 @@ const EventList = () => {
 
             <div className="event-tags">
               {event.tags.map((tag, index) => (
-                <span key={index} className="event-tag">Tag: {tag}</span>
+                <span key={index} className="event-tag"> {tag}</span>
               ))}
             </div>
 
             <div className='event-actions'>
               <button
                 className={`event-button ${interested[event.id] ? 'active' : ''}`}
-                onClick={() => handleInterested(event.id)}>
+                onClick={(e) => { e.stopPropagation(); handleInterested(event.id); }}>
                 {interested[event.id] ? 'Not Interested' : 'Interested'}
               </button>
 
               <button
                 className={`event-button ${attending[event.id] ? 'active' : ''}`}
-                onClick={() => handleAttending(event.id)}>
+                onClick={(e) => { e.stopPropagation(); handleAttending(event.id); }}>
                 {attending[event.id] ? 'Not Attending' : 'Attending'}
               </button>
-
-
             </div>
           </div>
         ))}
