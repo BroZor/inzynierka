@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import './css/EventList.css';
 import { Link } from 'react-router-dom';
 
-
 const EventList = () => {
   const [interested, setInterested] = useState({});
   const [attending, setAttending] = useState({});
@@ -10,7 +9,8 @@ const EventList = () => {
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
-  const [selectedDate, setSelectedDate] = useState('');
+  const [startDate, setStartDate] = useState(''); // Data początkowa
+  const [endDate, setEndDate] = useState(''); // Data końcowa
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedTopics, setSelectedTopics] = useState([]);
   const [isFree, setIsFree] = useState(false);
@@ -18,6 +18,7 @@ const EventList = () => {
   const [categories, setCategories] = useState([]);
   const [topics, setTopics] = useState([]);
 
+  // Fetch categories and topics
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -25,7 +26,7 @@ const EventList = () => {
         const data = await response.json();
         setCategories(data);
       } catch (error) {
-        console.error('Nie pobrano kategorii:', error);
+        console.error('Failed to fetch categories:', error);
       }
     };
 
@@ -35,7 +36,7 @@ const EventList = () => {
         const data = await response.json();
         setTopics(data);
       } catch (error) {
-        console.error('Nie pobrano tematów:', error);
+        console.error('Failed to fetch topics:', error);
       }
     };
 
@@ -43,6 +44,7 @@ const EventList = () => {
     fetchTopics();
   }, []);
 
+  // Sample events data
   const events = [
     {
       id: 1,
@@ -68,6 +70,7 @@ const EventList = () => {
       tags: ['#art', '#free'],
       image_path: './public/tlo_home.jpg'
     },
+    // Add more sample events as needed
   ];
 
   const uniqueCountries = [...new Set(events.map(event => event.country))];
@@ -77,12 +80,13 @@ const EventList = () => {
   const uniqueTopics = topics.map(topic => topic.name);
 
   const filterEvents = () => {
-    const filtered = events.filter(event => {
+    return events.filter(event => {
       const matchesSearch = event.name.toLowerCase().includes(search.toLowerCase());
       const matchesCountry = selectedCountry ? event.country === selectedCountry : true;
       const matchesState = selectedState ? event.state === selectedState : true;
       const matchesCity = selectedCity ? event.city === selectedCity : true;
-      const matchesDate = selectedDate ? event.date === selectedDate : true;
+      const matchesStartDate = startDate ? new Date(event.date) >= new Date(startDate) : true; // Filter by start date
+      const matchesEndDate = endDate ? new Date(event.date) <= new Date(endDate) : true; // Filter by end date
       const matchesCategories = selectedCategories.length ? selectedCategories.some(cat => event.tags.includes(cat)) : true;
       const matchesTopics = selectedTopics.length ? selectedTopics.some(topic => event.tags.includes(topic)) : true;
       const matchesFree = isFree ? event.ticket_cost === 'Free' : true;
@@ -92,21 +96,21 @@ const EventList = () => {
         matchesCountry &&
         matchesState &&
         matchesCity &&
-        matchesDate &&
+        matchesStartDate &&
+        matchesEndDate &&
         matchesCategories &&
         matchesTopics &&
         matchesFree
       );
+    }).filter(event => {
+      // Filter based on view mode
+      if (viewMode === 'interested') {
+        return interested[event.id];
+      } else if (viewMode === 'attending') {
+        return attending[event.id];
+      }
+      return true; // return all events if 'all' is selected
     });
-
-    // Filter based on view mode
-    if (viewMode === 'interested') {
-      return filtered.filter(event => interested[event.id]);
-    } else if (viewMode === 'attending') {
-      return filtered.filter(event => attending[event.id]);
-    }
-
-    return filtered; // return all events if 'all' is selected
   };
 
   const handleSearchChange = (e) => {
@@ -209,9 +213,17 @@ const EventList = () => {
 
           <input 
             type="date" 
-            value={selectedDate} 
-            onChange={(e) => setSelectedDate(e.target.value)} 
+            value={startDate} 
+            onChange={(e) => setStartDate(e.target.value)} 
             className="filter-date" 
+            placeholder="Start Date"
+          />
+          <input 
+            type="date" 
+            value={endDate} 
+            onChange={(e) => setEndDate(e.target.value)} 
+            className="filter-date" 
+            placeholder="End Date"
           />
         </div>
 
@@ -285,7 +297,8 @@ const EventList = () => {
           {selectedCountry && <span>Country: <strong>{selectedCountry}</strong></span>}
           {selectedState && <span>State: <strong>{selectedState}</strong></span>}
           {selectedCity && <span>City: <strong>{selectedCity}</strong></span>}
-          {selectedDate && <span>Date: <strong>{selectedDate}</strong></span>}
+          {startDate && <span>Start Date: <strong>{startDate}</strong></span>}
+          {endDate && <span>End Date: <strong>{endDate}</strong></span>}
           {selectedCategories.length > 0 && <span>Categories: <strong>{selectedCategories.join(', ')}</strong></span>}
           {selectedTopics.length > 0 && <span>Topics: <strong>{selectedTopics.join(', ')}</strong></span>}
           {isFree && <span>Filter: <strong>Free events only</strong></span>}
@@ -332,4 +345,3 @@ const EventList = () => {
 };
 
 export default EventList;
-
