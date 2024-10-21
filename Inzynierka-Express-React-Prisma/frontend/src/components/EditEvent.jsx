@@ -4,7 +4,7 @@ import DatePicker from 'react-datepicker';
 import { useParams } from 'react-router-dom';
 import "react-datepicker/dist/react-datepicker.css";
 import './css/CreateEvent.css';
-
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
 const EditEvent = () => {
     const { eventId } = useParams();
     const [countries, setCountries] = useState([]);
@@ -15,6 +15,7 @@ const EditEvent = () => {
     const [errMsg, setErrMsg] = useState('');
     const [eventDates, setEventDates] = useState([]);
     const [currentMonth, setCurrentMonth] = useState(new Date());
+    const axiosPrivate = useAxiosPrivate();
     
     const [eventDetails, setEventDetails] = useState({
         name: '',
@@ -50,7 +51,7 @@ const EditEvent = () => {
                 country: eventData.Country_id,
                 state: eventData.State_id,
                 city: eventData.City_id,
-                categories: eventData.event_category ? eventData.event_category.map(cat => cat.Category_id) : [], // Sprawdzenie przed mapowaniem
+                categories: eventData.event_category ? eventData.event_category.map(cat => cat.Category_id) : [],
                 topics: eventData.event_topic ? eventData.event_topic.map(top => top.id) : [], // Sprawdzenie przed mapowaniem
                 image: eventData.event_image ? eventData.event_image.map(img => img.id) : [], // Sprawdzenie przed mapowaniem
             });
@@ -80,28 +81,32 @@ const EditEvent = () => {
 
     const handleCheckboxChange = (e) => {
         const { name, value, checked } = e.target;
+        
         setEventDetails(prevDetails => {
             const updatedList = checked
-                ? [...prevDetails[name], value]
-                : prevDetails[name].filter(id => id !== value);
-
+                ? [...prevDetails[name], parseInt(value)] // Dodaj wartość, jeśli zaznaczona
+                : prevDetails[name].filter(id => id !== parseInt(value)); // Usuń, jeśli odznaczona
+    
             return { ...prevDetails, [name]: updatedList };
         });
     };
 
     const handleFileChange = (e) => {
-        const files = Array.from(e.target.files);
+        const files = Array.from(e.target.files); // Zamiana FileList na tablicę
         const updatedImages = [...eventDetails.image, ...files];
         setEventDetails({
             ...eventDetails,
-            image: updatedImages,
+            image: updatedImages, // Dodajemy nowe pliki do eventDetails
         });
+    
+        // Obsługa podglądu obrazka
         files.forEach((file) => {
             const fileReader = new FileReader();
             fileReader.onloadend = () => {
-                setImagePreviews(prevPreviews => [...prevPreviews, fileReader.result]);
+                console.log("FileReader result: ", fileReader.result); // Zobacz wynik odczytu
+                setImagePreviews(prevPreviews => [...prevPreviews, fileReader.result]); // Dodajemy URL Base64 do podglądu
             };
-            fileReader.readAsDataURL(file);
+            fileReader.readAsDataURL(file); // Odczytujemy obrazek jako URL Base64
         });
     };
 
@@ -111,19 +116,23 @@ const EditEvent = () => {
         setCurrentMonth(newDate);
     };
     const handleRemoveImage = (index) => {
-        const updatedImages = eventDetails.image.filter((_, i) => i !== index);
+        const updatedImages = eventDetails.image.filter((_, i) => i !== index); // Remove the image file
+        const updatedPreviews = imagePreviews.filter((_, i) => i !== index); // Remove the image preview
         setEventDetails({ ...eventDetails, image: updatedImages });
-        const updatedPreviews = imagePreviews.filter((_, i) => i !== index);
-        setImagePreviews(updatedPreviews);
+        setImagePreviews(updatedPreviews); // Update the preview state
     };
 
     const handleDateChange = (date) => {
         if (!date) return;
+    
         setEventDates(prevDates => {
+            // Używamy getTime() do porównywania wartości dat
             const exists = prevDates.some(d => d.getTime() === date.getTime());
             if (exists) {
+                // Usuwamy datę, jeśli już istnieje
                 return prevDates.filter(d => d.getTime() !== date.getTime());
             } else {
+                // Dodajemy nową datę, jeśli jej jeszcze nie ma
                 return [...prevDates, date];
             }
         });
@@ -203,28 +212,62 @@ const EditEvent = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        console.log('Event Details:', eventDetails);
+    
+        // Tworzenie formData do wysyłania danych
         const formData = new FormData();
-        formData.append('name', eventDetails.name);
+        formData.append('eventName', eventDetails.name);
         formData.append('description', eventDetails.description);
         formData.append('status', eventDetails.status);
         formData.append('tags', eventDetails.tags);
         formData.append('website', eventDetails.website);
-        formData.append('ticketCost', eventDetails.ticketCost);
-        formData.append('country', eventDetails.country);
-        formData.append('state', eventDetails.state);
-        formData.append('city', eventDetails.city);
-        formData.append('categories', JSON.stringify(eventDetails.categories));
-        formData.append('topics', JSON.stringify(eventDetails.topics));
-        eventDates.forEach((date) => formData.append('eventDates', date.toISOString()));
-        eventDetails.image.forEach((img) => formData.append('images', img));
-
+        formData.append('ticket_cost', eventDetails.ticketCost);
+        formData.append('Country_id', eventDetails.country);
+        formData.append('State_id', eventDetails.state);
+        formData.append('City_id', eventDetails.city);
+    
+        // Dodanie kategorii i tematów
+        eventDetails.categories.forEach(id => {
+            formData.append('categories', id);
+        });
+    
+        eventDetails.topics.forEach(id => {
+            formData.append('topics', id);
+        });
+    
+        // Dodanie daty wydarzenia
+        eventDates.forEach(date => {
+            formData.append('eventDates', date.toISOString());
+        });
+    
+        // Dodanie zdjęć (jeśli są nowe)
+        if (eventDetails.image.length > 0) {
+            eventDetails.image.forEach(file => {
+                formData.append('images', file);
+            });
+        }
+    
+        // Usuwanie zdjęć (jeśli są wybrane do usunięcia)
+        if (eventDetails.imagesToDelete && eventDetails.imagesToDelete.length > 0) {
+            formData.append('imagesToDelete', eventDetails.imagesToDelete.join(','));
+        }
+    
         try {
-            await axiosPrivate.post(`/editevent/${eventId}`, formData);
-            alert('Event updated successfully');
+            // Zakładając, że masz 'eventId' w stanie lub przekazujesz je w inny sposób
+            const response = await axiosPrivate.post(`/editevent/${eventId}`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+    
+            console.log('Success:', response.data);
+            alert('Event updated successfully!');
         } catch (error) {
-            setErrMsg('Failed to update the event');
+            console.error('Error:', error);
+            alert(`Error: ${error.response ? error.response.data.message : error.message}`);
         }
     };
+    
 
     return (
         <div className="create-event-container">
@@ -239,39 +282,42 @@ const EditEvent = () => {
                     onChange={handleChange}
                     required
                 />
-                <fieldset>
-                    <legend>Categories</legend>
-                    <div className="checkbox-container">
-                        {categories.map(category => (
-                            <label key={category.id}>
-                                <input
-                                    type="checkbox"
-                                    name="categories"
-                                    value={category.id}
-                                    onChange={handleCheckboxChange}
-                                />
-                                {category.name}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
+<fieldset>
+    <legend>Categories</legend>
+    <div className="checkbox-container">
+        {categories.map(category => (
+            <label key={category.id}>
+                <input
+                    type="checkbox"
+                    name="categories"
+                    value={category.id}
+                    onChange={handleCheckboxChange}
+                    checked={eventDetails.categories.includes(category.id)} // Użycie `checked` zamiast `defaultChecked`
+                />
+                {category.name}
+            </label>
+        ))}
+    </div>
+</fieldset>
 
-                <fieldset>
-                    <legend>Topics</legend>
-                    <div className="checkbox-container">
-                        {topics.map(topic => (
-                            <label key={topic.id}>
-                                <input
-                                    type="checkbox"
-                                    name="topics"
-                                    value={topic.id}
-                                    onChange={handleCheckboxChange}
-                                />
-                                {topic.name}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
+<fieldset>
+    <legend>Topics</legend>
+    <div className="checkbox-container">
+        {topics.map(topic => (
+            <label key={topic.id}>
+                <input
+                    type="checkbox"
+                    name="topics"
+                    value={topic.id}
+                    onChange={handleCheckboxChange}
+                    defaultChecked={eventDetails.topics.includes(topic.id)} // Użycie defaultChecked zamiast checked
+                />
+                {topic.name}
+            </label>
+        ))}
+    </div>
+</fieldset>
+
 
                 <label htmlFor="description">Event Description</label>
                 <textarea
@@ -365,17 +411,18 @@ const EditEvent = () => {
                     <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
                 </div>
                 <DatePicker
-                selected={null} 
+                selected={null}  // Pamiętaj, że selected nie jest używane do aktywnej daty, ponieważ obsługujemy wiele dat
                 onChange={handleDateChange}  
                 inline
-                highlightDates={eventDates} 
+                highlightDates={eventDates}  // Zaznacz wszystkie daty, również wczytane z bazy danych
                 isClearable={false}  
                 dateFormat="dd.MM.yyyy"
                 showPopperArrow={false}
                 monthsShown={1}
-                minDate={new Date()} 
-                openToDate={currentMonth} 
-                onCalendarClose={() => setCurrentMonth(new Date())} />
+                minDate={new Date()}  // Zakładam, że wydarzenie nie może być w przeszłości
+                openToDate={currentMonth}  // Otwieranie kalendarza w miesiącu bieżącym
+                onCalendarClose={() => setCurrentMonth(new Date())}  // Reset kalendarza po zamknięciu
+            />
 
                 <label htmlFor="images">Images</label>
                 <input
@@ -389,16 +436,20 @@ const EditEvent = () => {
 <div className="image-previews">
     {imagePreviews.map((preview, index) => (
         <div className="image-preview" key={index}>
-            <img src={preview} alt={`Preview ${index + 1}`} />
-            <button id={`remove-button-${index}`} type="button" onClick={() => handleRemoveImage(index)}>
-                &times; {}
+            <img src={preview} alt={`Preview ${index + 1}`} width="100" height="100" />
+            <button
+                id={`remove-button-${index}`}
+                type="button"
+                onClick={() => handleRemoveImage(index)} // Usuwanie zdjęcia po kliknięciu
+            >
+                &times; {/* Ikona usuwania */}
             </button>
         </div>
     ))}
 </div>
 
 
-                <button type="submit">Update Event</button>
+                <button type="submit" onClick={handleSubmit}>Update Event</button>
             </form>
         </div>
     );
