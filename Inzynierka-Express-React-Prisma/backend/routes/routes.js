@@ -113,10 +113,10 @@ router.post('/event/save',async(req,res)=>{
   }
 })
 
-router.get('/event/filter',async(req,res)=>{
+router.get('/events/filter',async(req,res)=>{
   try{
-    const {search,tags,ticket_cost,country,state,city,category,topic} = req.body;
-    console.log(req.body);
+    const {search,tags,ticket_cost,country,state,city,category,topic} = req.query[0];
+    console.log(req.query);
     console.log(search);
     console.log(tags);
     console.log(ticket_cost);
@@ -127,6 +127,8 @@ router.get('/event/filter',async(req,res)=>{
     topicId = Number(topic);
     console.log(category);
     console.log(topic);
+
+
     let ticket_cost_condition = {ticket_cost: {lte:ticket_cost}};
     if(ticket_cost == ""){
       ticket_cost_condition = {ticket_cost: {gte:"0"}}
@@ -137,28 +139,84 @@ router.get('/event/filter',async(req,res)=>{
     //tworzymy array ktory przechowuje wszystkie tagi do wypatrywania eventow
     tags_condition = [];
     //tworzymy liste elementow z tags
-    all_tags = tags.split(",")
-    all_tags.forEach(element => {
-      //z kazdego elementu tags, tworzymy warunek dla prismy, po czym dodajemy go do listy warunków
-      tags_condition.push({
-        tags: {contains: element}
-      })
-    });
-    console.log(tags_condition)
+    if(tags){
+      all_tags = tags.split(",")
+      all_tags.forEach(element => {
+        //z kazdego elementu tags, tworzymy warunek dla prismy, po czym dodajemy go do listy warunków
+        tags_condition.push({
+          tags: {contains: element}
+        })
+      });
+    }
+    else{
+      tags_condition = [{tags: {contains: ''}}]
+    }
 
     //prisma domyślnie wstawia AND między warunkami w Where.
-    const search_events = await prisma.event.findMany({where: {
-      name: {
-        contains: search || undefined
+    const search_events = await prisma.event.findMany({
+      where: {
+        name: {
+          contains: search || undefined
+        },
+        //sprawdzamy czy którykolwiek z warunków z listy sie sprawdza
+        OR: tags_condition,
+        //status: "zatwierdzone", Nie wiem jaki status dajemy wszystkim
+        AND: ticket_cost_condition,
+        Country_id: Number(country) || undefined,
+        State_id: Number(state) || undefined,
+        City_id: Number(city) || undefined,
       },
-      //sprawdzamy czy którykolwiek z warunków z listy sie sprawdza
-      OR: tags_condition,
-      //status: "zatwierdzone", Nie wiem jaki status dajemy wszystkim
-      AND: ticket_cost_condition,
-      Country_id: Number(country) || undefined,
-      State_id: Number(state) || undefined,
-      City_id: Number(city) || undefined,
-    }})
+      /*include:{
+        city: true,
+        state:true,
+        country:true,
+        event_date:true
+      },*/
+      select:{
+        id:true,
+        User_id: true,
+        name: true,
+        status: true,
+        tags: true,
+        ticket_cost: true,
+        description: true,
+        country:{
+          select:{
+            name:true,
+          }
+        },
+        state:{
+          select:{
+            country:{
+              select:{
+                name:true
+              }
+            },
+            name:true
+          }
+        },
+        city:{
+          select:{
+            state:{
+              select:{
+                name:true
+              }
+            },
+            name:true
+          }
+        },
+        event_date:{
+          select:{
+            date:true
+          }
+        },
+        event_image:{
+          select:{
+            image_path:true
+          }
+        }
+      }
+    })
     
     //tworzymy array ktory przechowuje wszystkie id ktore sa do rozpatrzenia, dla category i topic
     let topic_events = []
@@ -174,8 +232,6 @@ router.get('/event/filter',async(req,res)=>{
         }
       })
     }
-    console.log("category events:");
-    console.log(category_topic_events);
     //jesli bedą topiki, to jescze bardziej uszczuplamy naszą pule
     if(topicId){
       topic_events = await prisma.event_topic.findMany({
@@ -186,15 +242,15 @@ router.get('/event/filter',async(req,res)=>{
           Event_id:true
         }
       })
-      
+      //sprawdzamy czy mamy juz cos z kategorii, tak aby powiazac tylko wydarzenia w kategorii i topicu
       if(category_topic_events.length > 0){
         const topic_events_ids = topic_events.map(element=>element.Event_id);
         category_topic_events = category_topic_events.filter(element=>topic_events_ids.includes(element.Event_id))
-      }
+      }//jesli nie to naszymi wydarzeniami beda te znajdujace sie w topicu
       else {
         category_topic_events = topic_events;
       }
-    }
+    }//jesli mamy liste do uszczuplenia, to filtrujemy przez event_id
     if(category_topic_events.length > 0){
       category_topic_events = category_topic_events.map(element=>element.Event_id);
       filtered_events = search_events.filter(element=>category_topic_events.includes(element.id));
@@ -202,6 +258,8 @@ router.get('/event/filter',async(req,res)=>{
     else{
       filtered_events = search_events;
     }
+
+    
 
     res.status(200).json(filtered_events);  
   }catch(error){
