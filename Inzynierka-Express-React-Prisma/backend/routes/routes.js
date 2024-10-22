@@ -159,11 +159,8 @@ router.get('/event/filter',async(req,res)=>{
       State_id: Number(state) || undefined,
       City_id: Number(city) || undefined,
     }})
-
-    // DO DOKONCZENIA, MÓZG NIE MÓZGUJE
     
     //tworzymy array ktory przechowuje wszystkie id ktore sa do rozpatrzenia, dla category i topic
-    let category_events = []
     let topic_events = []
     let category_topic_events = []
     //jesli beda kategorie, to wyszukujemy eventy z Event_id tylko tych wyszukanych w kategoriach
@@ -180,7 +177,6 @@ router.get('/event/filter',async(req,res)=>{
     console.log("category events:");
     console.log(category_topic_events);
     //jesli bedą topiki, to jescze bardziej uszczuplamy naszą pule
-
     if(topicId){
       topic_events = await prisma.event_topic.findMany({
         where:{
@@ -206,16 +202,6 @@ router.get('/event/filter',async(req,res)=>{
     else{
       filtered_events = search_events;
     }
-    
-    console.log("topic events:");
-    console.log(topic_events);
-    console.log("category topic events:");
-    console.log(category_topic_events);
-    console.log("filtered events")
-    console.log(search_events)
-    console.log("all_events")
-    console.log(filtered_events)
-    
 
     res.status(200).json(filtered_events);  
   }catch(error){
