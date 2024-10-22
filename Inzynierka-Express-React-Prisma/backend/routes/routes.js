@@ -122,37 +122,17 @@ router.get('/event/filter',async(req,res)=>{
     console.log(ticket_cost);
     console.log(country);
     console.log(state);
-    console.log(city)
+    console.log(city);
+    categoryId = Number(category);
+    topicId = Number(topic);
+    console.log(category);
+    console.log(topic);
+    let ticket_cost_condition = {ticket_cost: {lte:ticket_cost}};
+    if(ticket_cost == ""){
+      ticket_cost_condition = {ticket_cost: {gte:"0"}}
+    }
 
-    // DO DOKONCZENIA, MÓZG NIE MÓZGUJE
-    /*
-    //tworzymy array ktory przechowuje wszystkie id ktore sa do rozpatrzenia, dla category i topic
-    let categories_event_ids = []
-    let category_events = []
-    let topic_events = []
-    //jesli beda kategorie, to wyszukujemy eventy z Event_id tylko tych wyszukanych w kategoriach
-    if(category !=""){
-      category_events = await prisma.event_category.findMany({
-        where:{
-          Category_id: category
-        }
-      })
-      category_events.forEach(element=>{
-        categories_event_ids.push({
-          Event_id:element.Event_id
-        })
-      })
-    }
-    //jesli bedą topiki, to jescze bardziej uszczuplamy naszą pule
-    if(topic != ""){
-      topic_events = await prisma.event_topic.findMany({
-        where:{
-          Topic_id: topic,
-          OR: categories_event_ids
-        }
-      })
-    }
-    */
+    all_events = [];
 
     //tworzymy array ktory przechowuje wszystkie tagi do wypatrywania eventow
     tags_condition = [];
@@ -167,20 +147,75 @@ router.get('/event/filter',async(req,res)=>{
     console.log(tags_condition)
 
     //prisma domyślnie wstawia AND między warunkami w Where.
-    const filtered_events = await prisma.event.findMany({where: {
+    const search_events = await prisma.event.findMany({where: {
       name: {
         contains: search || undefined
       },
       //sprawdzamy czy którykolwiek z warunków z listy sie sprawdza
       OR: tags_condition,
-      status: "zatwierdzone",
-      ticket_cost: {
-        lte: ticket_cost
-      },
+      //status: "zatwierdzone", Nie wiem jaki status dajemy wszystkim
+      AND: ticket_cost_condition,
       Country_id: Number(country) || undefined,
       State_id: Number(state) || undefined,
       City_id: Number(city) || undefined,
     }})
+
+    // DO DOKONCZENIA, MÓZG NIE MÓZGUJE
+    
+    //tworzymy array ktory przechowuje wszystkie id ktore sa do rozpatrzenia, dla category i topic
+    let category_events = []
+    let topic_events = []
+    let category_topic_events = []
+    //jesli beda kategorie, to wyszukujemy eventy z Event_id tylko tych wyszukanych w kategoriach
+    if(categoryId){
+      category_topic_events = await prisma.event_category.findMany({
+        where:{
+          Category_id: categoryId
+        },
+        select:{
+          Event_id: true
+        }
+      })
+    }
+    console.log("category events:");
+    console.log(category_topic_events);
+    //jesli bedą topiki, to jescze bardziej uszczuplamy naszą pule
+
+    if(topicId){
+      topic_events = await prisma.event_topic.findMany({
+        where:{
+          Topic_id: topicId
+        },
+        select:{
+          Event_id:true
+        }
+      })
+      
+      if(category_topic_events.length > 0){
+        const topic_events_ids = topic_events.map(element=>element.Event_id);
+        category_topic_events = category_topic_events.filter(element=>topic_events_ids.includes(element.Event_id))
+      }
+      else {
+        category_topic_events = topic_events;
+      }
+    }
+    if(category_topic_events.length > 0){
+      category_topic_events = category_topic_events.map(element=>element.Event_id);
+      filtered_events = search_events.filter(element=>category_topic_events.includes(element.id));
+    }
+    else{
+      filtered_events = search_events;
+    }
+    
+    console.log("topic events:");
+    console.log(topic_events);
+    console.log("category topic events:");
+    console.log(category_topic_events);
+    console.log("filtered events")
+    console.log(search_events)
+    console.log("all_events")
+    console.log(filtered_events)
+    
 
     res.status(200).json(filtered_events);  
   }catch(error){
