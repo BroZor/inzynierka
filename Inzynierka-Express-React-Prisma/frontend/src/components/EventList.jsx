@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import './css/EventList.css';
 import { Link, useNavigate } from 'react-router-dom'; // Importujemy useNavigate
 import axios from '../api/axios';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
 
 const EventList = () => {
+  const axiosPrivate = useAxiosPrivate(); 
   const [interested, setInterested] = useState({});
   const [attending, setAttending] = useState({});
   const [search, setSearch] = useState('');
@@ -68,7 +70,7 @@ const EventList = () => {
     
   ];*/
   const getEvents = async (_data) =>{
-    console.log(_data)
+    //console.log(_data)
     try{
       const res = await axios.get("http://localhost:3000/events/filter",{
         params: _data
@@ -87,7 +89,28 @@ const EventList = () => {
     setUniqueCountries(events.map(event => event.country?.name).filter((val,ind,self)=> self.indexOf(val) === ind));
     setUniqueStates(yup2);
     setUniqueCities(yup);
-    console.log(yup2)
+  }
+
+  const getAttendance = async () => {
+    try{
+      const res = await axiosPrivate.get("http://localhost:3000/event/attendance")
+      console.log(res.data)
+      setAttending(res.data)
+    }
+    catch(err){
+      console.log(err)
+    }
+  }
+
+  const getInterested = async () =>{
+    try{
+      const res = await axiosPrivate.get("http://localhost:3000/event/interested")
+      console.log(res.data)
+      setInterested(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
   }
 
   useEffect(()=>{
@@ -98,20 +121,46 @@ const EventList = () => {
       setUniques();
     }
   }, [events]);
+  useEffect(()=>{
+    getAttendance();
+    getInterested();
+  },[]);
+
   //let yup = events.map(event => event.country?.name)//.filter((val,ind,self)=> self.indexOf(val) === ind)
   //console.log(yup)
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
 
+ 
+
+  const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
+    const date = events.find((e)=>e.id === id).event_date[0]?.date;
+    console.log("data tego gonwa: ", date)
+    if(date != undefined){
+      const res = await axiosPrivate.patch("http://localhost:3000/event/update/"+whatToUpdate,{
+        statusNew: _statusNew,
+        statusPrev: _statusPrev,
+        eventId: id,
+        eventDate: date
+      });
+      //console.log(res)
+    }
+    else alert("event nie posiada Daty!")
+  };
+
   const handleInterested = (id) => {
+    console.log(interested)
     setInterested(prevState => {
       const newInterested = { ...prevState, [id]: !prevState[id] };
-      if (newInterested[id]) {
-        setAttending(prevState => ({ ...prevState, [id]: false }));
+      //if (newInterested[id]) {
+        //setAttending(prevState => ({ ...prevState, [id]: false }));
         // Removed the navigation to "MyEvents"
         // navigate('/my-events'); // Przekierowanie do "MyEvents" po zaznaczeniu "Interested"
-      }
+      //}
+      const interestedNew = newInterested[id] == true ? "interested": "notinterested";
+      const interestedPrev = newInterested[id] == true ? "notinterested" : "interested";
+      update(interestedNew,interestedPrev,id,"interested");
       return newInterested;
     });
   };
@@ -119,9 +168,12 @@ const EventList = () => {
   const handleAttending = (id) => {
     setAttending(prevState => {
       const newAttending = { ...prevState, [id]: !prevState[id] };
-      if (newAttending[id]) {
+      /*if (newAttending[id]) {
         setInterested(prevState => ({ ...prevState, [id]: false }));
-      }
+      }*/
+      const attendanceNew = newAttending[id] == true ? "attending": "notattending";
+      const attendancePrev = newAttending[id] == true ? "notattending" : "attending";
+      update(attendanceNew,attendancePrev,id,"attending");
       return newAttending;
     });
   };
@@ -133,8 +185,8 @@ const EventList = () => {
       searchbar = search.slice(0,search.indexOf("#") !== -1 ? search.indexOf("#"):search.length)
       tags = search.slice(searchbar.length+1, search.length).replace(" ","").split("#").toString()
     }
-    console.log(searchbar)
-    console.log(tags)
+    //console.log(searchbar)
+    //console.log(tags)
     await getEvents([{search:searchbar,tags:tags}])
   }
 
@@ -142,8 +194,7 @@ const EventList = () => {
   //żeby nie było możliwości wybrania niemożliwych danych np francja, mazowieckie, londyn...
   const handleChangeCountry = (e) =>{
     setSelectedCountry(e.target.value);
-    console.log(e.target.value);
-  
+    //console.log(e.target.value);
   }
 
   return (
@@ -194,10 +245,10 @@ const EventList = () => {
         {events.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
             <Link to={`/event/${event.id}`}>
-              <img src={event.event_image[0]?.image_path} alt={event.name} className="event-image" />
+              <img src={"http://localhost:3000"+event.event_image[0]?.image_path} alt={event.name} className="event-image" />
             </Link>
             <h3 className="event-title">{event.name}</h3>
-            <p className="event-date">{new Date(event.event_date.date).toLocaleDateString()}</p>
+            <p className="event-date">{new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
             <p className="event-city">City: {event.city.name}</p>
             <p className="event-country">Country: {event.country.name}</p>
             <p className="event-state">State: {event.state.name}</p>
@@ -207,14 +258,14 @@ const EventList = () => {
 
             <div className='event-actions'>
               <button
-                className={`event-button ${interested[event.id] ? 'active' : ''}`}
-                onClick={(e) => { e.stopPropagation(); handleInterested(event.id); }}>
+                className={`event-button ${interested[event.id]  ? 'active' : ''}`}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
                 {interested[event.id] ? 'Not Interested' : 'Interested'}
               </button>
 
               <button
                 className={`event-button ${attending[event.id] ? 'active' : ''}`}
-                onClick={(e) => { e.stopPropagation(); handleAttending(event.id); }}>
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
                 {attending[event.id] ? 'Not Attending' : 'Attending'}
               </button>
             </div>

@@ -165,6 +165,8 @@ router.get('/events/filter',async(req,res)=>{
         Country_id: Number(country) || undefined,
         State_id: Number(state) || undefined,
         City_id: Number(city) || undefined,
+        // sprawdza czy istnieje chociaz jedna relacja z event_date
+        event_date: {some:{}}
       },
       /*include:{
         city: true,
@@ -268,6 +270,232 @@ router.get('/events/filter',async(req,res)=>{
   }
 });
 
+router.get("/event/attendance",verifyJWT,async(req,res)=>{
+  try{
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{
+        login: req.username
+      },
+      select:{
+        id:true
+      }
+    })
+
+    const attending = await prisma.saved_event.findMany({
+      where:{
+        User_id: userlogin.id,
+        status: "attending"
+      },
+      select:{
+        event_date:{
+          select:{
+            event:{
+              select:{
+                id:true
+              }
+            }
+          }
+        },
+        status:true
+      }
+    })
+
+    let allEvents = {};
+    attending.forEach((int)=>{
+      console.log(int)
+      allEvents[int.event_date.event.id]=(int.status=="attending")
+    })
+    res.status(200).send(allEvents)
+  }
+  catch(error){
+    console.log(error)
+    res.status(500).json({message: error.message})
+  }
+})
+
+router.get("/event/interested",verifyJWT,async(req,res)=>{
+  try{
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{
+        login: req.username,
+      },
+      select:{
+        id:true
+      }
+    })
+
+    const interested = await prisma.saved_event.findMany({
+      where:{
+        User_id: userlogin.id
+      },
+      select:{
+        event_date:{
+          select:{
+            event:{
+              select:{
+                id:true
+              }
+            }
+          }
+        },
+        status:true
+      }
+    })
+
+    let allEvents = []
+    interested.forEach((int)=>{
+      allEvents[int.event_date.event.id]=(int.status=="interested")
+    })
+    res.status(200).send(allEvents)
+  }
+  catch(error){
+    console.log(error)
+    res.status(500).json({message: error.message})
+  }
+})
+
+router.patch("/event/update/interested",verifyJWT, async(req,res)=>{
+  try{
+    const statusNew = req.body.statusNew;
+    const statusPrev = req.body.statusPrev;
+    const eventDate = req.body.eventDate;
+    const eventId = req.body.eventId;
+    console.log(req.body);
+    console.log(typeof(eventDate));
+    console.log(eventDate);
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{
+        login: req.username
+      },
+      select:{
+        id:true
+      }
+    });
+
+    const eventDateId = await prisma.event_date.findFirstOrThrow({
+      where:{
+        Event_id:eventId,
+        date: eventDate
+      },
+      select:{
+        id:true
+      }
+    })
+    console.log("event_date: ", eventDateId)
+
+    console.log("event Date id: ", eventDateId);
+    const attendance = await prisma.saved_event.findMany({
+      where:{
+        User_id: userlogin.id,
+        Event_Dates_id: eventDateId.id,
+        status: {in:["interested","notinterested"]}
+      }
+    })
+    console.log("attendance", attendance);
+    if(attendance[0]){
+      attendance.forEach(async (att)=>{
+        console.log(att.status);
+        if(att.status == statusPrev){
+          console.log(att.status, " = ", statusPrev);
+          const upsert = await prisma.saved_event.update({
+            where:{
+              id: att.id,
+              User_id: userlogin.id,
+              status: statusPrev
+            },
+            data:{
+              status: statusNew
+            }
+          })
+        }
+      })
+    }else{
+      const insert = await prisma.saved_event.create({
+        data:{
+          status: statusNew,
+          User_id: userlogin.id,
+          Event_Dates_id: eventDateId.id
+        }
+      })
+    }
+    res.send(attendance);
+  }catch(error){
+    console.log(error)
+    res.status(500).json({message: error.message});
+  }
+});
+
+router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
+  try{
+    const statusNew = req.body.statusNew;
+    const statusPrev = req.body.statusPrev;
+    const eventDate = req.body.eventDate;
+    const eventId = req.body.eventId;
+    console.log(req.body);
+    console.log(typeof(eventDate));
+    console.log(eventDate);
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{
+        login: req.username
+      },
+      select:{
+        id:true
+      }
+    });
+
+    const eventDateId = await prisma.event_date.findFirstOrThrow({
+      where:{
+        Event_id:eventId,
+        date: eventDate
+      },
+      select:{
+        id:true
+      }
+    })
+    console.log("event_date: ", eventDateId)
+
+    console.log("event Date id: ", eventDateId);
+    const attendance = await prisma.saved_event.findMany({
+      where:{
+        User_id: userlogin.id,
+        Event_Dates_id: eventDateId.id,
+        status: {in: ["attending","notattending"]}
+      }
+    })
+    console.log("attendance", attendance);
+    if(attendance[0]){
+      attendance.forEach(async (att)=>{
+        console.log(att.status);
+        if(att.status == statusPrev){
+          console.log(att.status, " = ", statusPrev);
+          const upsert = await prisma.saved_event.update({
+            where:{
+              id: att.id,
+              User_id: userlogin.id,
+              status: statusPrev
+            },
+            data:{
+              status: statusNew
+            }
+          })
+        }
+      })
+    }else{
+      const insert = await prisma.saved_event.create({
+        data:{
+          status: statusNew,
+          User_id: userlogin.id,
+          Event_Dates_id: eventDateId.id
+        }
+      })
+    }
+    res.send(attendance);
+  }catch(error){
+    console.log(error)
+    res.status(500).json({message: error.message});
+  }
+});
+
 router.get('/categories', async(req,res)=>{
   try{
     const categories = await prisma.category.findMany({select: {id:true,name:true}});
@@ -356,6 +584,8 @@ router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
   //dla kasi
 
 }))
+
+
 
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
           const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;

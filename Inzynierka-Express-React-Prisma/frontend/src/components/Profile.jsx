@@ -95,6 +95,8 @@ const Profile = ({ userId }) => {
         const response = await axiosPrivate.post('/profile-data', {
           signal: controller.signal,
         });
+        console.log("controller signal");
+        console.log(controller.signal);
         setProfile(response.data); 
       } catch (err) {
         console.error(err);
