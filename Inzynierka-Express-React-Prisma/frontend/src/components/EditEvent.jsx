@@ -33,14 +33,13 @@ const EditEvent = () => {
         image: []
     });
     const [imagePreviews, setImagePreviews] = useState([]);
-
     const fetchEventData = async () => {
-        console.log("Fetching event data for eventId:", eventId); // Debugging eventId
+        console.log("Fetching event data for eventId:", eventId); 
         try {
             const response = await axios.get(`http://localhost:3000/editevent/${eventId}`);
             const eventData = response.data;
     
-            console.log('Fetched event data:', eventData); // Logowanie odpowiedzi
+            console.log('Fetched event data:', eventData); 
     
             setEventDetails({
                 name: eventData.name,
@@ -53,11 +52,9 @@ const EditEvent = () => {
                 state: eventData.State_id,
                 city: eventData.City_id,
                 categories: eventData.event_category ? eventData.event_category.map(cat => cat.Category_id) : [],
-                topics: eventData.event_topic ? eventData.event_topic.map(top => top.id) : [], // Sprawdzenie przed mapowaniem
-                image: eventData.event_image ? eventData.event_image.map(img => img.id) : [], // Sprawdzenie przed mapowaniem
+                topics: eventData.event_topic ? eventData.event_topic.map(top => top.id) : [],
+                image: eventData.event_image ? eventData.event_image.map(img => img.id) : [],
             });
-    
-            // Sprawdzenie czy są daty
 
             setEventDates(eventData.event_date ? eventData.event_date.map(date => new Date(date.date)) : []);
             setImagePreviews(
@@ -148,7 +145,18 @@ const EditEvent = () => {
         if (eventDates.length === 0) {
             formErrors.eventDates = "Please select at least one event date.";
         }
-
+/*
+        const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+        if (eventDetails.image.length > 0) {
+            eventDetails.image.forEach(file => {
+                if (!validImageTypes.includes(file.type)) {
+                    formErrors.image = "Only JPG, JPEG, and PNG files are allowed.";
+                }
+                if (file.size > 5 * 1024 * 1024) { // Limit do 5MB
+                    formErrors.image = "Each image must be less than 5MB.";
+                }
+            });
+        }*/
         return formErrors;
     };
     const handleCheckboxChange = (e) => {
@@ -371,7 +379,7 @@ const EditEvent = () => {
                     name="categories"
                     value={category.id}
                     onChange={handleCheckboxChange}
-                    checked={eventDetails.categories.includes(category.id)} // Użycie `checked` zamiast `defaultChecked`
+                    checked={eventDetails.categories.includes(category.id)} 
                 />
                 {category.name}
             </label>
@@ -519,6 +527,7 @@ const EditEvent = () => {
                     multiple
                     onChange={handleFileChange}
                 />
+                {errors.image && <p className="error-message">{errors.image}</p>}
 
 <div className="image-previews">
     {imagePreviews.map((preview, index) => (
@@ -537,6 +546,7 @@ const EditEvent = () => {
                 &times; {/* Ikona usuwania */}
             </button>
         </div>
+        
     ))}
 </div>
 

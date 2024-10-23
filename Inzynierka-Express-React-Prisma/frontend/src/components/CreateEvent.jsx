@@ -51,32 +51,9 @@ const CreateEvent = () => {
             ...formErrors,
         });
     };
-    const validateField = (name, value) => {
-        let fieldErrors = {};
-
-        if (name === 'name' && (!value || value.length < 5)) {
-            fieldErrors.name = "Event name must be at least 5 characters long.";
-        }
-
-        if (name === 'description' && (!value || value.length < 20)) {
-            fieldErrors.description = "Description must be at least 20 characters long.";
-        }
-
-        if (name === 'ticketCost' && (isNaN(value) || value <= 0)) {
-            fieldErrors.ticketCost = "Ticket cost must be a positive number.";
-        }
-
-        if (name === 'website' && value && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(value)) {
-            fieldErrors.website = "Please provide a valid URL.";
-        }
-
-        return fieldErrors;
-    };
 
     const validateForm = () => {
-        let formErrors = {};
-
-        // Validate each field
+        let formErrors = {};   
         if (!eventDetails.name || eventDetails.name.length < 5) {
             formErrors.name = "Event name must be at least 5 characters long.";
         }
@@ -107,7 +84,17 @@ const CreateEvent = () => {
         if (eventDates.length === 0) {
             formErrors.eventDates = "Please select at least one event date.";
         }
-
+        const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+        if (eventDetails.image.length > 0) {
+            eventDetails.image.forEach(file => {
+                if (!validImageTypes.includes(file.type)) {
+                    formErrors.image = "Only JPG, JPEG, and PNG files are allowed.";
+                }
+                if (file.size > 5 * 1024 * 1024) { // Limit do 5MB
+                    formErrors.image = "Each image must be less than 5MB.";
+                }
+            });
+        }
         return formErrors;
     };
 
@@ -167,11 +154,9 @@ const CreateEvent = () => {
     setImagePreviews(updatedPreviews);
 };
 
-    // Funkcja do dodawania i usuwania dat
     const handleDateChange = (date) => {
         if (!date) return;
         setEventDates(prevDates => {
-            // Sprawdź, czy data już istnieje, aby ją usunąć (toggle)
             const exists = prevDates.some(d => d.getTime() === date.getTime());
             if (exists) {
                 return prevDates.filter(d => d.getTime() !== date.getTime());
@@ -466,7 +451,7 @@ const CreateEvent = () => {
                 minDate={new Date()} 
                 openToDate={currentMonth} 
                 onCalendarClose={() => setCurrentMonth(new Date())} 
-/>
+                />
 {errors.eventDates && <p className="error-message">{errors.eventDates}</p>}
 
 
@@ -478,6 +463,7 @@ const CreateEvent = () => {
                     multiple
                     onChange={handleFileChange}
                 />
+                {errors.image && <p className="error-message">{errors.image}</p>}
 
 <div className="image-previews">
     {imagePreviews.map((preview, index) => (

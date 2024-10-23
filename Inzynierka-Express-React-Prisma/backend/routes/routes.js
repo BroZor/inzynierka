@@ -327,9 +327,7 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
             const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
             const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
             const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
-    
             const status = "active";
-            // Utworzenie nowego wydarzenia
             const newEvent = await prisma.event.create({
               data: {
                 name: eventName,
@@ -344,8 +342,6 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
                 City_id:parsedCityId,
               },
             });
-        
-           // Zapis kategorii, jeśli są
         if (parsedCategories.length > 0) {
           const categoryPromises = parsedCategories.map(async (categoryId) => {
               return await prisma.event_category.create({
@@ -357,8 +353,6 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
           });
           await Promise.all(categoryPromises);
       }
-
-      // Zapis tematów, jeśli są
       if (parsedTopics.length > 0) {
           const topicPromises = parsedTopics.map(async (topicId) => {
               return await prisma.event_topic.create({
@@ -370,11 +364,8 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
           });
           await Promise.all(topicPromises);
       }
-        
-            // Zapis dat wydarzeń, jeśli są
             if (parsedEventDates && parsedEventDates.length > 0) {
               const datePromises = parsedEventDates.map(async (date) => {
-                // Przekształć datę, aby była w lokalnej strefie czasowej
                 const localDate = new Date(date.getTime() + Math.abs(date.getTimezoneOffset() * 60000));
                 
                 await prisma.event_date.create({
@@ -567,13 +558,9 @@ const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim()
 router.get('/editevent/:eventId', async (req, res) => {
       const { eventId } = req.params;
       const parsedEventId = parseInt(eventId, 10);
-      console.log('Received eventId:', eventId);  // Logowanie eventId
-      console.log('Parsed eventId:', parsedEventId);  // Logowanie parsedEventId
-  
       if (isNaN(parsedEventId)) {
-          return res.status(400).json({ message: 'Invalid eventId' });  // Błąd, jeśli niepoprawne
+          return res.status(400).json({ message: 'Invalid eventId' }); 
       }
-  
       try {
           const event = await prisma.event.findUnique({
               where: { id: parsedEventId },
@@ -588,13 +575,10 @@ router.get('/editevent/:eventId', async (req, res) => {
                   user: true,
               }
           });
-  
           if (!event) {
               return res.status(404).json({ message: 'Event not found' });
           }
-  
           res.status(200).json(event);
-  
       } catch (err) {
           console.error('Error fetching event:', err);
           res.status(500).json({ message: 'Server error', error: err });
@@ -625,8 +609,6 @@ router.get('/events', async (req, res) => {
         country: true,
       },
     });
-
-    // Formatowanie danych, aby kategorie i tematy były w prostszej strukturze
     const formattedEvents = events.map(event => ({
       ...event,
       categories: event.categories.map(cat => cat.category),
