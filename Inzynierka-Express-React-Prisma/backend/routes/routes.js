@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
-const {returnProfileInfo, updateProfileInfo} = require ('./profileController');
+const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword,} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
@@ -76,6 +76,7 @@ router.post('/login', handleLogin);
 router.get('/refresh', handleRefreshToken);
 router.post('/logout',handleLogout);
 router.post('/register', handleRegister);
+
 
 //do sprawdzenia
 router.get('/admin',verifyJWT,verifyRole('admin'),(req,res)=>{
@@ -262,21 +263,26 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
+
+
 router.post('/profile-data',verifyJWT,returnProfileInfo);
-router.post('/update-profile-data',verifyJWT,updateProfileInfo);
+router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
+router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
+router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
+router.post('/reset-password',resetPassword);
 
 
-//czy post czy get nie wiem
-router.post('/event-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+//post
+router.post('/event-reports',verifyJWT,verifyRole("admin"), async(req,res)=>{
   //co tu wszystko
   //dla kasi
 
-}))
-router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+})
+router.post('/opinion-reports',verifyJWT,verifyRole("admin"), async(req,res)=>{
   //co tu wszystko
   //dla kasi
 
-}))
+})
 
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
           const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;

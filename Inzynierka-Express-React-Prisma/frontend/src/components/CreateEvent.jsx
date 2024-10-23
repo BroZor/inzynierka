@@ -13,6 +13,7 @@ const CreateEvent = () => {
     const [categories, setCategories] = useState([]);
     const [topics, setTopics] = useState([]);
     const [errMsg, setErrMsg] = useState('');
+    const [errors, setErrors] = useState({});
     const [eventDates, setEventDates] = useState([]);
     const [eventDetails, setEventDetails] = useState({
         name: '',
@@ -37,6 +38,77 @@ const CreateEvent = () => {
             ...eventDetails,
             [name]: value,
         });
+        setErrors({
+            ...errors,
+            [name]: '',  // Resetuj błąd dla tego pola
+        });
+    };
+    const handleBlur = (e) => {
+        const { name, value } = e.target;
+        const formErrors = validateField(name, value);
+        setErrors({
+            ...errors,
+            ...formErrors,
+        });
+    };
+    const validateField = (name, value) => {
+        let fieldErrors = {};
+
+        if (name === 'name' && (!value || value.length < 5)) {
+            fieldErrors.name = "Event name must be at least 5 characters long.";
+        }
+
+        if (name === 'description' && (!value || value.length < 20)) {
+            fieldErrors.description = "Description must be at least 20 characters long.";
+        }
+
+        if (name === 'ticketCost' && (isNaN(value) || value <= 0)) {
+            fieldErrors.ticketCost = "Ticket cost must be a positive number.";
+        }
+
+        if (name === 'website' && value && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(value)) {
+            fieldErrors.website = "Please provide a valid URL.";
+        }
+
+        return fieldErrors;
+    };
+
+    const validateForm = () => {
+        let formErrors = {};
+
+        // Validate each field
+        if (!eventDetails.name || eventDetails.name.length < 5) {
+            formErrors.name = "Event name must be at least 5 characters long.";
+        }
+
+        if (!eventDetails.description || eventDetails.description.length < 20) {
+            formErrors.description = "Description must be at least 20 characters long.";
+        }
+
+        if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost <= 0) {
+            formErrors.ticketCost = "Ticket cost must be a positive number.";
+        }
+
+        if (eventDetails.website && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(eventDetails.website)) {
+            formErrors.website = "Please provide a valid URL.";
+        }
+        if (!eventDetails.country) {
+            formErrors.country = "Please select a country.";
+        }
+
+        if (!eventDetails.state) {
+            formErrors.state = "Please select a state.";
+        }
+
+        if (!eventDetails.city) {
+            formErrors.city = "Please select a city.";
+        }
+
+        if (eventDates.length === 0) {
+            formErrors.eventDates = "Please select at least one event date.";
+        }
+
+        return formErrors;
     };
 
     // Funkcja do obsługi zmian w checkboxach (Kategorie/Tematy)
@@ -184,8 +256,14 @@ const CreateEvent = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        const formErrors = validateForm();
+        if (Object.keys(formErrors).length > 0) {
+            setErrors(formErrors);
+            return;
+        }
+        setErrors({}); 
         console.log('Event Details:', eventDetails);
-
         const formData = new FormData();
         formData.append('eventName', eventDetails.name);
         formData.append('description', eventDetails.description);
@@ -238,8 +316,10 @@ const CreateEvent = () => {
                     name="name"
                     value={eventDetails.name}
                     onChange={handleChange}
-                    required
+                    onBlur={handleBlur} 
                 />
+                {errors.name && <p className="error-message">{errors.name}</p>}
+
                 <fieldset>
                     <legend>Categories</legend>
                     <div className="checkbox-container">
@@ -280,8 +360,10 @@ const CreateEvent = () => {
                     name="description"
                     value={eventDetails.description}
                     onChange={handleChange}
-                    required
+                    onBlur={handleBlur} 
                 />
+                {errors.description && <p className="error-message">{errors.description}</p>}
+
 
                 <label htmlFor="tags">Tags</label>
                 <input
@@ -294,12 +376,15 @@ const CreateEvent = () => {
 
                 <label htmlFor="website">Website</label>
                 <input
-                    type="url"
+                    type="txt"
                     id="website"
                     name="website"
                     value={eventDetails.website}
                     onChange={handleChange}
+                    onBlur={handleBlur} 
                 />
+                {errors.website && <p className="error-message">{errors.website}</p>}
+
 
                 <label htmlFor="ticketCost">Ticket Cost</label>
                 <input
@@ -308,8 +393,9 @@ const CreateEvent = () => {
                     name="ticketCost"
                     value={eventDetails.ticketCost}
                     onChange={handleChange}
-                    required
+                    onBlur={handleBlur} 
                 />
+                {errors.ticketCost && <p className="error-message">{errors.ticketCost}</p>}
 
                 <label htmlFor="country">Country</label>
                 <select
@@ -317,7 +403,7 @@ const CreateEvent = () => {
                     name="country"
                     value={eventDetails.country}
                     onChange={(e) => setEventDetails({ ...eventDetails, country: e.target.value })}
-                    required
+                    
                 >
                     <option value="">Select Country</option>
                     {countries.map((item) => (
@@ -326,6 +412,7 @@ const CreateEvent = () => {
                         </option>
                     ))}
                 </select>
+                {errors.country && <p className="error-message">{errors.country}</p>}
 
                 <label htmlFor="state">State</label>
                 <select
@@ -333,7 +420,7 @@ const CreateEvent = () => {
                     name="state"
                     value={eventDetails.state}
                     onChange={(e) => setEventDetails({ ...eventDetails, state: e.target.value })}
-                    required
+                    
                 >
                     <option value="">Select State</option>
                     {states.map((item) => (
@@ -342,6 +429,7 @@ const CreateEvent = () => {
                         </option>
                     ))}
                 </select>
+                {errors.state && <p className="error-message">{errors.state}</p>}
 
                 <label htmlFor="city">City</label>
                 <select
@@ -349,7 +437,7 @@ const CreateEvent = () => {
                     name="city"
                     value={eventDetails.city}
                     onChange={(e) => setEventDetails({ ...eventDetails, city: e.target.value })}
-                    required
+                    
                 >
                     <option value="">Select City</option>
                     {cities.map((item) => (
@@ -358,6 +446,7 @@ const CreateEvent = () => {
                         </option>
                     ))}
                 </select>
+                {errors.city && <p className="error-message">{errors.city}</p>}
 
                 <label htmlFor="eventDates">Select Event Dates</label>
                 <div className="datepicker-navigation">
@@ -378,6 +467,8 @@ const CreateEvent = () => {
                 openToDate={currentMonth} 
                 onCalendarClose={() => setCurrentMonth(new Date())} 
 />
+{errors.eventDates && <p className="error-message">{errors.eventDates}</p>}
+
 
                 <label htmlFor="images">Images</label>
                 <input

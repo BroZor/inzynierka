@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './css/Profile.css';
-import defaultProfilePicture from '../assets/images.jpg'; // Update path as necessary
+import defaultProfilePicture from '../assets/images.jpg'; 
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import useRefreshToken from '../hooks/useRefreshToken';
 import { useNavigate } from 'react-router-dom';
@@ -33,8 +33,6 @@ const Profile = ({ userId }) => {
     cityId:'',
     countryId:'',
     stateId:'',
-    created_at: '',
-    status_changed_at: '',
     profilePicture: defaultProfilePicture,
   });
   const [isEditing, setIsEditing] = useState(false);
@@ -93,13 +91,9 @@ const Profile = ({ userId }) => {
         const response = await axiosPrivate.post('/profile-data');
         const userProfile = response.data;
         setProfile(userProfile); 
-
         setSelectedCountry(userProfile.countryId);
         setSelectedState(userProfile.stateId);
         setSelectedCity(userProfile.cityId);
-
-
-        // Set the country, state, city names for view
         setProfile(prevProfile => ({
           ...prevProfile,
           countryName: userProfile.country_name || '',
@@ -110,7 +104,6 @@ const Profile = ({ userId }) => {
         console.error(err);
       }
     };
-
     getProfile();
   }, [axiosPrivate]);
 
@@ -118,31 +111,17 @@ const Profile = ({ userId }) => {
     const { name, value } = e.target;
     setProfile((prev) => ({ ...prev, [name]: value }));
   };
-
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setImage(reader.result);
-      reader.readAsDataURL(file);
-    }
-  };
-
   const handleCancel = () => {
     setIsEditing(false);
   
   };
-
   const handleDeactivate = () => {
     console.log('Account deactivated');
   };
-
   const handleSave = async () => {
     setIsEditing(false);
     console.log(selectedCity);
-    // Prepare the data to update
     const updatedProfile = {
-    //  name: profile.name,
       firstname: profile.firstname,
       surname: profile.surname,
       birthdate: profile.birthdate,
@@ -156,7 +135,7 @@ const Profile = ({ userId }) => {
       
       if (response.status === 200) {
         alert('Profile updated successfully!');
-        setProfile(response.data); // Update profile state with the latest data
+        setProfile(response.data); 
       }
     } catch (err) {
       console.error('Error updating profile:', err);
@@ -167,8 +146,6 @@ const Profile = ({ userId }) => {
   return (
     <div className="profile-container">
       <div className="profile-details">
-        
-
         <div className="profile-info">
           <h2>Personal Information</h2>
           {isEditing ? (

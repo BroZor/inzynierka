@@ -11,17 +11,17 @@ const handleLogin = async (req, res) => {
         const foundUser = await prisma.credentials.findFirst({
             where: {
                 OR: [
-                    { login: user }, //uzytkownik loguje sie loginem lub
-                    { email: user } //mailem
+                    { login: user }, 
+                    { email: user } 
                 ]
             },
-            include: { // pobieramy dane z tabeli User powiazanego z credentials
+            include: { 
                 user: true
             }
         });
         if (!foundUser) return res.sendStatus(400); //Unauthorized 
-
-        // check password
+        if (foundUser.status=="deactivated") res.status(400).json({ 'message': "The account has been deactivated" });
+        
         const match = await bcrypt.compare(pwd, foundUser.password);
         
         if (match) {
