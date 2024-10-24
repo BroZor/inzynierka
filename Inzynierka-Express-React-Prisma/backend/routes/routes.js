@@ -162,18 +162,12 @@ router.get('/events/filter',async(req,res)=>{
         OR: tags_condition,
         //status: "zatwierdzone", Nie wiem jaki status dajemy wszystkim
         AND: ticket_cost_condition,
-        Country_id: Number(country) || undefined,
-        State_id: Number(state) || undefined,
-        City_id: Number(city) || undefined,
+        country: {name: {contains: country || undefined}},
+        state: {name: {contains: state || undefined}},
+        city: {name: {contains: city || undefined}},
         // sprawdza czy istnieje chociaz jedna relacja z event_date
         event_date: {some:{}}
       },
-      /*include:{
-        city: true,
-        state:true,
-        country:true,
-        event_date:true
-      },*/
       select:{
         id:true,
         User_id: true,

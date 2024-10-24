@@ -18,6 +18,7 @@ const EventList = () => {
   const [uniqueCities,setUniqueCities] = useState([]);
   const [uniqueStates,setUniqueStates] = useState([]);
   const [uniqueCountries,setUniqueCountries] = useState([]);
+  const [did, setDid] = useState(0);
   /*const events = [
     {
       id: 1,
@@ -117,8 +118,9 @@ const EventList = () => {
     getEvents([{search: ""}])
   },[])
   useEffect(() => {
-    if (events.length > 0) { // Check if events array is not empty
+    if (!did && events.length > 0) { // Check if events array is not empty
       setUniques();
+      setDid(1)
     }
   }, [events]);
   useEffect(()=>{
@@ -187,7 +189,7 @@ const EventList = () => {
     }
     //console.log(searchbar)
     //console.log(tags)
-    await getEvents([{search:searchbar,tags:tags}])
+    await getEvents([{search:searchbar,tags:tags,country:selectedCountry,state:selectedState,city:selectedCity}])
   }
 
   //TODO: handleChangeCity, handleChangeState
@@ -248,6 +250,11 @@ const EventList = () => {
               <img src={"http://localhost:3000"+event.event_image[0]?.image_path} alt={event.name} className="event-image" />
             </Link>
             <h3 className="event-title">{event.name}</h3>
+            <div>
+              {event.tags?.split(',').map((tag, index) => (
+                <span key={index} className="event-tag">{tag}</span>
+              ))}
+            </div>
             <p className="event-date">{new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
             <p className="event-city">City: {event.city.name}</p>
             <p className="event-country">Country: {event.country.name}</p>
