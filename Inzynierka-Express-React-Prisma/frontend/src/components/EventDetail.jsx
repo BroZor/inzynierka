@@ -51,6 +51,8 @@ const EventDetail = () => {
     setAttending(!attending); 
   };
 
+  
+
   //ocenki gwiazdeczki
   const renderStars = (rating) => {
     const fullStars = Math.floor(rating); // Pełne gwiazdki

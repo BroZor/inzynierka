@@ -19,60 +19,15 @@ const EventList = () => {
   const [uniqueStates,setUniqueStates] = useState([]);
   const [uniqueCountries,setUniqueCountries] = useState([]);
   const [did, setDid] = useState(0);
-  /*const events = [
-    {
-      id: 1,
-      name: 'Event 1',
-      description: 'Description for Event 1',
-      date: '2024-07-20',
-      city: 'Lublin',
-      country: 'Poland',
-      state: 'Lubelskie',
-      ticket_cost: 'Free',
-      tags: ['#music', '#free'],
-      image_path: './public/tlo_home.jpg'
-    },
-    {
-      id: 2,
-      name: 'Event 1',
-      description: 'Description for Event 1',
-      date: '2024-07-20',
-      city: 'Lublin',
-      country: 'Poland',
-      state: 'Lubelskie',
-      ticket_cost: 'Free',
-      tags: ['#music', '#free'],
-      image_path: './public/tlo_home.jpg'
-    },
-    {
-      id: 3,
-      name: 'Event 1',
-      description: 'Description for Event 1',
-      date: '2024-07-20',
-      city: 'Lublin',
-      country: 'Poland',
-      state: 'Lubelskie',
-      ticket_cost: 'Free',
-      tags: ['#music', '#free'],
-      image_path: './public/tlo_home.jpg'
-    },
-    {
-      id: 4,
-      name: 'Event 1',
-      description: 'Description for Event 1',
-      date: '2024-07-20',
-      city: 'Lublin',
-      country: 'Poland',
-      state: 'Lubelskie',
-      ticket_cost: 'Free',
-      tags: ['#music', '#free'],
-      image_path: './public/tlo_home.jpg'
-    },
-    
-  ];*/
+  const [categories, setCategories] = useState([]);
+  const [topics, setTopics] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState([]);
+  const [selectedTopic, setSelectedTopic] = useState([]);
+
   const getEvents = async (_data) =>{
     //console.log(_data)
     try{
+      console.log(_data)
       const res = await axios.get("http://localhost:3000/events/filter",{
         params: _data
       })
@@ -114,8 +69,30 @@ const EventList = () => {
     }
   }
 
+  const getCategories = async () =>{
+    try{
+      const res = await axios.get("http://localhost:3000/categories")
+      setCategories(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
+
+  const getTopics = async () =>{
+    try{
+      const res = await axios.get("http://localhost:3000/topics")
+      setTopics(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
+
   useEffect(()=>{
     getEvents([{search: ""}])
+    getCategories();
+    getTopics();
   },[])
   useEffect(() => {
     if (!did && events.length > 0) { // Check if events array is not empty
@@ -189,16 +166,103 @@ const EventList = () => {
     }
     //console.log(searchbar)
     //console.log(tags)
-    await getEvents([{search:searchbar,tags:tags,country:selectedCountry,state:selectedState,city:selectedCity}])
+    await getEvents([{search:searchbar,tags:tags,country:selectedCountry,state:selectedState,city:selectedCity, categoryId:selectedCategory, topicId:selectedTopic}])
   }
 
-  //TODO: handleChangeCity, handleChangeState
-  //żeby nie było możliwości wybrania niemożliwych danych np francja, mazowieckie, londyn...
-  const handleChangeCountry = (e) =>{
-    setSelectedCountry(e.target.value);
-    //console.log(e.target.value);
-  }
 
+  //To wszystko github copilot...
+  const handleChangeCountry = (e) => {
+    const newCountry = e.target.value;
+    setSelectedCountry(newCountry);
+  
+    if (newCountry) {
+      const validStates = uniqueStates.filter((state) => state[1] === newCountry);
+      if (validStates.length > 0) {
+        const newState = validStates[0][0];
+        setSelectedState(newState);
+  
+        const validCities = uniqueCities.filter((city) => city[1] === newState);
+        if (validCities.length > 0) {
+          setSelectedCity(validCities[0][0]);
+        } else {
+          setSelectedCity('');
+        }
+      } else {
+        setSelectedState('');
+        setSelectedCity('');
+      }
+    } else {
+      setSelectedState('');
+      setSelectedCity('');
+    }
+  };
+  
+  const handleChangeState = (e) => {
+    const newState = e.target.value;
+    setSelectedState(newState);
+  
+    if (newState) {
+      const validCities = uniqueCities.filter((city) => city[1] === newState);
+      if (validCities.length > 0) {
+        setSelectedCity(validCities[0][0]);
+
+        const validCountries = uniqueStates.filter((state) => state[0] === newState);
+        if (validCountries.length > 0) {
+          setSelectedCountry(validCountries[0][1]);
+        } else {
+          setSelectedCountry('');
+        }
+      } else {
+        setSelectedCity('');
+      }
+    } else {
+      setSelectedCity('');
+      setSelectedCountry('');
+    }
+  };
+  
+  const handleChangeCity = (e) => {
+    const newCity = e.target.value;
+    if (newCity){
+      setSelectedCity(newCity);
+      const validStates = uniqueCities.filter((city) => city[0] === newCity);
+      if (validStates.length > 0) {
+        const newState = validStates[0][1];
+        setSelectedState(newState);
+  
+        const validCountries = uniqueStates.filter((state) => state[0] === newState);
+        if (validCountries.length > 0) {
+          setSelectedCountry(validCountries[0][1]);
+        } else {
+          setSelectedCountry('');
+        }
+      } else {
+        setSelectedState('');
+        setSelectedCountry('');
+      }
+    }
+    else{
+      setSelectedCity('');
+      setSelectedCountry('');
+      setSelectedState('');
+    }
+  };
+
+  const handleCategoryChange = (e) => {
+    if(e.target.checked && !selectedCategory.includes(e.target.value)) {
+      setSelectedCategory([...selectedCategory,e.target.value])
+    } else if(!e.target.checked && selectedCategory.includes(e.target.value)){
+      setSelectedCategory(selectedCategory.filter((val)=> val !== e.target.value))
+    }
+  }
+  const handleTopicChange = (e) => {
+    if(e.target.checked && !selectedTopic.includes(e.target.value)) {
+      setSelectedTopic([...selectedTopic,e.target.value])
+    } else if(!e.target.checked && selectedTopic.includes(e.target.value)){
+      setSelectedTopic(selectedTopic.filter((val)=> val !== e.target.value))
+    }
+  }
+  
   return (
     <div className="event-list">
       <div className="filter-container">
@@ -209,40 +273,65 @@ const EventList = () => {
           placeholder="Search events by name..."
           className="search-input"
         />
-
-        <select value={selectedCountry} onChange={(e)=>handleChangeCountry(e)} className="filter-select">
+  
+        <select value={selectedCountry} onChange={handleChangeCountry} className="filter-select">
           <option value="">Select Country</option>
           {uniqueCountries.map((country, index) => (
             <option key={index} value={country}>{country}</option>
           ))}
         </select>
-
-        <select value={selectedState} onChange={(e) => setSelectedState(e.target.value)} className="filter-select">
+  
+        <select value={selectedState} onChange={handleChangeState} className="filter-select">
           <option value="">Select State/Region</option>
-          {uniqueStates.map((state, index) => (
-            <option key={index} value={state[0]}>{state[0]}</option>
-          ))}
+          {selectedCountry === ""
+            ? uniqueStates.map((state, index) => (
+                <option key={index} value={state[0]}>{state[0]}</option>
+              ))
+            : uniqueStates.filter(state => state[1] === selectedCountry).map((state, index) => (
+                <option key={index} value={state[0]}>{state[0]}</option>
+              ))}
+        </select>
+  
+        <select value={selectedCity} onChange={handleChangeCity} className="filter-select">
+          <option value="">Select City</option>
+          {selectedState === ""
+            ? uniqueCities.map((city, index) => (
+                <option key={index} value={city[0]}>{city[0]}</option>
+              ))
+            : uniqueCities.filter(city => city[1] === selectedState).map((city, index) => (
+                <option key={index} value={city[0]}>{city[0]}</option>
+              ))}
         </select>
 
-        <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} className="filter-select">
-          <option value="">Select City</option>
-          {uniqueCities.map((city, index) => (
-            <option key={index} value={city[0]}>{city[0]}</option>
+        <div className="filter-categories">
+          <label>Categories:</label>
+          {categories.map((category, index) => (
+            <div key={index}>
+              <input onChange={handleCategoryChange} type="checkbox" id={category.id} name={category.name} value={category.id} />
+              <label htmlFor={category.id}>{category.name}</label>
+            </div>
           ))}
-        </select>
+          <label>Topics:</label>
+          {topics.map((topic, index) => (
+            <div key={index}>
+              <input onChange={handleTopicChange} type="checkbox" id={topic.id} name={topic.name} value={topic.id} />
+              <label htmlFor={topic.id}>{topic.name}</label>
+            </div>
+          ))}
+        </div>
         <input
           type='button'
           onClick={handleFilterClick}
           value='Filter'
         />
-
+  
         <div className="view-buttons">
           <button className={`view-button ${viewMode === 'all' ? 'active' : ''}`} onClick={() => setViewMode('all')}>All Events</button>
           <button className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} onClick={() => setViewMode('interested')}>Interested</button>
           <button className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} onClick={() => setViewMode('attending')}>Attending</button>
         </div>
       </div>
-
+  
       <div className="filtered-events">
         {events.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
@@ -260,16 +349,14 @@ const EventList = () => {
             <p className="event-country">Country: {event.country.name}</p>
             <p className="event-state">State: {event.state.name}</p>
             <p className="event-cost">Ticket Cost: {event.ticket_cost}</p>
-
-            
-
+  
             <div className='event-actions'>
               <button
-                className={`event-button ${interested[event.id]  ? 'active' : ''}`}
+                className={`event-button ${interested[event.id] ? 'active' : ''}`}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
                 {interested[event.id] ? 'Not Interested' : 'Interested'}
               </button>
-
+  
               <button
                 className={`event-button ${attending[event.id] ? 'active' : ''}`}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
