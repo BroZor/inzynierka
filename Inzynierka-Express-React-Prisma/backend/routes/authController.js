@@ -33,16 +33,19 @@ const handleLogin = async (req, res) => {
                 Credentials_id: credentialsId // wyszukaj użytkownika po credentialsId
             },
             select: {
-                admin: true // pobierz pole admin
+                admin: true, // pobierz pole admin
+                status:true
             }
         });
-    
+        
         const role = foundUser && foundUser.admin ? "admin" : "user";
         console.log(`Oto rola: ${role}`);
         // check password
 
         const match = await bcrypt.compare(pwd, foundCredentials.password);
-        
+
+        if (foundUser.status === "deactivated") {return res.sendStatus(403); }
+
         if (match) {
             console.log("hasla takie same");
             //start JWT utworzenie Json Web Token na backendzie

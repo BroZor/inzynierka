@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState} from 'react';
+import { useNavigate } from 'react-router-dom';
 import './css/Profile.css';
 import defaultProfilePicture from '../assets/images.jpg'; 
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import useLogout from '../hooks/useLogout';
 
 import axios from '../api/axios';
 
@@ -10,15 +12,25 @@ const Profile = () => {
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
-
+  const navigate = useNavigate();
+  const logout = useLogout();
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [selectedState, setSelectedState] = useState(null);
   const [selectedCity, setSelectedCity] = useState(null);
   const [ErrMsg, setErrMsg] = useState('');
 
- 
+  //password change
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordMsg, setPasswordMsg] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+//deactivate account
+const [isConfirmingDeactivation, setIsConfirmingDeactivation] = useState(false);
+const [confirmationLogin, setConfirmationLogin] = useState('');
+const [deactivationMsg, setDeactivationMsg] = useState('');
 
-  
+
   const [profile, setProfile] = useState({
     name: '',
     email: '',
@@ -104,7 +116,49 @@ const Profile = () => {
     };
     getProfile();
   }, [axiosPrivate]);
+  const handleConfirmDeactivation = async () => {
+    if (confirmationLogin !== profile.login) {
+      setDeactivationMsg('Entered login does not match your current login.');
+      return;
+    }
+  
+    try {
+      const response = await axiosPrivate.post('/deactivate-account');
+      if (response.status === 200) {
+        setDeactivationMsg('Account has been deactivated successfully.');
+        setIsConfirmingDeactivation(false);
+        await logout();
+        console.log('Account deactivated');
+        navigate('/');
+        
+      }
 
+    } catch (error) {
+      setDeactivationMsg('Failed to deactivate account. Please try again later.');
+    }
+  };
+  const handleChangePassword = async () => {
+    if (newPassword !== confirmNewPassword) {
+      setPasswordMsg("Passwords do not match");
+      return;
+    }
+  
+    try {
+      const response = await axiosPrivate.post('/change-password', {
+        oldPassword,
+        newPassword,
+      });
+      
+      if (response.status === 200) {
+        setPasswordMsg("Password updated successfully");
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmNewPassword('');
+      }
+    } catch (error) {
+      setPasswordMsg(error.response?.data?.message || "Failed to update password");
+    }
+  };
   const handleChange = (e) => {
     const { name, value } = e.target;
     setProfile((prev) => ({ ...prev, [name]: value }));
@@ -113,9 +167,7 @@ const Profile = () => {
     setIsEditing(false);
   
   };
-  const handleDeactivate = () => {
-    console.log('Account deactivated');
-  };
+
   const handleSave = async () => {
     setIsEditing(false);
     console.log(selectedCity);
@@ -239,13 +291,84 @@ const Profile = () => {
               <p><strong>State:</strong> {profile.stateName}</p>
               <p><strong>City:</strong> {profile.cityName}</p>
               <div className="profile-action-buttons">
-                <button onClick={() => setIsEditing(true)}>Edit Profile</button>
-              </div>
+              {isChangingPassword ? <div></div> :  <button onClick={() => setIsEditing(true)}>Edit Profile</button>}
+
+              {isChangingPassword ? <div></div> :  <button onClick={() => setIsChangingPassword((prev) => !prev)}>
+                Change Password
+              </button>}
+               </div>
               <div>
-                <button onClick={handleDeactivate} className="deactivate-button" id="deactivate-button">
-                  Deactivate Account
-                </button>
-       </div>
+              {isChangingPassword && (
+  <div className="profile-edit">
+    <h3>Change Password</h3>
+    <label>
+      <strong>Old Password:</strong>
+      <input
+        type="password"
+        value={oldPassword}
+        onChange={(e) => setOldPassword(e.target.value)}
+      />
+    </label>
+    <label>
+      <strong>New Password:</strong>
+      <input
+        type="password"
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+      />
+    </label>
+    <label>
+      <strong>Confirm New Password:</strong>
+      <input
+        type="password"
+        value={confirmNewPassword}
+        onChange={(e) => setConfirmNewPassword(e.target.value)}
+      />
+    </label>
+    <div className="profile-action-buttons">
+    <button onClick={handleChangePassword}>Save New Password</button>
+    <button onClick={() => setIsChangingPassword(false)}>Cancel</button>
+
+  
+    </div>
+    {passwordMsg && <p>{passwordMsg}</p>}
+  </div>
+)}
+{isChangingPassword ? (
+  <div></div>
+) : (
+  !isConfirmingDeactivation ? (
+    <button onClick={() => setIsConfirmingDeactivation(true)} className="deactivate-button">
+      Deactivate Account
+    </button>
+  ) : (
+    <div className="profile-edit">
+      <h3 id="deactivation-header">Confirm Account Deactivation</h3>
+
+      <label>
+        <strong>Enter your login to confirm:</strong>
+        <input
+          type="text"
+          value={confirmationLogin}
+          onChange={(e) => setConfirmationLogin(e.target.value)}
+        />
+      </label>
+      <div className="profile-action-buttons">
+        <button onClick={handleConfirmDeactivation}>Confirm</button>
+        <button onClick={() => {
+          setIsConfirmingDeactivation(false);
+          setConfirmationLogin('');
+          setDeactivationMsg('');
+        }}>
+          Cancel
+        </button>
+      </div>
+      {deactivationMsg && <p>{deactivationMsg}</p>}
+    </div>
+  )
+)}
+
+                </div>
             </div>
           )}
 
