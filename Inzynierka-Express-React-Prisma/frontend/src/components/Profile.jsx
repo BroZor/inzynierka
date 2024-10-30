@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './css/Profile.css';
 import defaultProfilePicture from '../assets/images.jpg'; 
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
-import useRefreshToken from '../hooks/useRefreshToken';
-import { useNavigate } from 'react-router-dom';
+
 import axios from '../api/axios';
 
-const Profile = ({ userId }) => {
+const Profile = () => {
   const axiosPrivate = useAxiosPrivate();
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
@@ -17,8 +16,8 @@ const Profile = ({ userId }) => {
   const [selectedCity, setSelectedCity] = useState(null);
   const [ErrMsg, setErrMsg] = useState('');
 
-  const navigate = useNavigate();
-  const refresh = useRefreshToken();
+ 
+
   
   const [profile, setProfile] = useState({
     name: '',
@@ -36,7 +35,6 @@ const Profile = ({ userId }) => {
     profilePicture: defaultProfilePicture,
   });
   const [isEditing, setIsEditing] = useState(false);
-  const [image, setImage] = useState(null);
   useEffect(() => {
     const getCountries = async () => {
       try {
