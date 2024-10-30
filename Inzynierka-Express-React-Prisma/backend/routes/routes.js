@@ -624,7 +624,7 @@ router.get('/events', async (req, res) => {
 
 
 //admin side of things
-router.get('/reports', async (req, res) => {
+router.get('/reports',verifyJWT,verifyRole("admin"),async (req, res) => {
   try {
     const reports = await prisma.report_event.findMany();
     res.json(reports); // Zwracamy dane w formacie JSON
