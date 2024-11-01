@@ -1,0 +1,71 @@
+/* src/css/AdminEvents.css */
+
+.admin-event-reports-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  h2 {
+    text-align: center;
+    color: #d3a4e4; /* Kolor zgodny z nagłówkiem AdminPanel */
+    margin-bottom: 20px;
+  }
+  
+  .error-message {
+    color: #ff80ab; /* Kolor zgodny z linkami w AdminPanel */
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  ul {
+    list-style-type: none; /* Usuwanie domyślnego stylu wypunktowania */
+    padding: 0;
+  }
+  
+  li {
+    background-color: #0e0e0e; /* Tło dla elementów listy */
+    border: 1px solid #34113a; /* Kolor ramki z gradientu */
+    border-radius: 8px; /* Zgodność z zaokrągleniami z AdminPanel */
+    padding: 15px;
+    margin: 10px 0;
+    transition: background-color 0.3s; /* Dodanie animacji */
+  }
+  
+  li:hover {
+    background-color: #2a2a2a; /* Efekt hover dla lepszej interakcji */
+  }
+  
+  strong {
+    color: #ff80ab; /* Kolor mocny zgodny z linkami w AdminPanel */
+  }
+  
+  button {
+    margin-right: 10px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #fff;
+    background-color: #34113a; /* Użycie ciemnego koloru zgodnego z panelami */
+    transition: background-color 0.3s, opacity 0.3s;
+  }
+  
+  button:hover {
+    opacity: 0.8; /* Umożliwienie interakcji */
+  }
+  
+  button:nth-child(1) {
+    background-color: #5cb85c; /* Zielony dla zakończenia */
+  }
+  
+  button:nth-child(2) {
+    background-color: #d9534f; /* Czerwony dla umorzenia */
+  }
+  
+  button:disabled {
+    background-color: #c0c0c0; /* Szary dla zablokowanego przycisku */
+    cursor: not-allowed;
+  }
+  

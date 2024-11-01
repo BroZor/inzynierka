@@ -1,0 +1,63 @@
+/* src/css/AdminPanel.css */
+
+.admin-panel {
+  font-family: 'Roboto', 'Segoe UI', 'Open Sans', 'Helvetica Neue', sans-serif;
+  color: #fff;
+  background-color: #0e0e0e;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.admin-header {
+  text-align: center;
+  margin-bottom: 20px;
+  background: radial-gradient(circle, #34113a, #130616);
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.admin-header h1 {
+  color: #d3a4e4;
+  transition: color 0.3s, transform 0.3s; /* Efekt na hover */
+}
+
+.admin-header h1:hover {
+  color: #ff80ab; /* Kolor po najechaniu */
+  transform: scale(1.05); /* Powiększenie po najechaniu */
+}
+
+.admin-header nav ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.admin-header nav ul li {
+  display: inline;
+  margin: 0 15px;
+}
+
+.admin-header nav ul li a {
+  color: #ff80ab;
+  text-decoration: none;
+  transition: color 0.3s; /* Efekt na hover */
+}
+
+.admin-header nav ul li a:hover {
+  text-decoration: underline; /* Podkreślenie na hover */
+  color: #d3a4e4; /* Zmiana koloru na hover */
+}
+
+main {
+  padding: 20px;
+  background-color: #1a1a1a;
+  border-radius: 10px;
+}
+
+ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+li {
+  margin: 10px 0;
+}

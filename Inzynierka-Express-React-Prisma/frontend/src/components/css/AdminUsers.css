@@ -1,3 +1,5 @@
+/* src/css/AdminUsers.css */
+
 .admin-users-container {
   max-width: 600px;
   margin: 0 auto;
@@ -5,6 +7,9 @@
 }
 
 .user-list {
+  display: flex;
+  flex-direction: column; /* Ułożenie w kolumnie */
+  gap: 10px; /* Odstępy pomiędzy elementami */
   list-style: none;
   padding: 0;
 }
@@ -13,27 +18,47 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid #ddd;
+  background-color: #1a1a1a; /* Tło dla elementów listy */
+  border: 1px solid #34113a; /* Kolor ramki */
+  border-radius: 8px; /* Zaokrąglenie */
+  padding: 15px; /* Zwiększone padding */
+  transition: background-color 0.3s; /* Animacja dla hover */
+}
+
+.user-item:hover {
+  background-color: #2a2a2a; /* Efekt hover dla lepszej interakcji */
 }
 
 .toggle-button {
-  padding: 5px 10px;
+  padding: 10px 15px; /* Zwiększone padding */
   border: none;
   cursor: pointer;
+  font-weight: bold;
   color: #fff;
+  border-radius: 5px;
+  transition: background-color 0.3s, transform 0.2s; /* Dodano animację */
 }
 
+/* Zaktualizowane kolory dla przycisków */
 .toggle-button.ban {
-  background-color: red;
+  background-color: #d9534f; /* Czerwony dla zablokowania */
 }
 
 .toggle-button.unban {
-  background-color: green;
+  background-color: #5cb85c; /* Zielony dla odblokowania */
+}
+
+.toggle-button:hover {
+  transform: scale(1.05); /* Powiększenie przycisku na hover */
+}
+
+.toggle-button:disabled {
+  background-color: #c0c0c0; /* Szary dla zablokowanego przycisku */
+  cursor: not-allowed;
 }
 
 .error-message {
-  color: red;
+  color: #ff80ab; /* Kolor zgodny z linkami w AdminPanel */
   text-align: center;
   margin-bottom: 15px;
 }
