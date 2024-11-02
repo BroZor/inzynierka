@@ -1,63 +1,48 @@
-/* src/css/AdminPanel.css */
-
 .admin-panel {
   font-family: 'Roboto', 'Segoe UI', 'Open Sans', 'Helvetica Neue', sans-serif;
   color: #fff;
   background-color: #0e0e0e;
   padding: 20px;
-  box-sizing: border-box;
+  min-height: 100vh;
 }
 
 .admin-header {
   text-align: center;
-  margin-bottom: 20px;
   background: radial-gradient(circle, #34113a, #130616);
-  padding: 20px;
-  border-radius: 10px;
+  padding: 30px 0;
+  margin-bottom: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
 .admin-header h1 {
   color: #d3a4e4;
-  transition: color 0.3s, transform 0.3s; /* Efekt na hover */
-}
-
-.admin-header h1:hover {
-  color: #ff80ab; /* Kolor po najechaniu */
-  transform: scale(1.05); /* Powiększenie po najechaniu */
+  font-size: 2.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  margin: 0;
 }
 
 .admin-header nav ul {
-  list-style-type: none;
+  list-style: none;
   padding: 0;
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
 }
 
 .admin-header nav ul li {
   display: inline;
-  margin: 0 15px;
 }
 
 .admin-header nav ul li a {
   color: #ff80ab;
   text-decoration: none;
-  transition: color 0.3s; /* Efekt na hover */
+  font-size: 1.2rem;
+  transition: color 0.3s;
 }
 
 .admin-header nav ul li a:hover {
-  text-decoration: underline; /* Podkreślenie na hover */
-  color: #d3a4e4; /* Zmiana koloru na hover */
-}
-
-main {
-  padding: 20px;
-  background-color: #1a1a1a;
-  border-radius: 10px;
-}
-
-ul {
-  list-style-type: none;
-  padding: 0;
-}
-
-li {
-  margin: 10px 0;
+  color: #ff4081;
+  text-decoration: underline;
 }

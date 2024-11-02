@@ -1,71 +1,58 @@
-/* src/css/AdminEvents.css */
+.admin-users-container {
+  color: #fff;
+  background-color: #1a1a1a;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  margin: 20px auto;
+}
 
-.admin-event-reports-container {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-  
-  h2 {
-    text-align: center;
-    color: #d3a4e4; /* Kolor zgodny z nagłówkiem AdminPanel */
-    margin-bottom: 20px;
-  }
-  
-  .error-message {
-    color: #ff80ab; /* Kolor zgodny z linkami w AdminPanel */
-    text-align: center;
-    margin-bottom: 20px;
-  }
-  
-  ul {
-    list-style-type: none; /* Usuwanie domyślnego stylu wypunktowania */
-    padding: 0;
-  }
-  
-  li {
-    background-color: #0e0e0e; /* Tło dla elementów listy */
-    border: 1px solid #34113a; /* Kolor ramki z gradientu */
-    border-radius: 8px; /* Zgodność z zaokrągleniami z AdminPanel */
-    padding: 15px;
-    margin: 10px 0;
-    transition: background-color 0.3s; /* Dodanie animacji */
-  }
-  
-  li:hover {
-    background-color: #2a2a2a; /* Efekt hover dla lepszej interakcji */
-  }
-  
-  strong {
-    color: #ff80ab; /* Kolor mocny zgodny z linkami w AdminPanel */
-  }
-  
-  button {
-    margin-right: 10px;
-    padding: 10px 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: bold;
-    color: #fff;
-    background-color: #34113a; /* Użycie ciemnego koloru zgodnego z panelami */
-    transition: background-color 0.3s, opacity 0.3s;
-  }
-  
-  button:hover {
-    opacity: 0.8; /* Umożliwienie interakcji */
-  }
-  
-  button:nth-child(1) {
-    background-color: #5cb85c; /* Zielony dla zakończenia */
-  }
-  
-  button:nth-child(2) {
-    background-color: #d9534f; /* Czerwony dla umorzenia */
-  }
-  
-  button:disabled {
-    background-color: #c0c0c0; /* Szary dla zablokowanego przycisku */
-    cursor: not-allowed;
-  }
-  
+.admin-users-container h2 {
+  color: #d3a4e4;
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.user-list {
+  list-style: none;
+  padding: 0;
+}
+
+.user-item {
+  background-color: #292929;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+.user-item strong {
+  color: #ff80ab;
+}
+
+.toggle-button {
+  background-color: #ff4081;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  margin-top: 10px;
+  font-size: 1rem;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.toggle-button.resolve {
+  background-color: #4caf50;
+}
+
+.toggle-button.dismiss {
+  background-color: #f44336;
+}
+
+.toggle-button:hover {
+  transform: scale(1.05);
+}

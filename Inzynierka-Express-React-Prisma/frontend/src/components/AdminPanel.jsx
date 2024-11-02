@@ -9,9 +9,9 @@ const AdminPanel = () => {
         <h1>Admin Panel</h1>
         <nav>
           <ul>
-            <li><Link to="reports">Reports</Link></li>
+          <li><Link to="users">User management</Link></li> 
+            <li><Link to="opinions">Reported opinions</Link></li>
             <li><Link to="events">Reported events</Link></li>
-            <li><Link to="users">User management</Link></li> 
           </ul>
         </nav>
       </header>
