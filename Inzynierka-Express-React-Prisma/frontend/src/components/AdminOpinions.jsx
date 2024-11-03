@@ -5,53 +5,124 @@ import './css/AdminOpinions.css';
 const AdminOpinions = () => {
   const axiosPrivate = useAxiosPrivate();
   const [opinionReports, setOpinionReports] = useState([]);
+  const [filteredReports, setFilteredReports] = useState([]);
   const [errMsg, setErrMsg] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all'); // Changed to a string
 
-  // Pobieranie zgłoszeń opinii
+  // Fetching opinion reports
   useEffect(() => {
     const fetchOpinionReports = async () => {
       try {
         const response = await axiosPrivate.get('/admin/reports/opinions');
         if (response.data && Array.isArray(response.data)) {
           setOpinionReports(response.data);
+          setFilteredReports(response.data); // Initialize filtered reports
         } else {
-          console.error('Odpowiedź nie jest tablicą:', response.data);
+          console.error('Response is not an array:', response.data);
           setOpinionReports([]);
+          setFilteredReports([]);
         }
       } catch (error) {
-        console.error('Błąd podczas pobierania zgłoszeń opinii:', error);
-        setErrMsg('Nie udało się pobrać zgłoszeń opinii.');
+        console.error('Error fetching opinion reports:', error);
+        setErrMsg('Failed to fetch opinion reports.');
       }
     };
     fetchOpinionReports();
   }, [axiosPrivate]);
 
-  // Aktualizacja statusu zgłoszenia opinii
+  // Handle status updates
   const handleResolve = async (reportId, action) => {
     const endpoint = action === 'resolve' ? `/admin/reports/opinions/${reportId}/resolve` : `/admin/reports/opinions/${reportId}/dismiss`;
     try {
       await axiosPrivate.put(endpoint);
       setOpinionReports(opinionReports.map(report => 
-        report.id === reportId ? { ...report, status: action === 'resolve' ? 'zakończone' : 'umorzone' } : report
+        report.id === reportId ? { ...report, status: action === 'resolve' ? 'resolved' : 'dismissed' } : report
       ));
+      // Update filtered reports to reflect status change
+      filterReports(searchTerm, filterStatus);
     } catch (error) {
-      console.error('Błąd podczas aktualizacji zgłoszenia opinii:', error);
-      setErrMsg('Nie udało się zaktualizować zgłoszenia opinii.');
+      console.error('Error updating opinion report:', error);
+      setErrMsg('Failed to update opinion report.');
     }
+  };
+
+  // Search and filter reports
+  const handleSearchChange = (e) => {
+    const term = e.target.value.toLowerCase();
+    setSearchTerm(term);
+    filterReports(term, filterStatus);
+  };
+
+  const handleFilterChange = (status) => {
+    setFilterStatus(status);
+    filterReports(searchTerm, status);
+  };
+
+  const filterReports = (term, statusFilter) => {
+    const filtered = opinionReports.filter(report => {
+      const matchesSearch = report.opinion.event.name.toLowerCase().includes(term);
+      const matchesStatus = 
+        statusFilter === 'all' || 
+        (statusFilter === 'resolved' && report.status === 'resolved') || 
+        (statusFilter === 'dismissed' && report.status === 'dismissed');
+      return matchesSearch && matchesStatus;
+    });
+    setFilteredReports(filtered);
   };
 
   return (
     <div className="admin-opinions-container">
-      <h2>Zgłoszenia Opinii</h2>
+      <h2>Opinion Reports</h2>
       {errMsg && <p className="error-message">{errMsg}</p>}
+      
+      <div className="search-filter">
+        <input 
+          type="text" 
+          placeholder="Search by event name..." 
+          value={searchTerm} 
+          onChange={handleSearchChange} 
+        />
+        <div className="filter-options">
+          <label>
+            <input 
+              type="radio" 
+              value="all" 
+              checked={filterStatus === 'all'} 
+              onChange={() => handleFilterChange('all')} 
+            />
+            All
+          </label>
+          <label>
+            <input 
+              type="radio" 
+              value="resolved" 
+              checked={filterStatus === 'resolved'} 
+              onChange={() => handleFilterChange('resolved')} 
+            />
+            Resolved
+          </label>
+          <label>
+            <input 
+              type="radio" 
+              value="dismissed" 
+              checked={filterStatus === 'dismissed'} 
+              onChange={() => handleFilterChange('dismissed')} 
+            />
+            Dismissed
+          </label>
+        </div>
+      </div>
+
       <ul className="opinion-list">
-        {opinionReports.map(report => (
+        {filteredReports.map(report => (
           <li className="opinion-item" key={report.id}>
-            <strong>Opis zgłoszenia:</strong> {report.description} <br/>
-            <strong>Użytkownik:</strong> {report.user_report_opinion_User_idTouser.name} <br/> {/* Upewnij się, że nazwa pola jest poprawna */}
+            <strong>Description:</strong> {report.description} <br/>
+            <strong>User:</strong> {report.user_report_opinion_User_idTouser.name} <br/>
+            <strong>Event:</strong> {report.opinion.event.name} <br/>
             <strong>Status:</strong> {report.status} <br/>
-            <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Zakończ</button>
-            <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Umoruj</button>
+            <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Resolve</button>
+            <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Dismiss</button>
           </li>
         ))}
       </ul>

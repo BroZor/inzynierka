@@ -6,6 +6,8 @@ const AdminUsers = () => {
   const axiosPrivate = useAxiosPrivate();
   const [users, setUsers] = useState([]);
   const [errMsg, setErrMsg] = useState('');
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Pobranie listy użytkowników
   useEffect(() => {
@@ -13,6 +15,7 @@ const AdminUsers = () => {
       try {
         const response = await axiosPrivate.get('/admin/users');
         setUsers(response.data);
+        setFilteredUsers(response.data);
       } catch (error) {
         console.error('Błąd podczas pobierania użytkowników:', error);
         setErrMsg('Nie udało się pobrać listy użytkowników.');
@@ -20,6 +23,14 @@ const AdminUsers = () => {
     };
     fetchUsers();
   }, [axiosPrivate]);
+
+  //filtrowana lista
+  useEffect(() => {
+    const results = users.filter(user =>
+      user.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setFilteredUsers(results);
+  }, [searchQuery, users]);
 
   // Funkcja zmieniająca status użytkownika (blokuj/odblokuj)
   const handleToggleBan = async (userId, currentStatus) => {
@@ -29,19 +40,19 @@ const AdminUsers = () => {
       return;
     }
 
-    const action = currentStatus === 'aktywny' ? 'zablokować' : 'odblokować';
-    if (window.confirm(`Czy na pewno chcesz ${action} tego użytkownika?`)) {
+    const action = currentStatus === 'active' ? 'block' : 'unblock';
+    if (window.confirm(`Are you sure you want to ${action} this user?`)) {
       try {
-        if (currentStatus === 'aktywny') {
+        if (currentStatus === 'active') {
           await axiosPrivate.put(`/admin/users/${userId}/block`);
         } else {
           await axiosPrivate.put(`/admin/users/${userId}/unblock`);
         }
 
         // Aktualizacja stanu lokalnego
-        const updatedUsers = users.map(user => 
-          user.id === userId 
-            ? { ...user, status: currentStatus === 'aktywny' ? 'zablokowany' : 'aktywny' }
+        const updatedUsers = users.map(user =>
+          user.id === userId
+            ? { ...user, status: currentStatus === 'active' ? 'blocked' : 'active' }
             : user
         );
         setUsers(updatedUsers);
@@ -54,25 +65,36 @@ const AdminUsers = () => {
 
   return (
     <div className="admin-users-container">
-      <h1>Zarządzanie Użytkownikami</h1>
+      <h1>User Management</h1>
+
+      <div className="search-container">
+        <input
+          type="text"
+          placeholder="Search users..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="search-input"
+        />
+      </div>
+
       {errMsg && <p className="error-message">{errMsg}</p>}
-      {users.length > 0 ? (
+      {filteredUsers.length > 0 ? (
         <ul className="user-list">
-          {users.map(user => (
+          {filteredUsers.map(user => (
             <li key={user.id} className="user-item">
               <span>{user.name}</span> - <span>{user.status}</span>
               <button
                 onClick={() => handleToggleBan(user.id, user.status)}
-                className={`toggle-button ${user.status === 'aktywny' ? 'ban' : 'unban'}`}
+                className={`toggle-button ${user.status === 'active' ? 'ban' : 'unban'}`}
                 disabled={user.role === 'admin'} // Zablokuj możliwość edycji dla admina
               >
-                {user.status === 'aktywny' ? 'Zablokuj' : 'Odblokuj'}
+                {user.status === 'active' ? 'Block' : 'Unblock'}
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p>Brak użytkowników.</p>
+        <p>No users found.</p>
       )}
     </div>
   );

@@ -5,9 +5,10 @@ import './css/AdminEvents.css';
 const AdminEventReports = () => {
   const axiosPrivate = useAxiosPrivate();
   const [eventReports, setEventReports] = useState([]);
-  const [errMsg, setErrMsg] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
-  // Pobieranie zgłoszeń wydarzeń
   useEffect(() => {
     const fetchEventReports = async () => {
       try {
@@ -15,38 +16,84 @@ const AdminEventReports = () => {
         setEventReports(response.data);
       } catch (error) {
         console.error('Błąd podczas pobierania zgłoszeń wydarzeń:', error);
-        setErrMsg('Nie udało się pobrać zgłoszeń wydarzeń.');
+        setErrorMessage('Nie udało się pobrać zgłoszeń wydarzeń.');
       }
     };
     fetchEventReports();
   }, [axiosPrivate]);
 
-  // Aktualizacja statusu zgłoszenia wydarzenia
   const handleResolve = async (reportId, action) => {
     const endpoint = action === 'resolve' ? `/admin/reports/events/${reportId}/resolve` : `/admin/reports/events/${reportId}/dismiss`;
     try {
       await axiosPrivate.put(endpoint);
       setEventReports(eventReports.map(report => 
-        report.id === reportId ? { ...report, status: action === 'resolve' ? 'zakończone' : 'umorzone' } : report
+        report.id === reportId ? { ...report, status: action === 'resolve' ? 'resolved' : 'dismissed' } : report
       ));
     } catch (error) {
       console.error('Błąd podczas aktualizacji zgłoszenia wydarzenia:', error);
-      setErrMsg('Nie udało się zaktualizować zgłoszenia wydarzenia.');
+      setErrorMessage('Nie udało się zaktualizować zgłoszenia wydarzenia.');
     }
   };
 
+  const filteredReports = eventReports.filter(report => {
+    const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
+    const matchesSearch = report.event?.name?.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+
   return (
-    <div className="admin-users-container">
-      <h2>Zgłoszenia Wydarzeń</h2>
-      {errMsg && <p className="error-message">{errMsg}</p>}
-      <ul className="user-list">
-        {eventReports.map(report => (
-          <li className="user-item" key={report.id}>
-            <strong>Opis zgłoszenia:</strong> {report.description} <br/>
-            <strong>Wydarzenie:</strong> {report.event.name} <br/> {/* Zmiana z title na name */}
-            <strong>Status:</strong> {report.status} <br/>
-            <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Zakończ</button>
-            <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Umoruj</button>
+    <div className="admin-event-reports-container">
+      <h2>Event Reports</h2>
+      {errorMessage && <p className="error-message">{errorMessage}</p>}
+      
+      <div className="search-filter">
+        <input 
+          type="text" 
+          placeholder="Search by event name..." 
+          className="search-input"
+          value={searchTerm} 
+          onChange={(e) => setSearchTerm(e.target.value)} 
+        />
+        <div className="filter-options">
+          <label>
+            <input 
+              type="radio" 
+              value="all" 
+              checked={statusFilter === 'all'} 
+              onChange={() => setStatusFilter('all')} 
+            />
+            All
+          </label>
+          <label>
+            <input 
+              type="radio" 
+              value="resolved" 
+              checked={statusFilter === 'resolved'} 
+              onChange={() => setStatusFilter('resolved')} 
+            />
+            Resolved
+          </label>
+          <label>
+            <input 
+              type="radio" 
+              value="dismissed" 
+              checked={statusFilter === 'dismissed'} 
+              onChange={() => setStatusFilter('dismissed')} 
+            />
+            Dismissed
+          </label>
+        </div>
+      </div>
+      
+      <ul className="event-report-list">
+        {filteredReports.map(report => (
+          <li className="event-report-item" key={report.id}>
+            <strong>Report Description:</strong> {report.description} <br />
+            <strong>Event:</strong> {report.event?.name || 'No event name'} <br />
+            <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name} <br /> {/* Display the user who reported */}
+            <strong>Status:</strong> {report.status} <br />
+            <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Resolve</button>
+            <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Dismiss</button>
           </li>
         ))}
       </ul>
