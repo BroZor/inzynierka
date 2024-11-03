@@ -113,16 +113,62 @@ router.post('/event/save',async(req,res)=>{
   }
 })
 
+router.get("/event/:id", async (req, res) => {
+  try{
+    const eventId = Number(req.params.id);
+    const allDates = await prisma.event_date.findMany({
+      where: {Event_id: eventId},
+      select: {id: true}
+    });
+
+    console.log("allDates",allDates);
+
+    const event = await prisma.event.findFirst({
+      where: { id: eventId },
+      include: {
+        event_date: {
+          select: { date: true, id: true },
+          orderBy: { date: 'asc' }
+        },
+        event_image: { select: { image_path: true } },
+        city: { select: { name: true } },
+        state: { select: { name: true } },
+        country: { select: { name: true } },
+        event_category: { select :{category: {select: {name: true}}}},
+        event_topic: { select: {topic: {select: {name: true}}}},
+        user: { select: { name: true }}
+      }
+    });
+
+    console.log("eventId",eventId);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    const attendance = await prisma.saved_event.groupBy({
+      by: ['status'],
+      where: { Event_Dates_id: { in: allDates.map(date=>date.id)} },
+      _count: {
+        status: true
+      }
+    });
+
+    const attendanceSummary = attendance.reduce((acc, curr) => {
+      acc[curr.status] = curr._count.status;
+      return acc;
+    }, {});
+
+    res.status(200).json({ event, attendance: attendanceSummary });
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
 router.get('/events/filter',async(req,res)=>{
   try{
-    const { search, tags, ticket_cost, country, state, city, startDate, endDate } = req.query[0];
+    const { search, tags, ticket_cost, country, state, city, startDate, endDate, free } = req.query[0];
     const categoryId = req.query[0].categoryId ? req.query[0].categoryId.map(Number) : [];
     const topicId = req.query[0].topicId ? req.query[0].topicId.map(Number) : [];
-
-    let ticket_cost_condition = {ticket_cost: {lte:ticket_cost}};
-    if(ticket_cost == ""){
-      ticket_cost_condition = {ticket_cost: {gte:"0"}}
-    }
 
     let date_condition = {event_date: {some:{}}};
 
@@ -132,6 +178,11 @@ router.get('/events/filter',async(req,res)=>{
       date_condition = { event_date: { some: { date: { gte: new Date(startDate) } } } };
     } else if (endDate) {
       date_condition = { event_date: { some: { date: { lte: new Date(endDate) } } } };
+    }
+
+    let free_condition = {ticket_cost: {gte: "0"}};
+    if(free === "true"){
+      free_condition = {ticket_cost: {equals: "0"}};
     }
 
     let tags_condition = [];
@@ -146,13 +197,13 @@ router.get('/events/filter',async(req,res)=>{
       tags_condition = [{ tags: { contains: '' } }];
     }
 
-    console.log("date condition", date_condition);
+    console.log("free_condition",free_condition);
     const search_events = await prisma.event.findMany({
       where: {
       name: { contains: search || undefined },
       OR: tags_condition,
       AND: [
-        ticket_cost_condition,
+        free_condition,
         date_condition,
         { country: { name: { contains: country || undefined } } },
         { state: { name: { contains: state || undefined } } },

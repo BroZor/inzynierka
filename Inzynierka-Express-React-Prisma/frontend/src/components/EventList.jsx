@@ -178,6 +178,7 @@ const EventList = () => {
       topicId:selectedTopic,
       startDate:startDate,
       endDate:endDate,
+      free:isFree
     }])
   }
 
