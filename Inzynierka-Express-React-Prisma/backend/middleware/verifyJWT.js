@@ -14,7 +14,7 @@ const verifyJWT = (req,res,next) => {
             if(err) return res.sendStatus(403); //forbidden, invalid token
    
             req.username = decoded.UserInfo.username; //jesli token jest spoko, to ustawiamy req.login jako decoded.username
-            req.role = decoded.UserInfo.role; 
+            req.role = decoded.UserInfo.role;
             console.log('Decoded JWT:', decoded);
             console.log(`accessToken należy do usera: ${req.username}`);
             next();

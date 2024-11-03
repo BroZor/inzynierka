@@ -113,79 +113,204 @@ router.post('/event/save',async(req,res)=>{
   }
 })
 
-router.get('/event/filter',async(req,res)=>{
+router.get('/events/filter',async(req,res)=>{
   try{
-    const {search,tags,ticket_cost,country,state,city,category,topic} = req.body;
-    console.log(req.body);
-    console.log(search);
-    console.log(tags);
-    console.log(ticket_cost);
-    console.log(country);
-    console.log(state);
-    console.log(city)
+    const { search, tags, ticket_cost, country, state, city } = req.query[0];
+    const categoryId = req.query[0].categoryId ? req.query[0].categoryId.map(Number) : [];
+    const topicId = req.query[0].topicId ? req.query[0].topicId.map(Number) : [];
 
-    // DO DOKONCZENIA, MÓZG NIE MÓZGUJE
-    /*
-    //tworzymy array ktory przechowuje wszystkie id ktore sa do rozpatrzenia, dla category i topic
-    let categories_event_ids = []
-    let category_events = []
+    let ticket_cost_condition = {ticket_cost: {lte:ticket_cost}};
+    if(ticket_cost == ""){
+      ticket_cost_condition = {ticket_cost: {gte:"0"}}
+    }
+
+    all_events = [];
+    tags_condition = [];
+    if(tags){
+      all_tags = tags.split(",")
+      all_tags.forEach(element => {
+        tags_condition.push({
+          tags: {contains: element}
+        })
+      });
+    }
+    else{
+      tags_condition = [{tags: {contains: ''}}]
+    }
+
+    const search_events = await prisma.event.findMany({
+      where: {
+        name: {contains: search || undefined},
+        OR: tags_condition,
+        AND: ticket_cost_condition,
+        country: {name: {contains: country || undefined}},
+        state: {name: {contains: state || undefined}},
+        city: {name: {contains: city || undefined}},
+        event_date: {some:{}}
+      },
+      select:{
+        id:true,
+        User_id: true,
+        name: true,
+        status: true,
+        tags: true,
+        ticket_cost: true,
+        description: true,
+        country:{select:{name:true}},
+        state:{select:{country:{select:{name:true}},name:true}},
+        city:{select:{state:{select:{name:true}},name:true}},
+        event_date:{select:{date:true}},
+        event_image:{select:{image_path:true}}
+      }
+    })
+    
     let topic_events = []
-    //jesli beda kategorie, to wyszukujemy eventy z Event_id tylko tych wyszukanych w kategoriach
-    if(category !=""){
-      category_events = await prisma.event_category.findMany({
+    let category_topic_events = []
+    if(categoryId[0]){
+      category_topic_events = await prisma.event_category.findMany({
         where:{
-          Category_id: category
+          Category_id: {in: categoryId}
+        },
+        select:{
+          Event_id: true
         }
       })
-      category_events.forEach(element=>{
-        categories_event_ids.push({
-          Event_id:element.Event_id
-        })
-      })
     }
-    //jesli bedą topiki, to jescze bardziej uszczuplamy naszą pule
-    if(topic != ""){
+    if(topicId[0]){
       topic_events = await prisma.event_topic.findMany({
         where:{
-          Topic_id: topic,
-          OR: categories_event_ids
+          Topic_id: {in:topicId}
+        },
+        select:{
+          Event_id:true
         }
       })
+      if(category_topic_events.length > 0){
+        const topic_events_ids = topic_events.map(element=>element.Event_id);
+        category_topic_events = category_topic_events.filter(element=>topic_events_ids.includes(element.Event_id))
+      }
+      else {
+        category_topic_events = topic_events;
+      }
     }
-    */
+    console.log(category_topic_events)
+    if(category_topic_events.length > 0){
+      category_topic_events = category_topic_events.map(element=>element.Event_id);
+      filtered_events = search_events.filter(element=>category_topic_events.includes(element.id));
+    }
+    else{
+      filtered_events = search_events;
+    }
 
-    //tworzymy array ktory przechowuje wszystkie tagi do wypatrywania eventow
-    tags_condition = [];
-    //tworzymy liste elementow z tags
-    all_tags = tags.split(",")
-    all_tags.forEach(element => {
-      //z kazdego elementu tags, tworzymy warunek dla prismy, po czym dodajemy go do listy warunków
-      tags_condition.push({
-        tags: {contains: element}
-      })
-    });
-    console.log(tags_condition)
-
-    //prisma domyślnie wstawia AND między warunkami w Where.
-    const filtered_events = await prisma.event.findMany({where: {
-      name: {
-        contains: search || undefined
-      },
-      //sprawdzamy czy którykolwiek z warunków z listy sie sprawdza
-      OR: tags_condition,
-      status: "zatwierdzone",
-      ticket_cost: {
-        lte: ticket_cost
-      },
-      Country_id: Number(country) || undefined,
-      State_id: Number(state) || undefined,
-      City_id: Number(city) || undefined,
-    }})
 
     res.status(200).json(filtered_events);  
   }catch(error){
     console.log(error)
     res.status(500).json({error: "Something went Wrong !!!!"});
+  }
+});
+
+router.get("/event/attendance",verifyJWT,async(req,res)=>{
+  try{
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{login: req.username},
+      select:{id:true}
+    })
+    const attending = await prisma.saved_event.findMany({
+      where:{User_id: userlogin.id, status: "attending"},
+      select:{event_date:{select:{event:{select:{id:true}}}},status:true}
+    })
+    let allEvents = {};
+    attending.forEach((int)=>{
+      allEvents[int.event_date.event.id]=(int.status=="attending")
+    })
+    res.status(200).send(allEvents)
+  }
+  catch(error){
+    console.log(error)
+    res.status(500).json({message: error.message})
+  }
+})
+
+router.get("/event/interested",verifyJWT,async(req,res)=>{
+  try{
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{login: req.username,},
+      select:{id:true}
+    })
+    const interested = await prisma.saved_event.findMany({
+      where:{User_id: userlogin.id},
+      select:{ event_date:{select:{event:{select:{id:true}}}},status:true}
+    })
+    let allEvents = []
+    interested.forEach((int)=>{
+      allEvents[int.event_date.event.id]=(int.status=="interested")
+    })
+    res.status(200).send(allEvents)
+  }
+  catch(error){
+    res.status(500).json({message: error.message})
+  }
+})
+
+router.patch("/event/update/interested",verifyJWT, async(req,res)=>{
+  try{
+    const statusNew = req.body.statusNew;
+    const statusPrev = req.body.statusPrev;
+    const eventDate = req.body.eventDate;
+    const eventId = req.body.eventId;
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{login: req.username},select:{ id:true}});
+    const eventDateId = await prisma.event_date.findFirstOrThrow({
+      where:{Event_id:eventId,date: eventDate },select:{id:true}})
+    const attendance = await prisma.saved_event.findMany({
+      where:{User_id: userlogin.id,Event_Dates_id: eventDateId.id,status: {in:["interested","notinterested"]}}})
+    if(attendance[0]){
+      attendance.forEach(async (att)=>{
+        if(att.status == statusPrev){
+          const upsert = await prisma.saved_event.update({
+            where:{ id: att.id, User_id: userlogin.id,status: statusPrev},data:{status: statusNew}})
+          }
+        })
+      }else{
+      const insert = await prisma.saved_event.create({
+        data:{status: statusNew, User_id: userlogin.id,Event_Dates_id: eventDateId.id}
+      })
+    }
+    res.send(attendance);
+  }catch(error){
+    res.status(500).json({message: error.message});
+  }
+});
+
+router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
+  try{
+    const statusNew = req.body.statusNew;
+    const statusPrev = req.body.statusPrev;
+    const eventDate = req.body.eventDate;
+    const eventId = req.body.eventId;
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{login: req.username},select:{ id:true}});
+    const eventDateId = await prisma.event_date.findFirstOrThrow({
+      where:{Event_id:eventId, date: eventDate},select:{ id:true}})
+    const attendance = await prisma.saved_event.findMany({
+      where:{ User_id: userlogin.id,Event_Dates_id: eventDateId.id,status: {in: ["attending","notattending"]}} })
+    if(attendance[0]){
+      attendance.forEach(async (att)=>{
+        if(att.status == statusPrev){
+          const upsert = await prisma.saved_event.update({
+            where:{id: att.id,User_id: userlogin.id,status: statusPrev},
+            data:{status: statusNew }})
+        }
+      })
+    }else{
+      const insert = await prisma.saved_event.create({
+        data:{status: statusNew,User_id: userlogin.id,Event_Dates_id: eventDateId.id}
+      })
+    }
+    res.send(attendance);
+  }catch(error){
+    res.status(500).json({message: error.message});
   }
 });
 
@@ -277,6 +402,8 @@ router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
   //dla kasi
 
 }))
+
+
 
 router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) => {
           const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;

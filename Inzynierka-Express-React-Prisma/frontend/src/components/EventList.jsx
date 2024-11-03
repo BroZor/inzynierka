@@ -1,158 +1,268 @@
 import React, { useEffect, useState } from 'react';
 import './css/EventList.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // Importujemy useNavigate
+import axios from '../api/axios';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
 
 const EventList = () => {
+  const axiosPrivate = useAxiosPrivate(); 
   const [interested, setInterested] = useState({});
   const [attending, setAttending] = useState({});
   const [search, setSearch] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
-  const [startDate, setStartDate] = useState(''); // Data początkowa
-  const [endDate, setEndDate] = useState(''); // Data końcowa
-  const [selectedCategories, setSelectedCategories] = useState([]);
-  const [selectedTopics, setSelectedTopics] = useState([]);
-  const [isFree, setIsFree] = useState(false);
-  const [viewMode, setViewMode] = useState('all');
+  const [viewMode, setViewMode] = useState('all'); 
+  const navigate = useNavigate(); // Deklarujemy nawigację
+  const [events, setEvents] = useState([]);
+  const [uniqueCities,setUniqueCities] = useState([]);
+  const [uniqueStates,setUniqueStates] = useState([]);
+  const [uniqueCountries,setUniqueCountries] = useState([]);
+  const [did, setDid] = useState(0);
   const [categories, setCategories] = useState([]);
   const [topics, setTopics] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState([]);
+  const [selectedTopic, setSelectedTopic] = useState([]);
 
-  // Fetch categories and topics
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch('/api/categories');
-        const data = await response.json();
-        setCategories(data);
-      } catch (error) {
-        console.error('Failed to fetch categories:', error);
-      }
-    };
-
-    const fetchTopics = async () => {
-      try {
-        const response = await fetch('/api/topics');
-        const data = await response.json();
-        setTopics(data);
-      } catch (error) {
-        console.error('Failed to fetch topics:', error);
-      }
-    };
-
-    fetchCategories();
-    fetchTopics();
-  }, []);
-
-  // Sample events data
-  const events = [
-    {
-      id: 1,
-      name: 'Event 1',
-      description: 'Description for Event 1',
-      date: '2024-07-20',
-      city: 'Lublin',
-      country: 'Poland',
-      state: 'Lubelskie',
-      ticket_cost: 'Free',
-      tags: ['#music', '#free'],
-      image_path: './public/tlo_home.jpg'
-    },
-    {
-      id: 2,
-      name: 'Event 2',
-      description: 'Description for Event 2',
-      date: '2024-07-21',
-      city: 'Kraków',
-      country: 'Poland',
-      state: 'Małopolskie',
-      ticket_cost: 'Free',
-      tags: ['#art', '#free'],
-      image_path: './public/tlo_home.jpg'
-    },
-    // Add more sample events as needed
-  ];
-
-  const uniqueCountries = [...new Set(events.map(event => event.country))];
-  const uniqueStates = [...new Set(events.map(event => event.state))];
-  const uniqueCities = [...new Set(events.map(event => event.city))];
-  const uniqueCategories = categories.map(category => category.name);
-  const uniqueTopics = topics.map(topic => topic.name);
-
-  const filterEvents = () => {
-    return events.filter(event => {
-      const matchesSearch = event.name.toLowerCase().includes(search.toLowerCase());
-      const matchesCountry = selectedCountry ? event.country === selectedCountry : true;
-      const matchesState = selectedState ? event.state === selectedState : true;
-      const matchesCity = selectedCity ? event.city === selectedCity : true;
-      const matchesStartDate = startDate ? new Date(event.date) >= new Date(startDate) : true; // Filter by start date
-      const matchesEndDate = endDate ? new Date(event.date) <= new Date(endDate) : true; // Filter by end date
-      const matchesCategories = selectedCategories.length ? selectedCategories.some(cat => event.tags.includes(cat)) : true;
-      const matchesTopics = selectedTopics.length ? selectedTopics.some(topic => event.tags.includes(topic)) : true;
-      const matchesFree = isFree ? event.ticket_cost === 'Free' : true;
-
-      return (
-        matchesSearch &&
-        matchesCountry &&
-        matchesState &&
-        matchesCity &&
-        matchesStartDate &&
-        matchesEndDate &&
-        matchesCategories &&
-        matchesTopics &&
-        matchesFree
-      );
-    }).filter(event => {
-      // Filter based on view mode
-      if (viewMode === 'interested') {
-        return interested[event.id];
-      } else if (viewMode === 'attending') {
-        return attending[event.id];
-      }
-      return true; // return all events if 'all' is selected
-    });
+  const getEvents = async (_data) =>{
+    //console.log(_data)
+    try{
+      console.log(_data)
+      const res = await axios.get("http://localhost:3000/events/filter",{
+        params: _data
+      })
+      setEvents(res.data)
+      console.log(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
   };
 
+  const setUniques = () =>{
+    let yup = [...new Map(events.map(event => [event.city?.name,event.city?.state?.name]).map(item => [item[0],item])).values()];
+    let yup2 = [...new Map(events.map(event => [event.state?.name,event.state?.country?.name]).map(item => [item[0],item])).values()];
+    setUniqueCountries(events.map(event => event.country?.name).filter((val,ind,self)=> self.indexOf(val) === ind));
+    setUniqueStates(yup2);
+    setUniqueCities(yup);
+  }
+
+  const getAttendance = async () => {
+    try{
+      const res = await axiosPrivate.get("http://localhost:3000/event/attendance")
+      console.log(res.data)
+      setAttending(res.data)
+    }
+    catch(err){
+      console.log(err)
+    }
+  }
+
+  const getInterested = async () =>{
+    try{
+      const res = await axiosPrivate.get("http://localhost:3000/event/interested")
+      console.log(res.data)
+      setInterested(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
+
+  const getCategories = async () =>{
+    try{
+      const res = await axios.get("http://localhost:3000/categories")
+      setCategories(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
+
+  const getTopics = async () =>{
+    try{
+      const res = await axios.get("http://localhost:3000/topics")
+      setTopics(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
+
+  useEffect(()=>{
+    getEvents([{search: ""}])
+    getCategories();
+    getTopics();
+  },[])
+  useEffect(() => {
+    if (!did && events.length > 0) { // Check if events array is not empty
+      setUniques();
+      setDid(1)
+    }
+  }, [events]);
+  useEffect(()=>{
+    getAttendance();
+    getInterested();
+  },[]);
+
+  //let yup = events.map(event => event.country?.name)//.filter((val,ind,self)=> self.indexOf(val) === ind)
+  //console.log(yup)
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
 
-  const handleCategoryChange = (e) => {
-    const { value, checked } = e.target;
-    setSelectedCategories(prev =>
-      checked ? [...prev, value] : prev.filter(cat => cat !== value)
-    );
-  };
+ 
 
-  const handleTopicChange = (e) => {
-    const { value, checked } = e.target;
-    setSelectedTopics(prev =>
-      checked ? [...prev, value] : prev.filter(topic => topic !== value)
-    );
+  const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
+    const date = events.find((e)=>e.id === id).event_date[0]?.date;
+    console.log("data tego gonwa: ", date)
+    if(date != undefined){
+      const res = await axiosPrivate.patch("http://localhost:3000/event/update/"+whatToUpdate,{
+        statusNew: _statusNew,
+        statusPrev: _statusPrev,
+        eventId: id,
+        eventDate: date
+      });
+      //console.log(res)
+    }
+    else alert("event nie posiada Daty!")
   };
 
   const handleInterested = (id) => {
-    setInterested(prev => {
-      const newState = !prev[id]; // Toggle current state
-      // Uncheck attending if interested is checked
-      if (newState) {
-        setAttending(prev => ({ ...prev, [id]: false }));
-      }
-      return { ...prev, [id]: newState }; // Return updated state
+    console.log(interested)
+    setInterested(prevState => {
+      const newInterested = { ...prevState, [id]: !prevState[id] };
+      //if (newInterested[id]) {
+        //setAttending(prevState => ({ ...prevState, [id]: false }));
+        // Removed the navigation to "MyEvents"
+        // navigate('/my-events'); // Przekierowanie do "MyEvents" po zaznaczeniu "Interested"
+      //}
+      const interestedNew = newInterested[id] == true ? "interested": "notinterested";
+      const interestedPrev = newInterested[id] == true ? "notinterested" : "interested";
+      update(interestedNew,interestedPrev,id,"interested");
+      return newInterested;
     });
   };
 
   const handleAttending = (id) => {
-    setAttending(prev => {
-      const newState = !prev[id]; // Toggle current state
-      // Uncheck interested if attending is checked
-      if (newState) {
-        setInterested(prev => ({ ...prev, [id]: false }));
-      }
-      return { ...prev, [id]: newState }; // Return updated state
+    setAttending(prevState => {
+      const newAttending = { ...prevState, [id]: !prevState[id] };
+      /*if (newAttending[id]) {
+        setInterested(prevState => ({ ...prevState, [id]: false }));
+      }*/
+      const attendanceNew = newAttending[id] == true ? "attending": "notattending";
+      const attendancePrev = newAttending[id] == true ? "notattending" : "attending";
+      update(attendanceNew,attendancePrev,id,"attending");
+      return newAttending;
     });
   };
 
+  const handleFilterClick = async () => {
+    let tags = []
+    let searchbar = ''
+    if(search){
+      searchbar = search.slice(0,search.indexOf("#") !== -1 ? search.indexOf("#"):search.length)
+      tags = search.slice(searchbar.length+1, search.length).replace(" ","").split("#").toString()
+    }
+    //console.log(searchbar)
+    //console.log(tags)
+    await getEvents([{search:searchbar,tags:tags,country:selectedCountry,state:selectedState,city:selectedCity, categoryId:selectedCategory, topicId:selectedTopic}])
+  }
+
+
+  //To wszystko github copilot...
+  const handleChangeCountry = (e) => {
+    const newCountry = e.target.value;
+    setSelectedCountry(newCountry);
+  
+    if (newCountry) {
+      const validStates = uniqueStates.filter((state) => state[1] === newCountry);
+      if (validStates.length > 0) {
+        const newState = validStates[0][0];
+        setSelectedState(newState);
+  
+        const validCities = uniqueCities.filter((city) => city[1] === newState);
+        if (validCities.length > 0) {
+          setSelectedCity(validCities[0][0]);
+        } else {
+          setSelectedCity('');
+        }
+      } else {
+        setSelectedState('');
+        setSelectedCity('');
+      }
+    } else {
+      setSelectedState('');
+      setSelectedCity('');
+    }
+  };
+  
+  const handleChangeState = (e) => {
+    const newState = e.target.value;
+    setSelectedState(newState);
+  
+    if (newState) {
+      const validCities = uniqueCities.filter((city) => city[1] === newState);
+      if (validCities.length > 0) {
+        setSelectedCity(validCities[0][0]);
+
+        const validCountries = uniqueStates.filter((state) => state[0] === newState);
+        if (validCountries.length > 0) {
+          setSelectedCountry(validCountries[0][1]);
+        } else {
+          setSelectedCountry('');
+        }
+      } else {
+        setSelectedCity('');
+      }
+    } else {
+      setSelectedCity('');
+      setSelectedCountry('');
+    }
+  };
+  
+  const handleChangeCity = (e) => {
+    const newCity = e.target.value;
+    if (newCity){
+      setSelectedCity(newCity);
+      const validStates = uniqueCities.filter((city) => city[0] === newCity);
+      if (validStates.length > 0) {
+        const newState = validStates[0][1];
+        setSelectedState(newState);
+  
+        const validCountries = uniqueStates.filter((state) => state[0] === newState);
+        if (validCountries.length > 0) {
+          setSelectedCountry(validCountries[0][1]);
+        } else {
+          setSelectedCountry('');
+        }
+      } else {
+        setSelectedState('');
+        setSelectedCountry('');
+      }
+    }
+    else{
+      setSelectedCity('');
+      setSelectedCountry('');
+      setSelectedState('');
+    }
+  };
+
+  const handleCategoryChange = (e) => {
+    if(e.target.checked && !selectedCategory.includes(e.target.value)) {
+      setSelectedCategory([...selectedCategory,e.target.value])
+    } else if(!e.target.checked && selectedCategory.includes(e.target.value)){
+      setSelectedCategory(selectedCategory.filter((val)=> val !== e.target.value))
+    }
+  }
+  const handleTopicChange = (e) => {
+    if(e.target.checked && !selectedTopic.includes(e.target.value)) {
+      setSelectedTopic([...selectedTopic,e.target.value])
+    } else if(!e.target.checked && selectedTopic.includes(e.target.value)){
+      setSelectedTopic(selectedTopic.filter((val)=> val !== e.target.value))
+    }
+  }
+  
   return (
     <div className="event-list">
       <div className="filter-container">
@@ -164,101 +274,58 @@ const EventList = () => {
           placeholder="Search events by name..."
           className="search-input"
         />
+  
+        <select value={selectedCountry} onChange={handleChangeCountry} className="filter-select">
+          <option value="">Select Country</option>
+          {uniqueCountries.map((country, index) => (
+            <option key={index} value={country}>{country}</option>
+          ))}
+        </select>
+  
+        <select value={selectedState} onChange={handleChangeState} className="filter-select">
+          <option value="">Select State/Region</option>
+          {selectedCountry === ""
+            ? uniqueStates.map((state, index) => (
+                <option key={index} value={state[0]}>{state[0]}</option>
+              ))
+            : uniqueStates.filter(state => state[1] === selectedCountry).map((state, index) => (
+                <option key={index} value={state[0]}>{state[0]}</option>
+              ))}
+        </select>
+  
+        <select value={selectedCity} onChange={handleChangeCity} className="filter-select">
+          <option value="">Select City</option>
+          {selectedState === ""
+            ? uniqueCities.map((city, index) => (
+                <option key={index} value={city[0]}>{city[0]}</option>
+              ))
+            : uniqueCities.filter(city => city[1] === selectedState).map((city, index) => (
+                <option key={index} value={city[0]}>{city[0]}</option>
+              ))}
+        </select>
 
-        <div className="filter-row">
-          <select 
-            value={selectedCountry} 
-            onChange={(e) => setSelectedCountry(e.target.value)} 
-            className="filter-select">
-            <option value="">Country</option>
-            {uniqueCountries.map((country, index) => (
-              <option 
-                key={index} 
-                value={country} 
-                style={{ backgroundColor: selectedCountry === country ? '#e0e0e0' : 'transparent' }}>
-                {country}
-              </option>
-            ))}
-          </select>
-
-          <select 
-            value={selectedState} 
-            onChange={(e) => setSelectedState(e.target.value)} 
-            className="filter-select">
-            <option value="">State/Region</option>
-            {uniqueStates.map((state, index) => (
-              <option 
-                key={index} 
-                value={state} 
-                style={{ backgroundColor: selectedState === state ? '#e0e0e0' : 'transparent' }}>
-                {state}
-              </option>
-            ))}
-          </select>
-
-          <select 
-            value={selectedCity} 
-            onChange={(e) => setSelectedCity(e.target.value)} 
-            className="filter-select">
-            <option value="">City</option>
-            {uniqueCities.map((city, index) => (
-              <option 
-                key={index} 
-                value={city} 
-                style={{ backgroundColor: selectedCity === city ? '#e0e0e0' : 'transparent' }}>
-                {city}
-              </option>
-            ))}
-          </select>
-
-          <input 
-            type="date" 
-            value={startDate} 
-            onChange={(e) => setStartDate(e.target.value)} 
-            className="filter-date" 
-            placeholder="Start Date"
-          />
-          <input 
-            type="date" 
-            value={endDate} 
-            onChange={(e) => setEndDate(e.target.value)} 
-            className="filter-date" 
-            placeholder="End Date"
-          />
+        <div className="filter-categories">
+          <label>Categories:</label>
+          {categories.map((category, index) => (
+            <div key={index}>
+              <input onChange={handleCategoryChange} type="checkbox" id={category.id} name={category.name} value={category.id} />
+              <label htmlFor={category.id}>{category.name}</label>
+            </div>
+          ))}
+          <label>Topics:</label>
+          {topics.map((topic, index) => (
+            <div key={index}>
+              <input onChange={handleTopicChange} type="checkbox" id={topic.id} name={topic.name} value={topic.id} />
+              <label htmlFor={topic.id}>{topic.name}</label>
+            </div>
+          ))}
         </div>
-
-        <div className="filter-row">
-          <div className="multi-select">
-            <span>Categories:</span>
-            {uniqueCategories.map((category, index) => (
-              <label key={index}>
-                <input
-                  type="checkbox"
-                  value={category}
-                  onChange={handleCategoryChange}
-                  checked={selectedCategories.includes(category)}
-                />
-                {category}
-              </label>
-            ))}
-          </div>
-
-          <div className="multi-select">
-            <span>Topics:</span>
-            {uniqueTopics.map((topic, index) => (
-              <label key={index}>
-                <input
-                  type="checkbox"
-                  value={topic}
-                  onChange={handleTopicChange}
-                  checked={selectedTopics.includes(topic)}
-                />
-                {topic}
-              </label>
-            ))}
-          </div>
-        </div>
-
+        <input
+          type='button'
+          onClick={handleFilterClick}
+          value='Filter'
+        />
+  
         <div className="view-buttons">
           <button 
             className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
@@ -304,36 +371,35 @@ const EventList = () => {
           {isFree && <span>Filter: <strong>Free events only</strong></span>}
         </div>
       </div>
-
+  
       <div className="filtered-events">
-        {filterEvents().map((event) => (
-          <div key={event.id} className="event-item">
+        {events.map((event) => (
+          <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
             <Link to={`/event/${event.id}`}>
-              <img src={event.image_path} alt={event.name} className="event-image" />
+              <img src={"http://localhost:3000"+event.event_image[0]?.image_path} alt={event.name} className="event-image" />
             </Link>
             <h3 className="event-title">{event.name}</h3>
-            <p className="event-date">{new Date(event.date).toLocaleDateString()}</p>
-            <p className="event-city">City: {event.city}</p>
-            <p className="event-country">Country: {event.country}</p>
-            <p className="event-state">State: {event.state}</p>
-            <p className="event-cost">Ticket Cost: {event.ticket_cost}</p>
-
-            <div className="event-tags">
-              {event.tags.map((tag, index) => (
+            <div>
+              {event.tags?.split(',').map((tag, index) => (
                 <span key={index} className="event-tag">{tag}</span>
               ))}
             </div>
-
+            <p className="event-date">{new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
+            <p className="event-city">City: {event.city.name}</p>
+            <p className="event-country">Country: {event.country.name}</p>
+            <p className="event-state">State: {event.state.name}</p>
+            <p className="event-cost">Ticket Cost: {event.ticket_cost}</p>
+  
             <div className='event-actions'>
               <button
                 className={`event-button ${interested[event.id] ? 'active' : ''}`}
-                onClick={() => handleInterested(event.id)}>
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
                 {interested[event.id] ? 'Not Interested' : 'Interested'}
               </button>
-
+  
               <button
                 className={`event-button ${attending[event.id] ? 'active' : ''}`}
-                onClick={() => handleAttending(event.id)}>
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
                 {attending[event.id] ? 'Not Attending' : 'Attending'}
               </button>
             </div>

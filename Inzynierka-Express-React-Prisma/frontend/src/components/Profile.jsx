@@ -90,22 +90,12 @@ const Profile = ({ userId }) => {
   useEffect(() => {
     const getProfile = async () => {
       try {
-        const response = await axiosPrivate.post('/profile-data');
-        const userProfile = response.data;
-        setProfile(userProfile); 
-
-        setSelectedCountry(userProfile.countryId);
-        setSelectedState(userProfile.stateId);
-        setSelectedCity(userProfile.cityId);
-
-
-        // Set the country, state, city names for view
-        setProfile(prevProfile => ({
-          ...prevProfile,
-          countryName: userProfile.country_name || '',
-          stateName: userProfile.state_name || '',
-          cityName: userProfile.city_name || ''
-        }));
+        const response = await axiosPrivate.post('/profile-data', {
+          signal: controller.signal,
+        });
+        console.log("controller signal");
+        console.log(controller.signal);
+        setProfile(response.data); 
       } catch (err) {
         console.error(err);
       }
