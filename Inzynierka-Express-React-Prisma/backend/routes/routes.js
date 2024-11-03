@@ -115,7 +115,7 @@ router.post('/event/save',async(req,res)=>{
 
 router.get('/events/filter',async(req,res)=>{
   try{
-    const { search, tags, ticket_cost, country, state, city } = req.query[0];
+    const { search, tags, ticket_cost, country, state, city, startDate, endDate } = req.query[0];
     const categoryId = req.query[0].categoryId ? req.query[0].categoryId.map(Number) : [];
     const topicId = req.query[0].topicId ? req.query[0].topicId.map(Number) : [];
 
@@ -124,45 +124,56 @@ router.get('/events/filter',async(req,res)=>{
       ticket_cost_condition = {ticket_cost: {gte:"0"}}
     }
 
-    all_events = [];
-    tags_condition = [];
-    if(tags){
-      all_tags = tags.split(",")
-      all_tags.forEach(element => {
-        tags_condition.push({
-          tags: {contains: element}
-        })
-      });
-    }
-    else{
-      tags_condition = [{tags: {contains: ''}}]
+    let date_condition = {event_date: {some:{}}};
+
+    if (startDate && endDate) {
+      date_condition = { event_date: { some: { date: { gte: new Date(startDate), lte: new Date(endDate) } } } };
+    } else if (startDate) {
+      date_condition = { event_date: { some: { date: { gte: new Date(startDate) } } } };
+    } else if (endDate) {
+      date_condition = { event_date: { some: { date: { lte: new Date(endDate) } } } };
     }
 
+    let tags_condition = [];
+    if (tags) {
+      const all_tags = tags.split(",");
+      all_tags.forEach(element => {
+      tags_condition.push({
+        tags: { contains: element }
+      });
+      });
+    } else {
+      tags_condition = [{ tags: { contains: '' } }];
+    }
+
+    console.log("date condition", date_condition);
     const search_events = await prisma.event.findMany({
       where: {
-        name: {contains: search || undefined},
-        OR: tags_condition,
-        AND: ticket_cost_condition,
-        country: {name: {contains: country || undefined}},
-        state: {name: {contains: state || undefined}},
-        city: {name: {contains: city || undefined}},
-        event_date: {some:{}}
+      name: { contains: search || undefined },
+      OR: tags_condition,
+      AND: [
+        ticket_cost_condition,
+        date_condition,
+        { country: { name: { contains: country || undefined } } },
+        { state: { name: { contains: state || undefined } } },
+        { city: { name: { contains: city || undefined } } }
+      ]
       },
-      select:{
-        id:true,
-        User_id: true,
-        name: true,
-        status: true,
-        tags: true,
-        ticket_cost: true,
-        description: true,
-        country:{select:{name:true}},
-        state:{select:{country:{select:{name:true}},name:true}},
-        city:{select:{state:{select:{name:true}},name:true}},
-        event_date:{select:{date:true}},
-        event_image:{select:{image_path:true}}
+      select: {
+      id: true,
+      User_id: true,
+      name: true,
+      status: true,
+      tags: true,
+      ticket_cost: true,
+      description: true,
+      country: { select: { name: true } },
+      state: { select: { country: { select: { name: true } }, name: true } },
+      city: { select: { state: { select: { name: true } }, name: true } },
+      event_image: { select: { image_path: true } },
+      event_date: { select: { date: true } }
       }
-    })
+    });
     
     let topic_events = []
     let category_topic_events = []
@@ -201,8 +212,6 @@ router.get('/events/filter',async(req,res)=>{
     else{
       filtered_events = search_events;
     }
-
-
     res.status(200).json(filtered_events);  
   }catch(error){
     console.log(error)

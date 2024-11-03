@@ -12,6 +12,9 @@ const EventList = () => {
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [isFree, setIsFree] = useState(false);
   const [viewMode, setViewMode] = useState('all'); 
   const navigate = useNavigate(); // Deklarujemy nawigację
   const [events, setEvents] = useState([]);
@@ -166,7 +169,16 @@ const EventList = () => {
     }
     //console.log(searchbar)
     //console.log(tags)
-    await getEvents([{search:searchbar,tags:tags,country:selectedCountry,state:selectedState,city:selectedCity, categoryId:selectedCategory, topicId:selectedTopic}])
+    await getEvents([{search:searchbar,
+      tags:tags,
+      country:selectedCountry,
+      state:selectedState,
+      city:selectedCity,
+      categoryId:selectedCategory,
+      topicId:selectedTopic,
+      startDate:startDate,
+      endDate:endDate,
+    }])
   }
 
 
@@ -262,6 +274,14 @@ const EventList = () => {
       setSelectedTopic(selectedTopic.filter((val)=> val !== e.target.value))
     }
   }
+
+  const handleStartDateChange = (e) => {
+    setStartDate(e.target.value);
+  }
+
+  const handleEndDateChange = (e) => {
+    setEndDate(e.target.value);
+  }
   
   return (
     <div className="event-list">
@@ -274,6 +294,8 @@ const EventList = () => {
           placeholder="Search events by name..."
           className="search-input"
         />
+        
+        <div className="filter-row">
   
         <select value={selectedCountry} onChange={handleChangeCountry} className="filter-select">
           <option value="">Select Country</option>
@@ -303,6 +325,21 @@ const EventList = () => {
                 <option key={index} value={city[0]}>{city[0]}</option>
               ))}
         </select>
+        <input 
+            type="date" 
+            value={startDate} 
+            onChange={handleStartDateChange} 
+            className="filter-date" 
+            placeholder="Start Date"
+          />
+          <input 
+            type="date" 
+            value={endDate} 
+            onChange={handleEndDateChange} 
+            className="filter-date" 
+            placeholder="End Date"
+          />
+        </div>
 
         <div className="filter-categories">
           <label>Categories:</label>
@@ -366,8 +403,8 @@ const EventList = () => {
           {selectedCity && <span>City: <strong>{selectedCity}</strong></span>}
           {startDate && <span>Start Date: <strong>{startDate}</strong></span>}
           {endDate && <span>End Date: <strong>{endDate}</strong></span>}
-          {selectedCategories.length > 0 && <span>Categories: <strong>{selectedCategories.join(', ')}</strong></span>}
-          {selectedTopics.length > 0 && <span>Topics: <strong>{selectedTopics.join(', ')}</strong></span>}
+          {selectedCategory.length > 0 && <span>Categories: <strong>{selectedCategory.map((cat) => categories.find((category) => category.id == cat).name).join(', ')}</strong></span>}
+          {selectedTopic.length > 0 && <span>Topics: <strong>{selectedTopic.map((top) => topics.find((topic) => topic.id == top).name).join(', ')}</strong></span>}
           {isFree && <span>Filter: <strong>Free events only</strong></span>}
         </div>
       </div>
