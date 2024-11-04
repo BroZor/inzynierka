@@ -375,6 +375,41 @@ router.post('/report/event',verifyJWT, async(req,res)=>{
   }
 });
 
+router.post('/report/opinion',verifyJWT, async(req,res)=>{
+  try{
+    const opinion_id = Number(req.body.opinionId);
+    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const description = req.body.description;
+
+    // Check if the user already posted a report for this opinion and the report is not closed
+    const existingReport = await prisma.report_opinion.findFirst({
+      where: {
+      Opinion_id: opinion_id,
+      User_id: user_id.id,
+      status: {not: 'closed'}
+      }
+    });
+
+    if (existingReport) {
+      return res.status(201).json({error: "You have already posted a report for this opinion and it is not closed."});
+    }
+
+    const opinion = await prisma.opinion.findFirstOrThrow({where: {id: opinion_id}});
+    const report = await prisma.report_opinion.create({
+      data: {
+      description,
+      status: "active",
+      opinion: {connect: {id: opinion_id}},
+      user_report_opinion_User_idTouser: {connect: {id: opinion.User_id}}
+      }
+    });
+    res.status(200).json(report);
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
+
 router.get('/event/attendanceForEvent', verifyJWT, async(req,res)=>{
   try{
     const event_id = Number(req.query.eventId);

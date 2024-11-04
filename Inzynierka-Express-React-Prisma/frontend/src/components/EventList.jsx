@@ -419,7 +419,7 @@ const EventList = () => {
             <Link to={`/event/${event.id}`}>
               <img src={"http://localhost:3000"+event.event_image[0]?.image_path} alt={event.name} className="event-image" />
             </Link>
-            <CreateReport eventId={event.id}/>
+            <CreateReport eventId={event.id} whatToReport="Event"/>
             <h3 className="event-title">{event.name}</h3>
             <Rating
               name='half-rating-read' 

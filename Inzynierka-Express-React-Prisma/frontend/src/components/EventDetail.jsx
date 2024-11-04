@@ -135,7 +135,7 @@ const EventDetail = () => {
     <div className="event-detail">
       <div className="event-detail-wrapper">
         <div className="event-detail-left">
-          <CreateReport eventId={id}/>
+          <CreateReport eventId={event.id} whatToReport="Event"/>
           <img src={"http://localhost:3000" + event.event_image[0]?.image_path} alt={event.name} className="event-detail-image" />
           <h2 className="event-detail-title">{event.name}</h2>
           <p className="event-detail-date">Date: {new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
@@ -218,6 +218,7 @@ const EventDetail = () => {
         <div className='event-detail-comments-wrapper'>
           {opinions.map((opinion) => (
             <div key={opinion.id} className='event-detail-comment'>
+              <CreateReport eventId={opinion.id} whatToReport="Opinion"/>
               <p className='event-detail-comment-author'>{opinion.user.name}</p>
               <p className='event-detail-comment-date'>{new Date(opinion.created_at).toLocaleDateString()}</p>
               <Rating
