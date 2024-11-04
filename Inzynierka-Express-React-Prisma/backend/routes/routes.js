@@ -113,12 +113,49 @@ router.post('/event/save',async(req,res)=>{
   }
 })
 
-router.get("/event/:id", async (req, res) => {
+router.post('/event/addOpinion',verifyJWT, async(req,res)=>{
+  try{
+    const event_id = Number(req.body.eventId);
+    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    console.log("userid",user_id);
+    const description = req.body.description;
+    const rating = Number(req.body.rating);
+    // sprawdzanie czy dany event i uzytkownik istnieja, jesli nie wyrzuci blad
+    const event = await prisma.event.findFirstOrThrow({where: {id: event_id}});
+    //sprawdzanie czy uzytkownik dal juz opinie danemu eventowi
+    const opinionExists = await prisma.opinion.findFirst({
+      where: {User_id: user_id.id, Event_id: event_id}
+    })
+    if(opinionExists){
+      return res.status(400).json({error: "You have already given an opinion to this event!"});
+    }
+    console.log("userid",user_id);
+    //dodawanie opinii
+    const opinion = await prisma.opinion.create({
+      data: {
+        description,
+        rating,
+        created_at: new Date(),
+        status: "active",
+        event: {connect: {id: event_id}},
+        user: {connect: {id: user_id.id}}
+      }
+    })
+    res.status(200).json(opinion)
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+})
+
+router.get("/getevent/:id", async (req, res) => {
   try{
     const eventId = Number(req.params.id);
+    console.log(req.params.id)
+
     const allDates = await prisma.event_date.findMany({
-      where: {Event_id: eventId},
-      select: {id: true}
+      where: { Event_id: eventId },
+      select: { id: true }
     });
 
     console.log("allDates",allDates);
@@ -126,19 +163,29 @@ router.get("/event/:id", async (req, res) => {
     const event = await prisma.event.findFirst({
       where: { id: eventId },
       include: {
-        event_date: {
-          select: { date: true, id: true },
-          orderBy: { date: 'asc' }
-        },
-        event_image: { select: { image_path: true } },
-        city: { select: { name: true } },
-        state: { select: { name: true } },
-        country: { select: { name: true } },
-        event_category: { select :{category: {select: {name: true}}}},
-        event_topic: { select: {topic: {select: {name: true}}}},
-        user: { select: { name: true }}
+      event_date: {
+        select: { date: true, id: true },
+        orderBy: { date: 'asc' }
+      },
+      event_image: { select: { image_path: true } },
+      city: { select: { name: true } },
+      state: { select: { name: true } },
+      country: { select: { name: true } },
+      event_category: { select :{category: {select: {name: true}}}},
+      event_topic: { select: {topic: {select: {name: true}}}},
+      user: { select: { name: true }}
       }
     });
+    const averageRating = await prisma.opinion.aggregate({
+      where: { Event_id: eventId },
+      _avg: { rating: true }
+    });
+
+    const averageRatingValue = averageRating._avg.rating;
+    console.log("Average Rating:", averageRatingValue);
+
+    // Add averageRatingValue to event
+    event.averageRating = averageRatingValue;
 
     console.log("eventId",eventId);
     if (!event) {
@@ -157,8 +204,9 @@ router.get("/event/:id", async (req, res) => {
       acc[curr.status] = curr._count.status;
       return acc;
     }, {});
+    event.attendance = attendanceSummary;
 
-    res.status(200).json({ event, attendance: attendanceSummary });
+    res.status(200).json({ event });
   }catch(error){
     console.log(error);
     res.status(500).json({error: "Something went wrong!"});
@@ -222,7 +270,11 @@ router.get('/events/filter',async(req,res)=>{
       state: { select: { country: { select: { name: true } }, name: true } },
       city: { select: { state: { select: { name: true } }, name: true } },
       event_image: { select: { image_path: true } },
-      event_date: { select: { date: true } }
+      event_date: {
+        select: { date: true },
+        orderBy: { date: 'asc' },
+        take: 1
+      }
       }
     });
     
@@ -263,6 +315,24 @@ router.get('/events/filter',async(req,res)=>{
     else{
       filtered_events = search_events;
     }
+
+    averageRatings = await prisma.opinion.groupBy({
+      by: ['Event_id'],
+      _avg: { rating: true }
+    });
+
+    averageRatings = averageRatings.reduce((acc, curr) => {
+      acc[curr.Event_id] = curr._avg.rating;
+      return acc;
+    }, {});
+
+    filtered_events = filtered_events.map(event => {
+      event.averageRating = averageRatings[event.id];
+      return event;
+    });
+
+    console.log("filtered_events",filtered_events);
+
     res.status(200).json(filtered_events);  
   }catch(error){
     console.log(error)
@@ -270,7 +340,83 @@ router.get('/events/filter',async(req,res)=>{
   }
 });
 
-router.get("/event/attendance",verifyJWT,async(req,res)=>{
+router.get('/event/attendanceForEvent', verifyJWT, async(req,res)=>{
+  try{
+    const event_id = Number(req.query.eventId);
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{login: req.username},
+      select:{id:true}
+    })
+
+    console.log(event_id);
+    const event_date_ids = await prisma.event_date.findMany({
+      where: {Event_id: event_id},
+      select: {id: true}
+    });
+
+    console.log(event_date_ids);
+    const attendance = await prisma.saved_event.findMany({
+      where: {
+        User_id: userlogin.id,
+        Event_Dates_id: {in: event_date_ids.map(date=>date.id)},
+        status: "attending"
+      },
+      select: { status: true, event_date: { select: { date: true } }},
+      orderBy: { event_date: { date: 'asc' } }
+    });
+    res.status(200).json(attendance);
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
+
+router.get('/event/interestedForEvent', verifyJWT, async(req,res)=>{
+  try{
+    const event_id = Number(req.query.eventId);
+    const userlogin = await prisma.credentials.findFirstOrThrow({
+      where:{login: req.username},
+      select:{id:true}
+    })
+    const event_date_ids = await prisma.event_date.findMany({
+      where: {Event_id: event_id},
+      select: {id: true}
+    });
+    const interested = await prisma.saved_event.findMany({
+      where: {
+        User_id: userlogin.id,
+        Event_Dates_id: {in: event_date_ids.map(date=>date.id)},
+        status: "interested"
+      },
+      select: { status: true, event_date: { select: { date: true } }},
+      orderBy: { event_date: { date: 'asc'} }
+    });
+    res.status(200).json(interested);
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
+
+router.get('/event/opinionsForEvent', verifyJWT, async(req,res)=>{
+  try{
+    const event_id = Number(req.query.eventId);
+    const opinions = await prisma.opinion.findMany({
+      where: { Event_id: event_id },
+      select: { id: true, user: { select: { name: true } }, description: true, rating: true, created_at: true },
+      orderBy: { created_at: 'desc' }
+    });
+
+    console.log(opinions);
+  
+    res.status(200).json(opinions);
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
+
+router.get('/event/attendance', verifyJWT, async(req,res)=>{
   try{
     const userlogin = await prisma.credentials.findFirstOrThrow({
       where:{login: req.username},
@@ -278,43 +424,34 @@ router.get("/event/attendance",verifyJWT,async(req,res)=>{
     })
     const attending = await prisma.saved_event.findMany({
       where:{User_id: userlogin.id, status: "attending"},
-      select:{event_date:{select:{event:{select:{id:true}}}},status:true}
+      select:{event_date:{select:{date:true,Event_id:true}},status:true}
     })
-    let allEvents = {};
-    attending.forEach((int)=>{
-      allEvents[int.event_date.event.id]=(int.status=="attending")
-    })
-    res.status(200).send(allEvents)
-  }
-  catch(error){
+    res.status(200).send(attending)
+  }catch(error){
     console.log(error)
     res.status(500).json({message: error.message})
   }
 })
 
-router.get("/event/interested",verifyJWT,async(req,res)=>{
+router.get('/event/interested', verifyJWT, async(req,res)=>{
   try{
     const userlogin = await prisma.credentials.findFirstOrThrow({
       where:{login: req.username,},
       select:{id:true}
     })
     const interested = await prisma.saved_event.findMany({
-      where:{User_id: userlogin.id},
-      select:{ event_date:{select:{event:{select:{id:true}}}},status:true}
+      where:{User_id: userlogin.id, status: "interested"},
+      select:{ event_date:{select:{date:true,Event_id:true}},status:true}
     })
-    let allEvents = []
-    interested.forEach((int)=>{
-      allEvents[int.event_date.event.id]=(int.status=="interested")
-    })
-    res.status(200).send(allEvents)
-  }
-  catch(error){
+    res.status(200).send(interested)
+  }catch(error){
     res.status(500).json({message: error.message})
   }
 })
 
 router.patch("/event/update/interested",verifyJWT, async(req,res)=>{
   try{
+    console.log(req.body);
     const statusNew = req.body.statusNew;
     const statusPrev = req.body.statusPrev;
     const eventDate = req.body.eventDate;

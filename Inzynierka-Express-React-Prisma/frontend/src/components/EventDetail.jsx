@@ -3,48 +3,64 @@ import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import './css/EventDetail.css';
 import axios from '../api/axios';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import Rating from '@mui/material/Rating';
 
 const EventDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [interested, setInterested] = useState(false);
-  const [attending, setAttending] = useState(false);
+  const axiosPrivate = useAxiosPrivate();
+  const [interested, setInterested] = useState([]);
+  const [attending, setAttending] = useState([]);
   const [event, setEvent] = useState(null);
-  const [attendance, setAttendance] = useState(null);
+  const [opinions, setOpinions] = useState([]);
+  const [rating, setRating] = useState(5);
   
-  const handleInterested = (id) => {
-    console.log(interested)
-    setInterested(prevState => {
-      const newInterested = { ...prevState, [id]: !prevState[id] };
-      //if (newInterested[id]) {
-        //setAttending(prevState => ({ ...prevState, [id]: false }));
-        // Removed the navigation to "MyEvents"
-        // navigate('/my-events'); // Przekierowanie do "MyEvents" po zaznaczeniu "Interested"
-      //}
-      const interestedNew = newInterested[id] == true ? "interested": "notinterested";
-      const interestedPrev = newInterested[id] == true ? "notinterested" : "interested";
-      update(interestedNew,interestedPrev,id,"interested");
-      return newInterested;
-    });
+
+  const update = async (_statusNew,_statusPrev,id,whatToUpdate,date) =>{
+    if(date != undefined){
+      const res = await axiosPrivate.patch("http://localhost:3000/event/update/"+whatToUpdate,{
+        statusNew: _statusNew,
+        statusPrev: _statusPrev,
+        eventId: id,
+        eventDate: date
+      });
+      console.log(res)
+    }
+    else alert("event nie posiada Daty!")
   };
 
-  const handleAttending = (id) => {
-    setAttending(prevState => {
-      const newAttending = { ...prevState, [id]: !prevState[id] };
-      /*if (newAttending[id]) {
-        setInterested(prevState => ({ ...prevState, [id]: false }));
-      }*/
-      const attendanceNew = newAttending[id] == true ? "attending": "notattending";
-      const attendancePrev = newAttending[id] == true ? "notattending" : "attending";
-      update(attendanceNew,attendancePrev,id,"attending");
-      return newAttending;
-    });
+
+  const handleInterested = async (eventId, eventDate) => {
+    if(interested.find((e)=>e.event_date.date === eventDate) === undefined){
+      update("Interested","Not Interested",eventId,"interested",eventDate);
+      setInterested([...interested,{event_date: {date: eventDate}, status: "Interested"}]);
+      return;
+    }
+    const statusPrev = interested.find((e)=>e.event_date.date === eventDate)?.status;
+    const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
+    const newInterested = interested.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
+    setInterested(newInterested);
+    update(statusNew,statusPrev,eventId,"interested",eventDate);
+  };
+
+  const handleAttending = async (eventId, eventDate) => {
+    if(attending.find((e)=>e.event_date.date === eventDate) === undefined){
+      update("Attending","Not Attending",eventId,"attending",eventDate);
+      setAttending([...attending,{event_date: {date: eventDate}, status: "Attending"}]);
+      return;
+    }
+    const statusPrev = attending.find((e)=>e.event_date.date === eventDate)?.status;
+    const statusNew = statusPrev === "Attending" ? "Not Attending" : "Attending";
+    const newAttending = attending.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
+    setAttending(newAttending);
+    update(statusNew,statusPrev,eventId,"attending",eventDate);
   };
 
   const getAttendance = async () => {
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/attendance")
-      console.log(res.data)
+      const res = await axiosPrivate.get("http://localhost:3000/event/attendanceForEvent",
+      {params: {eventId: id, eventDate: event.event_date.map(item => item.date)}});
       setAttending(res.data)
     }
     catch(err){
@@ -54,8 +70,8 @@ const EventDetail = () => {
 
   const getInterested = async () =>{
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/interested")
-      console.log(res.data)
+      const res = await axiosPrivate.get("http://localhost:3000/event/interestedForEvent",
+      {params: {eventId: id, eventDate: event.event_date.map(item => item.date)}});
       setInterested(res.data)
     }
     catch(error){
@@ -63,42 +79,51 @@ const EventDetail = () => {
     }
   }
 
-  useEffect(()=>{
-    getAttendance();
-    getInterested();
-  },[]);
-
+  const getOpinions = async () =>{
+    try{
+      const res = await axiosPrivate.get("http://localhost:3000/event/opinionsForEvent",
+      {params: {eventId: id}});
+      setOpinions(res.data)
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
 
   const getEvent = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/event/${id}`);
+      const res = await axios.get(`http://localhost:3000/getevent/${id}`);
       setEvent(res.data.event);
-      setAttendance(res.data.attendance);
-      console.log("Event: ", res.data.event);
-      console.log("Attendance: ", res.data.attendance);
+      console.log(res.data)
     } catch (error) {
       console.error("Couldn't get event: ", error);
     }
   };
 
   useEffect(() => {
-    console.log("Fetching event with id:", id);
     getEvent();
   }, [id]);
+  useEffect(()=>{
+    getAttendance();
+    getInterested();
+    getOpinions();
+  },[event]);
   
 
-  //ocenki gwiazdeczki
-  const renderStars = (rating) => {
-    const fullStars = Math.floor(rating); // Pełne gwiazdki
-    const starsArray = [];
-    for (let i = 1; i <= 5; i++) {
-      if (i <= fullStars) {
-        starsArray.push(<span key={i} className="star filled">★</span>); // pelna gwiazdka
-      } else {
-        starsArray.push(<span key={i} className="star">☆</span>); // psta gwiazdka
-      }
+  const handleAddComment = async (e) => {
+    e.preventDefault();
+    const content = e.target.querySelector('textarea').value;
+    e.target.querySelector('textarea').value = '';
+    try {
+      await axiosPrivate.post("http://localhost:3000/event/addOpinion", {
+        eventId: id,
+        rating: rating,
+        description: content
+      });
+      getOpinions();
+    } catch (error) {
+      console.error("Couldn't add comment: ", error);
     }
-    return starsArray;
   };
 
   if(!event) {
@@ -132,36 +157,79 @@ const EventDetail = () => {
             {event.event_topic.map((item, index) => (
               <span key={index} className="event-detail-topic"> {item.topic.name}</span>
             ))}</p>
-          <p className="event-detail-attendees">Attendees: {attendance?.attending}</p>
-          <p className="event-detail-attendees">Interested: {attendance?.interested}</p>
+          <p className="event-detail-attendees">Attendees: {event.attendance?.Attending}</p>
+          <p className="event-detail-attendees">Interested: {event.attendance?.Interested}</p>
 
           {/* Wyświetlanie gwiazdek */}
           <div className="event-detail-rating">
-            <p>Price Rating: {renderStars(event.costRating)}</p>
+            <p><Rating
+              name='half-rating-read' 
+              value={event.averageRating}
+              precision={0.5}
+              readOnly
+            /></p>
           </div>
         </div>
       </div>
       <div className='event-detail-dates'>
         <h3>Event Dates:</h3>
-        {event.event_date.map((item, index) => (
-          <p key={index} className="event-detail-date">{new Date(item.date).toLocaleDateString()}
-          <button
-                className={`event-button ${interested[event.id] ? 'active' : ''}`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id, item.date); }}>
-                {interested[event.id] ? 'Not Interested' : 'Interested'}
-              </button>
-  
-              <button
-                className={`event-button ${attending[event.id] ? 'active' : ''}`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id, item.date); }}>
-                {attending[event.id] ? 'Not Attending' : 'Attending'}
-              </button>
-          </p>
+        {event.event_date.map((eventDate) => (
+          <div key={eventDate.id} className="event-date-item">
+            <p className="event-date">{new Date(eventDate.date).toLocaleDateString()}</p>
+            <button
+              className={`event-button ${interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? 'active' : ''}`}
+              onClick={() => handleInterested(event.id, eventDate.date)}
+            >
+              {interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? 'Not Interested' : 'Interested'}
+            </button>
+            <button
+              className={`event-button ${attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 'active' : ''}`}
+              onClick={() => handleAttending(event.id, eventDate.date)}
+            >
+              {attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 'Not Attending' : 'Attending'}
+            </button>
+          </div>
         ))}
       </div>
       <button className="back-button" onClick={() => navigate('/events')}>
         Back to Events List
       </button>
+      <div className='event-detail-addComment'>
+        <h3>Add Comment:</h3>
+        <form className='event-detail-comment-form' onSubmit={handleAddComment}>
+          <label className='event-detail-comment-label' htmlFor='rating'>Rating:</label>
+          <Rating 
+            name='half-rating' 
+            value={rating}
+            precision={0.5}
+            color='white'
+            onChange={(event, newValue) => 
+              setRating(newValue)
+            } 
+          />
+          <textarea className='event-detail-comment-input' placeholder='Write your comment here...' />
+          <button className='event-detail-comment-button' type="submit">Add Comment</button>
+        </form>
+      </div>
+      <div className='event-detail-comments'>
+        <h3>Comments:</h3>
+        <div className='event-detail-comments-wrapper'>
+          {opinions.map((opinion) => (
+            <div key={opinion.id} className='event-detail-comment'>
+              <p className='event-detail-comment-author'>{opinion.user.name}</p>
+              <p className='event-detail-comment-date'>{new Date(opinion.created_at).toLocaleDateString()}</p>
+              <Rating
+                name='half-rating-read' 
+                value={opinion.rating}
+                precision={0.5}
+                readOnly
+              />
+              <p className='event-detail-comment-content'>{opinion.description}</p>
+            <hr/>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

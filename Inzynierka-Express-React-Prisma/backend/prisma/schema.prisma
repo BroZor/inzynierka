@@ -127,11 +127,12 @@ model event_topic {
 
 model opinion {
   id             Int              @id @default(autoincrement())
-  rating         Boolean
+  rating         Int?
   description    String?          @db.VarChar(255)
   Event_id       Int
   User_id        Int
   status         String           @db.VarChar(45)
+  created_at     DateTime?        @db.DateTime(0)
   event          event            @relation(fields: [Event_id], references: [id], onDelete: NoAction, map: "fk_Opinion_Event1")
   user           user             @relation(fields: [User_id], references: [id], onDelete: NoAction, map: "fk_Opinion_User1")
   report_opinion report_opinion[]
