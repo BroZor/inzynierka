@@ -5,6 +5,7 @@ import './css/EventDetail.css';
 import axios from '../api/axios';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import Rating from '@mui/material/Rating';
+import CreateReport from './CreateReport';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -134,6 +135,7 @@ const EventDetail = () => {
     <div className="event-detail">
       <div className="event-detail-wrapper">
         <div className="event-detail-left">
+          <CreateReport eventId={id}/>
           <img src={"http://localhost:3000" + event.event_image[0]?.image_path} alt={event.name} className="event-detail-image" />
           <h2 className="event-detail-title">{event.name}</h2>
           <p className="event-detail-date">Date: {new Date(event.event_date[0]?.date).toLocaleDateString()}</p>

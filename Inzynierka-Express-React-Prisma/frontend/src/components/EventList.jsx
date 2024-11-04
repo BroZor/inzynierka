@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'; // Importujemy useNavigate
 import axios from '../api/axios';
 import Rating from '@mui/material/Rating';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import CreateReport from './CreateReport';
 
 const EventList = () => {
   const axiosPrivate = useAxiosPrivate(); 
@@ -418,6 +419,7 @@ const EventList = () => {
             <Link to={`/event/${event.id}`}>
               <img src={"http://localhost:3000"+event.event_image[0]?.image_path} alt={event.name} className="event-image" />
             </Link>
+            <CreateReport eventId={event.id}/>
             <h3 className="event-title">{event.name}</h3>
             <Rating
               name='half-rating-read' 
