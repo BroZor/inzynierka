@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const nodemailer = require('nodemailer');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
@@ -180,19 +181,78 @@ const deactivateAccount = async (req, res) => {
         res.sendStatus(500);
     }
 };
+const JWT_SECRET = env.RESET_SECRET;
+const TOKEN_EXPIRATION = '1h';
 
+//forgot and reset password
 
-const resetPassword = async (req,res) =>{
-    try {
-        
-        return res.status(200).json({
-            message: 'Password has been changed',
-        });
+//which email will send reset links. 
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: 'twoj_email@gmail.com',
+      pass: 'twoje_haslo',
+    },
+  });
 
-    } catch (err) {
-        console.error(err);
-        res.sendStatus(500);
+const forgotPassword = async (req, res) => {
+    const { email } = req.body;
+    const foundCredentials = await prisma.credentials.findFirst({
+        where: { 
+                email: email
+        },
+        select: {
+            id: true
+        }
+    });
+
+  
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
     }
-}
+  
+    const resetToken = jwt.sign({ credentialsId: foundCredentials.id }, JWT_SECRET, { expiresIn: TOKEN_EXPIRATION });
+  
+    const resetLink = `http://localhost:3000/reset-password/${resetToken}`;
+  //settings of sent email with reset link
+    await transporter.sendMail({
+      from: 'twoj_email@gmail.com',
+      to: user.email,
+      subject: 'Reset Password - Happening Platform',
+      text: `Kliknij w link, aby zresetować swoje hasło: ${resetLink}`,
+    });
+  
+    res.json({ message: 'Password reset link has been sent to your email' });
+  };
 
-module.exports = { returnProfileInfo, updateProfileInfo, updatePassword,deactivateAccount,resetPassword};
+//check if jwt valid and set new password from body
+const resetPassword = async (req, res) => {
+    const { token } = req.params; 
+    const { password } = req.body; 
+  
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      const credentialsId = decoded.credentialsId;
+  
+      const foundCredentials = await prisma.credentials.findUnique({
+        where: { id: credentialsId },
+      });
+  
+      if (!foundCredentials) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+  
+      const hashedPassword = await bcrypt.hash(password, 10);
+  
+      await prisma.credentials.update({
+        where: { id: credentialsId },
+        data: { password: hashedPassword },
+      });
+  
+      res.json({ message: 'Password has been reset successfully' });
+    } catch (err) {
+      res.status(400).json({ message: 'Invalid or expired token' });
+    }
+  };
+
+module.exports = { returnProfileInfo, updateProfileInfo, updatePassword,deactivateAccount,resetPassword, forgotPassword};

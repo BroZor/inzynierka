@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
-const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword,} = require ('./profileController');
+const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword, forgotPassword} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
@@ -62,6 +62,22 @@ router.post('/upload', upload.single('image'), (req, res) => {
   res.send(`File uploaded successfully: ${req.file.filename}`);
 });
 
+//profileController
+router.post('/profile-data',verifyJWT,returnProfileInfo);
+router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
+router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
+router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
+router.post('/reset-password',resetPassword);
+router.post('/forgot-password',forgotPassword);
+
+//authController
+router.post('/login', handleLogin);
+router.post('/register', handleRegister);
+//refreshTokenController
+router.get('/refresh', handleRefreshToken);
+//logoutController.js
+router.post('/logout',handleLogout);
+
 
 router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
     try {
@@ -71,11 +87,8 @@ router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
       res.status(500).json({ error: 'Could not fetch users' });
     }
   });
-//router.post('/profile',verifyJWT,handleProfileInfo);
-router.post('/login', handleLogin);
-router.get('/refresh', handleRefreshToken);
-router.post('/logout',handleLogout);
-router.post('/register', handleRegister);
+
+
 
 
 //do sprawdzenia
@@ -661,11 +674,7 @@ router.get('/cities', async (req, res) => {
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 
 
-router.post('/profile-data',verifyJWT,returnProfileInfo);
-router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
-router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
-router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
-router.post('/reset-password',resetPassword);
+
 
 
 //post
