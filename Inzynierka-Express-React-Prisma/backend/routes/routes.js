@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt');
 const { handleLogin } = require('./authController');
 const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
-const {returnProfileInfo, updateProfileInfo} = require ('./profileController');
+const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword,} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
@@ -76,6 +76,7 @@ router.post('/login', handleLogin);
 router.get('/refresh', handleRefreshToken);
 router.post('/logout',handleLogout);
 router.post('/register', handleRegister);
+
 
 //do sprawdzenia
 router.get('/admin',verifyJWT,verifyRole('admin'),(req,res)=>{
@@ -654,21 +655,26 @@ router.get('/cities', async (req, res) => {
         //Promise.allSettled() zawsze wykona te promises, które może,
         //a dla każdej, która jest błędna wyłapie błąd. 
         //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
+
+
 router.post('/profile-data',verifyJWT,returnProfileInfo);
-router.post('/update-profile-data',verifyJWT,updateProfileInfo);
+router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
+router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
+router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
+router.post('/reset-password',resetPassword);
 
 
-//czy post czy get nie wiem
-router.post('/event-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+//post
+router.post('/event-reports',verifyJWT,verifyRole("admin"), async(req,res)=>{
   //co tu wszystko
   //dla kasi
 
-}))
-router.post('/opinion-reports',verifyJWT,verifyRole("admin", async(req,res)=>{
+})
+router.post('/opinion-reports',verifyJWT,verifyRole("admin"), async(req,res)=>{
   //co tu wszystko
   //dla kasi
 
-}))
+})
 
 
 
@@ -715,9 +721,7 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
             const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
             const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
             const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
-    
             const status = "active";
-            // Utworzenie nowego wydarzenia
             const newEvent = await prisma.event.create({
               data: {
                 name: eventName,
@@ -732,8 +736,6 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
                 City_id:parsedCityId,
               },
             });
-        
-           // Zapis kategorii, jeśli są
         if (parsedCategories.length > 0) {
           const categoryPromises = parsedCategories.map(async (categoryId) => {
               return await prisma.event_category.create({
@@ -745,8 +747,6 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
           });
           await Promise.all(categoryPromises);
       }
-
-      // Zapis tematów, jeśli są
       if (parsedTopics.length > 0) {
           const topicPromises = parsedTopics.map(async (topicId) => {
               return await prisma.event_topic.create({
@@ -758,11 +758,8 @@ router.post('/addevent', verifyJWT, upload.array('images', 5), async (req, res) 
           });
           await Promise.all(topicPromises);
       }
-        
-            // Zapis dat wydarzeń, jeśli są
             if (parsedEventDates && parsedEventDates.length > 0) {
               const datePromises = parsedEventDates.map(async (date) => {
-                // Przekształć datę, aby była w lokalnej strefie czasowej
                 const localDate = new Date(date.getTime() + Math.abs(date.getTimezoneOffset() * 60000));
                 
                 await prisma.event_date.create({
@@ -955,13 +952,9 @@ const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim()
 router.get('/editevent/:eventId', async (req, res) => {
       const { eventId } = req.params;
       const parsedEventId = parseInt(eventId, 10);
-      console.log('Received eventId:', eventId);  // Logowanie eventId
-      console.log('Parsed eventId:', parsedEventId);  // Logowanie parsedEventId
-  
       if (isNaN(parsedEventId)) {
-          return res.status(400).json({ message: 'Invalid eventId' });  // Błąd, jeśli niepoprawne
+          return res.status(400).json({ message: 'Invalid eventId' }); 
       }
-  
       try {
           const event = await prisma.event.findUnique({
               where: { id: parsedEventId },
@@ -976,13 +969,10 @@ router.get('/editevent/:eventId', async (req, res) => {
                   user: true,
               }
           });
-  
           if (!event) {
               return res.status(404).json({ message: 'Event not found' });
           }
-  
           res.status(200).json(event);
-  
       } catch (err) {
           console.error('Error fetching event:', err);
           res.status(500).json({ message: 'Server error', error: err });
@@ -1013,8 +1003,6 @@ router.get('/events', async (req, res) => {
         country: true,
       },
     });
-
-    // Formatowanie danych, aby kategorie i tematy były w prostszej strukturze
     const formattedEvents = events.map(event => ({
       ...event,
       categories: event.categories.map(cat => cat.category),
@@ -1030,7 +1018,7 @@ router.get('/events', async (req, res) => {
 
 
 //admin side of things
-router.get('/reports', async (req, res) => {
+router.get('/reports',verifyJWT,verifyRole("admin"),async (req, res) => {
   try {
     const reports = await prisma.report_event.findMany();
     res.json(reports); // Zwracamy dane w formacie JSON
