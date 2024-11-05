@@ -157,9 +157,6 @@ router.get("/getevent/:id", async (req, res) => {
       where: { Event_id: eventId },
       select: { id: true }
     });
-
-    console.log("allDates",allDates);
-
     const event = await prisma.event.findFirst({
       where: { id: eventId },
       include: {
@@ -180,18 +177,24 @@ router.get("/getevent/:id", async (req, res) => {
       where: { Event_id: eventId },
       _avg: { rating: true }
     });
-
     const averageRatingValue = averageRating._avg.rating;
-    console.log("Average Rating:", averageRatingValue);
-
-    // Add averageRatingValue to event
     event.averageRating = averageRatingValue;
-
-    console.log("eventId",eventId);
     if (!event) {
       return res.status(404).json({ message: 'Event not found' });
     }
-
+    const attendanceForDateCount = await prisma.saved_event.groupBy({
+      by: ['Event_Dates_id', 'status'],
+      where: { Event_Dates_id: { in: allDates.map(date => date.id) } },
+      _count: { status: true }
+    });
+    const attendanceForDate = attendanceForDateCount.map(curr => ({
+      event_dates_id: curr.Event_Dates_id,
+      status: curr.status,
+      _count: curr._count.status
+    }));
+    event.attendanceForDate = attendanceForDate;
+    console.log(attendanceForDate);
+    console.log(attendanceForDateCount);
     const attendance = await prisma.saved_event.groupBy({
       by: ['status'],
       where: { Event_Dates_id: { in: allDates.map(date=>date.id)} },
@@ -199,7 +202,6 @@ router.get("/getevent/:id", async (req, res) => {
         status: true
       }
     });
-
     const attendanceSummary = attendance.reduce((acc, curr) => {
       acc[curr.status] = curr._count.status;
       return acc;
@@ -345,8 +347,6 @@ router.post('/report/event',verifyJWT, async(req,res)=>{
     const event_id = Number(req.body.eventId);
     const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
     const description = req.body.description;
-
-    // Check if the user already posted a report for this event and the report is not closed
     const existingReport = await prisma.report_event.findFirst({
       where: {
       Event_id: event_id,
@@ -360,6 +360,9 @@ router.post('/report/event',verifyJWT, async(req,res)=>{
     }
 
     const event = await prisma.event.findFirstOrThrow({where: {id: event_id}});
+    if(event.User_id === user_id.id){
+      return res.status(202).json({error: "You cannot report your own event."});
+    }
     const report = await prisma.report_event.create({
       data: {
       description,
@@ -380,8 +383,6 @@ router.post('/report/opinion',verifyJWT, async(req,res)=>{
     const opinion_id = Number(req.body.opinionId);
     const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
     const description = req.body.description;
-
-    // Check if the user already posted a report for this opinion and the report is not closed
     const existingReport = await prisma.report_opinion.findFirst({
       where: {
       Opinion_id: opinion_id,
@@ -395,6 +396,9 @@ router.post('/report/opinion',verifyJWT, async(req,res)=>{
     }
 
     const opinion = await prisma.opinion.findFirstOrThrow({where: {id: opinion_id}});
+    if(opinion.User_id === user_id.id){
+      return res.status(202).json({error: "You cannot report your own opinion."});
+    }
     const report = await prisma.report_opinion.create({
       data: {
       description,
@@ -531,7 +535,7 @@ router.patch("/event/update/interested",verifyJWT, async(req,res)=>{
     const eventDateId = await prisma.event_date.findFirstOrThrow({
       where:{Event_id:eventId,date: eventDate },select:{id:true}})
     const attendance = await prisma.saved_event.findMany({
-      where:{User_id: userlogin.id,Event_Dates_id: eventDateId.id,status: {in:["interested","notinterested"]}}})
+      where:{User_id: userlogin.id,Event_Dates_id: eventDateId.id,status: {in:["Interested","Not Interested"]}}})
     if(attendance[0]){
       attendance.forEach(async (att)=>{
         if(att.status == statusPrev){
@@ -561,7 +565,7 @@ router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
     const eventDateId = await prisma.event_date.findFirstOrThrow({
       where:{Event_id:eventId, date: eventDate},select:{ id:true}})
     const attendance = await prisma.saved_event.findMany({
-      where:{ User_id: userlogin.id,Event_Dates_id: eventDateId.id,status: {in: ["attending","notattending"]}} })
+      where:{ User_id: userlogin.id,Event_Dates_id: eventDateId.id,status: {in: ["Attending","Not Attending"]}} })
     if(attendance[0]){
       attendance.forEach(async (att)=>{
         if(att.status == statusPrev){

@@ -33,29 +33,55 @@ const EventDetail = () => {
 
 
   const handleInterested = async (eventId, eventDate) => {
-    if(interested.find((e)=>e.event_date.date === eventDate) === undefined){
-      update("Interested","Not Interested",eventId,"interested",eventDate);
-      setInterested([...interested,{event_date: {date: eventDate}, status: "Interested"}]);
+    if(interested.find((e)=>e.event_date.date === eventDate.date) === undefined){
+      update("Interested","Not Interested",eventId,"interested",eventDate.date);
+      setInterested([...interested,{event_date: {date: eventDate.date}, status: "Interested"}]);
+      if (!event.attendanceForDate) {
+        event.attendanceForDate = [];
+      }
+      const attendance = event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === "Interested");
+      if (attendance) {
+        attendance._count += 1;
+      } else {
+        event.attendanceForDate.push({ event_dates_id: eventDate.id, status: "Interested", _count: 1 });
+      }
       return;
     }
-    const statusPrev = interested.find((e)=>e.event_date.date === eventDate)?.status;
+    const statusPrev = interested.find((e)=>e.event_date.date === eventDate.date)?.status;
     const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
-    const newInterested = interested.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
+    const newInterested = interested.map((e)=>e.event_date.date === eventDate.date ? {...e,status: statusNew} : e);
     setInterested(newInterested);
-    update(statusNew,statusPrev,eventId,"interested",eventDate);
+    const attendanceNew = event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === statusNew);
+    const attendancePrev = event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === statusPrev);
+    if (attendanceNew) attendanceNew._count += 1;
+    if (attendancePrev) attendancePrev._count -= 1;
+    update(statusNew,statusPrev,eventId,"interested",eventDate.date);
   };
 
   const handleAttending = async (eventId, eventDate) => {
-    if(attending.find((e)=>e.event_date.date === eventDate) === undefined){
-      update("Attending","Not Attending",eventId,"attending",eventDate);
-      setAttending([...attending,{event_date: {date: eventDate}, status: "Attending"}]);
+    if(attending.find((e)=>e.event_date.date === eventDate.date) === undefined){
+      update("Attending","Not Attending",eventId,"attending",eventDate.date);
+      setAttending([...attending,{event_date: {date: eventDate.date}, status: "Attending"}]);
+      if (!event.attendanceForDate) {
+        event.attendanceForDate = [];
+      }
+      const attendance = event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === "Attending");
+      if (attendance) {
+        attendance._count += 1;
+      } else {
+        event.attendanceForDate.push({ event_dates_id: eventDate.id, status: "Attending", _count: 1 });
+      }
       return;
     }
-    const statusPrev = attending.find((e)=>e.event_date.date === eventDate)?.status;
+    const statusPrev = attending.find((e)=>e.event_date.date === eventDate.date)?.status;
     const statusNew = statusPrev === "Attending" ? "Not Attending" : "Attending";
-    const newAttending = attending.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
+    const newAttending = attending.map((e)=>e.event_date.date === eventDate.date ? {...e,status: statusNew} : e);
     setAttending(newAttending);
-    update(statusNew,statusPrev,eventId,"attending",eventDate);
+    const attendanceNew = event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === statusNew);
+    const attendancePrev = event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === statusPrev);
+    if (attendanceNew) attendanceNew._count += 1;
+    if (attendancePrev) attendancePrev._count -= 1;
+    update(statusNew,statusPrev,eventId,"attending",eventDate.date);
   };
 
   const getAttendance = async () => {
@@ -159,9 +185,8 @@ const EventDetail = () => {
             {event.event_topic.map((item, index) => (
               <span key={index} className="event-detail-topic"> {item.topic.name}</span>
             ))}</p>
-          <p className="event-detail-attendees">Attendees: {event.attendance?.Attending}</p>
-          <p className="event-detail-attendees">Interested: {event.attendance?.Interested}</p>
-
+          <p className="event-detail-attendees">Attendees: {event.attendanceForDate.filter(e=>e.status === "Attending").reduce((sum, e) => sum + e._count, 0)}</p>
+          <p className="event-detail-attendees">Interested: {event.attendanceForDate.filter(e => e.status === "Interested").reduce((sum, e) => sum + e._count, 0)}</p>
           {/* Wyświetlanie gwiazdek */}
           <div className="event-detail-rating">
             <p><Rating
@@ -178,15 +203,17 @@ const EventDetail = () => {
         {event.event_date.map((eventDate) => (
           <div key={eventDate.id} className="event-date-item">
             <p className="event-date">{new Date(eventDate.date).toLocaleDateString()}</p>
+            <p className="event-date-attending">Attending: {event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === "Attending")?._count || '0'}</p>
+            <p className="event-date-interested">Interested: {event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === "Interested")?._count || '0'}</p>
             <button
               className={`event-button ${interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? 'active' : ''}`}
-              onClick={() => handleInterested(event.id, eventDate.date)}
+              onClick={() => handleInterested(event.id, eventDate)}
             >
               {interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? 'Not Interested' : 'Interested'}
             </button>
             <button
               className={`event-button ${attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 'active' : ''}`}
-              onClick={() => handleAttending(event.id, eventDate.date)}
+              onClick={() => handleAttending(event.id, eventDate)}
             >
               {attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 'Not Attending' : 'Attending'}
             </button>
