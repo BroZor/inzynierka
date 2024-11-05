@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+require('dotenv').config();
 
 const returnProfileInfo = async (req, res) => {
     try {
@@ -181,7 +182,7 @@ const deactivateAccount = async (req, res) => {
         res.sendStatus(500);
     }
 };
-const JWT_SECRET = env.RESET_SECRET;
+const JWT_SECRET = process.env.RESET_SECRET;
 const TOKEN_EXPIRATION = '1h';
 
 //forgot and reset password

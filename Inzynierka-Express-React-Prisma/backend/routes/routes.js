@@ -9,6 +9,7 @@ const { handleRefreshToken } = require('./refreshTokenController');
 const {handleLogout} = require('./logoutController');
 const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword, forgotPassword} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
+const {getCities,getCountries,getStates} = require('./locationController')
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
 const multer = require('multer');
@@ -67,7 +68,7 @@ router.post('/profile-data',verifyJWT,returnProfileInfo);
 router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
 router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
 router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
-router.post('/reset-password',resetPassword);
+router.post('/reset-password/:token',resetPassword);
 router.post('/forgot-password',forgotPassword);
 
 //authController
@@ -77,6 +78,13 @@ router.post('/register', handleRegister);
 router.get('/refresh', handleRefreshToken);
 //logoutController.js
 router.post('/logout',handleLogout);
+
+//locationController.js
+router.get('/countries',getCountries);
+router.get('/cities',getCities);
+router.get('/states',getStates);
+
+
 
 
 router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
@@ -617,47 +625,7 @@ router.get('/topics', async(req,res)=>{
 });
 
 
-router.get('/countries', async(req,res)=>{
-  try{
-    const countries = await prisma.country.findMany({select: {id:true,name:true}});
-    res.json(countries);
-  }catch(error){
-    res.status(500).json({error: "Could not fetch countries"});
-  }
-});
 
-router.get('/states', async (req, res) => {
-  try {
-    const country = Number(req.query.country); 
-    console.log(country);
-  
-    const states = await prisma.state.findMany({
-      where: { Country_id: country },
-      select: { id: true, name: true } 
-    });
-    res.json(states);
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: "Could not fetch States" });
-  }
-});
-
-
-router.get('/cities', async (req, res) => {
-  try {
-    const state = Number(req.query.state);
-    console.log(state);
-  
-    const cities = await prisma.city.findMany({
-      where: { State_id: state },
-      select: { id: true, name: true }
-    });
-    res.json(cities);
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: "Could not fetch Cities" });
-  }
-});
 
 
 //UWAGA UWAGA
