@@ -5,12 +5,13 @@ import './css/Navbar.css';
 import useAuth from '../hooks/useAuth.jsx';
 import { useNavigate } from "react-router-dom";
 import useLogout from "../hooks/useLogout";
+
 const Navbar = () => {
   const { auth } = useAuth();
   const logout = useLogout();
   const navigate = useNavigate();
   
-  const signOut = async () =>{
+  const signOut = async () => {
     await logout();
     navigate('/');
   }
@@ -23,20 +24,30 @@ const Navbar = () => {
 
       <div className='navbar-right'>
         <Link to="/" className="navbar-link">Home</Link>
+        
         {auth?.accessToken ? (
           <>
-        <Link to="/events" className="navbar-link">Events</Link>
-        <Link to="/my-events" className="navbar-link">My Events</Link>
-        <Link to="/create-event" className="navbar-link">Create Event</Link>
-        <Link to="/profile" className="navbar-link">Profile</Link>
-        <Link to="/" className="navbar-link logout-link" onClick={signOut}>Log out</Link>
-        
-        </>)
-        : (
-        <>
-        <Link to="/login" className="navbar-link">Login</Link>
-        <Link to="/register" className="navbar-link">Register</Link>
-      </>
+            {auth.role === 'admin' ? ( 
+              <>
+                <Link to="/admin" className="navbar-link">Admin Panel</Link>
+                <Link to="/" className="navbar-link logout-link" onClick={signOut}>Log out</Link>
+              </>
+            ) : (
+              // Dla zwykłych użytkowników
+              <>
+                <Link to="/events" className="navbar-link">Events</Link>
+                <Link to="/my-events" className="navbar-link">My Events</Link>
+                <Link to="/create-event" className="navbar-link">Create Event</Link>
+                <Link to="/profile" className="navbar-link">Profile</Link>
+                <Link to="/" className="navbar-link logout-link" onClick={signOut}>Log out</Link>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <Link to="/login" className="navbar-link">Login</Link>
+            <Link to="/register" className="navbar-link">Register</Link>
+          </>
         )}
       </div>
     </nav>

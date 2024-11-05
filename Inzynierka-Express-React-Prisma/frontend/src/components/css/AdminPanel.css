@@ -6,6 +6,7 @@
   min-height: 100vh;
 }
 
+
 .admin-header {
   text-align: center;
   background: radial-gradient(circle, #34113a, #130616);
@@ -45,4 +46,25 @@
 .admin-header nav ul li a:hover {
   color: #ff4081;
   text-decoration: underline;
+}
+/* Styl dla sekcji z podsumowaniem */
+.admin-summary {
+  background-color: #1a1a1a;
+  padding: 15px; /* Adjust padding as needed */
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  margin: 20px auto; /* Center the box horizontally */
+  text-align: center;
+  width: 60%; /* Set width to 60% */
+  max-width: 800px; /* Optional: Set a maximum width */
+}
+.admin-summary h2 {
+  margin-bottom: 10px; /* Reduced margin */
+  font-size: 1.5rem; /* Reduced font size */
+  color: #d3a4e4;
+}
+.admin-summary p {
+  font-size: 1rem; /* Adjusted font size */
+  margin: 5px 0; /* Adjusted margin */
+  color: #ff80ab;
 }

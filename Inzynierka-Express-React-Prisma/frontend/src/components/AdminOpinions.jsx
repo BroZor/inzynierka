@@ -8,7 +8,7 @@ const AdminOpinions = () => {
   const [filteredReports, setFilteredReports] = useState([]);
   const [errMsg, setErrMsg] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all'); // Changed to a string
+  const [filterStatus, setFilterStatus] = useState('all');
 
   // Fetching opinion reports
   useEffect(() => {
@@ -17,7 +17,7 @@ const AdminOpinions = () => {
         const response = await axiosPrivate.get('/admin/reports/opinions');
         if (response.data && Array.isArray(response.data)) {
           setOpinionReports(response.data);
-          setFilteredReports(response.data); // Initialize filtered reports
+          setFilteredReports(response.data);
         } else {
           console.error('Response is not an array:', response.data);
           setOpinionReports([]);
@@ -36,17 +36,26 @@ const AdminOpinions = () => {
     const endpoint = action === 'resolve' ? `/admin/reports/opinions/${reportId}/resolve` : `/admin/reports/opinions/${reportId}/dismiss`;
     try {
       await axiosPrivate.put(endpoint);
-      setOpinionReports(opinionReports.map(report => 
-        report.id === reportId ? { ...report, status: action === 'resolve' ? 'resolved' : 'dismissed' } : report
-      ));
-      // Update filtered reports to reflect status change
+      setOpinionReports(opinionReports.map(report => {
+        if (report.id === reportId) {
+          return {
+            ...report,
+            status: action === 'resolve' ? 'resolved' : 'dismissed',
+            opinion: {
+              ...report.opinion,
+              status: action === 'resolve' ? 'blocked' : report.opinion.status 
+            }
+          };
+        }
+        return report;
+      }));
       filterReports(searchTerm, filterStatus);
     } catch (error) {
       console.error('Error updating opinion report:', error);
       setErrMsg('Failed to update opinion report.');
     }
   };
-
+  
   // Search and filter reports
   const handleSearchChange = (e) => {
     const term = e.target.value.toLowerCase();
@@ -62,9 +71,9 @@ const AdminOpinions = () => {
   const filterReports = (term, statusFilter) => {
     const filtered = opinionReports.filter(report => {
       const matchesSearch = report.opinion.event.name.toLowerCase().includes(term);
-      const matchesStatus = 
-        statusFilter === 'all' || 
-        (statusFilter === 'resolved' && report.status === 'resolved') || 
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'resolved' && report.status === 'resolved') ||
         (statusFilter === 'dismissed' && report.status === 'dismissed');
       return matchesSearch && matchesStatus;
     });
@@ -75,6 +84,7 @@ const AdminOpinions = () => {
     <div className="admin-opinions-container">
       <h2>Opinion Reports</h2>
       {errMsg && <p className="error-message">{errMsg}</p>}
+      
       
       <div className="search-filter">
         <input 
@@ -117,10 +127,13 @@ const AdminOpinions = () => {
       <ul className="opinion-list">
         {filteredReports.map(report => (
           <li className="opinion-item" key={report.id}>
-            <strong>Description:</strong> {report.description} <br/>
-            <strong>User:</strong> {report.user_report_opinion_User_idTouser.name} <br/>
+            <strong>Reported By:</strong> {report.user_report_opinion_User_idTouser.name} <br/>
             <strong>Event:</strong> {report.opinion.event.name} <br/>
+            <strong>Opinion Description:</strong> {report.opinion.description} <br/>
+           
             <strong>Status:</strong> {report.status} <br/>
+            
+            
             <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Resolve</button>
             <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Dismiss</button>
           </li>

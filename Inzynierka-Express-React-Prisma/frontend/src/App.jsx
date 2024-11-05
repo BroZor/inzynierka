@@ -18,8 +18,12 @@ import RequireAuth from './components/RequireAuth';
 import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
 import MyEvents from './components/MyEvents';
 import ResetPassword from './components/ResetPassword';
+import AdminPanel from './components/AdminPanel';
+import AdminEvents from './components/AdminEvents';
+import AdminOpinions from './components/AdminOpinions';
+import AdminUsers from './components/AdminUsers';
 
-// Zakazać zalogowanemu użytkownikowi dostęp do /register /login /reset-password
+
 
 function App() {
   return (
@@ -39,6 +43,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/events" element={<EventList />} />
             <Route path="/create-event" element={<CreateEvent />} />
+            {/* <Route path="/edit-event/:eventId" element={<EditEvent />} /> */}
             <Route path="/my-events" element={<MyEvents />} /> 
 
             <Route path="/event/:id" element={<EventDetail />} />
@@ -46,9 +51,15 @@ function App() {
             
           </Route>
           <Route element={<RequireAuth allowedRole={'admin'} />}> 
-            <Route path="/admin" element={ <div>Hejka adminie</div>} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/reports/:id" element={<ReportDetails />} />
+          <Route path="/admin/*" element={<AdminPanel />}>
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="events" element={<AdminEvents />} />
+            <Route path="opinions" element={<AdminOpinions />} />
+            
+            <Route path="event/:id" element={<EventDetail />} />
+
+            {/* <Route path="/event/:id" element={<EventDetail />} /> */}
+          </Route>
           </Route>
         </Route>
 
@@ -59,3 +70,4 @@ function App() {
 }
 
 export default App;
+
