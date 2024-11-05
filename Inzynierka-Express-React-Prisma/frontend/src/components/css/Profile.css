@@ -124,3 +124,7 @@
 .deactivate-button:hover {
   background-color: darkred;
 }
+#deactivation-header {
+  color: rgb(219, 4, 4);
+  font-weight: bold;
+}

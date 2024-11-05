@@ -8,43 +8,65 @@ const handleLogin = async (req, res) => {
     if (!user || !pwd) return res.status(400).json({ 'message': 'Username and password are required.' });
 
     try {
-        const foundUser = await prisma.credentials.findFirst({
+        const foundCredentials = await prisma.credentials.findFirst({
             where: {
                 OR: [
-                    { login: user }, //uzytkownik loguje sie loginem lub
-                    { email: user } //mailem
+                    { login: user }, // użytkownik loguje się loginem lub
+                    { email: user } // mailem
                 ]
             },
-            include: { // pobieramy dane z tabeli User powiazanego z credentials
-                user: true
+            select: {
+                id: true ,// pobierz tylko id credentials
+                password: true,
+                login:true
             }
         });
-        if (!foundUser) return res.sendStatus(400); //Unauthorized 
-
-        // check password
-        const match = await bcrypt.compare(pwd, foundUser.password);
+    
+        if (!foundCredentials) {
+            console.log("Użytkownik nie znaleziony.");
+            return;
+        }
+    
+        const credentialsId = foundCredentials.id;
+        const foundUser = await prisma.user.findFirst({
+            where: {
+                Credentials_id: credentialsId // wyszukaj użytkownika po credentialsId
+            },
+            select: {
+                admin: true, // pobierz pole admin
+                status:true
+            }
+        });
         
+        const role = foundUser && foundUser.admin ? "admin" : "user";
+        console.log(`Oto rola: ${role}`);
+        // check password
+
+        const match = await bcrypt.compare(pwd, foundCredentials.password);
+
+        if (foundUser.status === "deactivated") {return res.sendStatus(403); }
+
         if (match) {
             console.log("hasla takie same");
             //start JWT utworzenie Json Web Token na backendzie
             const accessToken = jwt.sign( //wziecie 
                 {
                     "UserInfo": {
-                        "username": foundUser.login,
-                        "role": foundUser.user.admin ? "admin" : "user" 
+                        "username": foundCredentials.login,
+                        "role": role
                     }
                 },
                 process.env.ACCESS_TOKEN_SECRET,
                 { expiresIn: '30s' }
             );
             const refreshToken = jwt.sign( //czas zalogowania
-                { "username": foundUser.login }, //username w tokenie to login z credentials
+                { "username": foundCredentials.login }, //username w tokenie to login z credentials
                 process.env.REFRESH_TOKEN_SECRET,
                 { expiresIn: '5d' }
             );
             try {
                 await prisma.credentials.update({
-                    where: { id: foundUser.id }, // Używamy ID do zlokalizowania rekordu
+                    where: { id: foundCredentials.id }, // Używamy ID do zlokalizowania rekordu
                     data: { refreshToken: refreshToken } // Tylko refreshToken
                 });
             } catch (dbError) {
@@ -64,9 +86,10 @@ const handleLogin = async (req, res) => {
         
           // Send access token
           console.log('Sending response: after Login:', { accessToken });
+          console.log(`User ${foundCredentials.login} jest zalogowany. Rola: ${foundUser.admin ? "admin" : "user" }`)
+       
           res.json({ accessToken });
           
-          console.log(`User ${foundUser.login} jest zalogowany. Rola: ${foundUser.user.admin ? "admin" : "user" }`)
             
         } else {
             res.sendStatus(403);
