@@ -182,17 +182,16 @@ const deactivateAccount = async (req, res) => {
         res.sendStatus(500);
     }
 };
-const JWT_SECRET = process.env.RESET_SECRET;
-const TOKEN_EXPIRATION = '1h';
 
+const TOKEN_EXPIRATION = '1h';
 //forgot and reset password
 
 //which email will send reset links. 
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-      user: 'twoj_email@gmail.com',
-      pass: 'twoje_haslo',
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
     },
   });
 
@@ -208,20 +207,22 @@ const forgotPassword = async (req, res) => {
     });
 
   
-    if (!user) {
+    if (!foundCredentials) {
       return res.status(404).json({ message: 'User not found' });
     }
   
-    const resetToken = jwt.sign({ credentialsId: foundCredentials.id }, JWT_SECRET, { expiresIn: TOKEN_EXPIRATION });
+    const resetToken = jwt.sign({ credentialsId: foundCredentials.id }, process.env.JWT_SECRET, { expiresIn: TOKEN_EXPIRATION });
   
-    const resetLink = `http://localhost:3000/reset-password/${resetToken}`;
+    const resetLink = `http://localhost:5173/reset-password/${resetToken}`;
   //settings of sent email with reset link
-    await transporter.sendMail({
-      from: 'twoj_email@gmail.com',
-      to: user.email,
+ /*   await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: foundCredentials.email,
       subject: 'Reset Password - Happening Platform',
-      text: `Kliknij w link, aby zresetować swoje hasło: ${resetLink}`,
-    });
+      text: `Click on the link to reset your password: ${resetLink}`,
+    });*/
+    console.log(`Reset Token: ${resetToken}`);
+    console.log(`Reset Link: ${resetLink}`);
   
     res.json({ message: 'Password reset link has been sent to your email' });
   };
@@ -232,7 +233,7 @@ const resetPassword = async (req, res) => {
     const { password } = req.body; 
   
     try {
-      const decoded = jwt.verify(token, JWT_SECRET);
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const credentialsId = decoded.credentialsId;
   
       const foundCredentials = await prisma.credentials.findUnique({

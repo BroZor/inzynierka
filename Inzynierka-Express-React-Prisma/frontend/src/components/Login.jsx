@@ -77,9 +77,8 @@ const validate = () => {
       setPwd('');
       setSuccessMsg('Zalogowano'); // ustawienie komunikatu o sukcesie
       setErrMsg(''); // wyczyszczenie komunikatu o błędzie
-      setTimeout(() => {
         navigate(from, { replace: true }); // przekierowanie po 2 sekundach
-      }, 2000);
+        window.location.reload();
     } catch (err) {
       if (!err?.response) {
         setErrMsg('No server response');

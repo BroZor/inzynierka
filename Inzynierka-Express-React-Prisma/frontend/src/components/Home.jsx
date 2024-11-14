@@ -5,10 +5,7 @@ import { Link } from "react-router-dom";
 const Home = () => {
   return (
     <div className="home-container">
-      <head>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet"/>
-</head>
-
       <header className="home-header">
         <h1>Welcome to Happening</h1>
         <p>Your go-to place for exciting events and happenings.</p>

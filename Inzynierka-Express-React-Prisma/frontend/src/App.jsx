@@ -16,7 +16,9 @@ import './App.css';
 import RequireAuth from './components/RequireAuth';
 import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
 import MyEvents from './components/MyEvents';
+import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
+
 import EditEvent from './components/EditEvent';
 
 // Zakazać zalogowanemu użytkownikowi dostęp do /register /login /reset-password
@@ -32,7 +34,8 @@ function App() {
           <Route element={<RedirectIfAuthenticated />}>
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/reset-password" element={<ResetPassword />} /> 
+            <Route path="/forgot-password" element={<ForgotPassword />} /> 
+            <Route path="/reset-password/:token" element={<ResetPassword />} /> 
           </Route>
 
           <Route element={<RequireAuth allowedRole={'user'} />}> 
