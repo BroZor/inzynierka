@@ -133,7 +133,7 @@ const validate = () => {
           Don't have an account? <Link to="/register">Register</Link>
         </p>
         <p className="forgot-password-link">
-          Forgot your password? <Link to="/reset-password">Reset it here</Link>
+          Forgot your password? <Link to="/forgot-password">Reset it here</Link>
         </p>
 
       </div>
