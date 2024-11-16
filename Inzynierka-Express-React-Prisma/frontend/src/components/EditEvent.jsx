@@ -581,11 +581,9 @@ const EditEvent = () => {
                     onChange={handleDateChange}
                     inline
                     highlightDates={[
-                        // Filtrujemy existingEventDates, aby wykluczyć daty, których id jest w datesToDelete
                         ...existingEventDates
                             .filter(event => !datesToDelete.includes(event.id))
                             .map(event => new Date(event.date)),
-                        // Dodajemy newEventDates
                         ...newEventDates.map(date => new Date(date))
                     ]}
                     dateFormat="dd.MM.yyyy"
