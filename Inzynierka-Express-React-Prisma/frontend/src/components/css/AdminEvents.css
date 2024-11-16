@@ -1,0 +1,96 @@
+.admin-event-reports-container {
+  color: #fff;
+  background-color: #1a1a1a;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  margin: 20px auto;
+}
+
+.admin-event-reports-container h2 {
+  color: #d3a4e4;
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.search-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.search-input {
+  width: 80%;
+  max-width: 400px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background-color: #292929;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.filter-options {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 10px;
+  padding: 10px;
+}
+
+.filter-options label {
+  color: #e0e0e0;
+  font-size: 1rem;
+  padding: 10px;
+}
+
+.event-report-list {
+  list-style: none;
+  padding: 10px;
+}
+
+.event-report-item {
+  background-color: #292929;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+.event-report-item strong {
+  color: #ff80ab;
+}
+
+.toggle-button {
+  background-color: #ff4081;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.3s;
+  margin-right: 10px;
+}
+
+.toggle-button.resolve {
+  background-color: #4caf50; /* Green for resolving */
+}
+
+.toggle-button.dismiss {
+  background-color: #f44336; /* Red for dismissing */
+}
+
+.toggle-button:hover {
+  background-color: #ff80ab;
+  transform: scale(1.05);
+}
+
+.error-message {
+  color: #ff6f61; /* Color for error messages */
+  text-align: center;
+  margin-bottom: 20px;
+}

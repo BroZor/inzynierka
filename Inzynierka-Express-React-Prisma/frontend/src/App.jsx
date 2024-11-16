@@ -18,6 +18,11 @@ import RedirectIfAuthenticated from './components/RedirectIfAuthenticated';
 import MyEvents from './components/MyEvents';
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
+import AdminPanel from './components/AdminPanel';
+import AdminEvents from './components/AdminEvents';
+import AdminOpinions from './components/AdminOpinions';
+import AdminUsers from './components/AdminUsers';
+
 
 import EditEvent from './components/EditEvent';
 
@@ -50,9 +55,15 @@ function App() {
             
           </Route>
           <Route element={<RequireAuth allowedRole={'admin'} />}> 
-            <Route path="/admin" element={ <div>Hejka adminie</div>} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/reports/:id" element={<ReportDetails />} />
+          <Route path="/admin/*" element={<AdminPanel />}>
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="events" element={<AdminEvents />} />
+            <Route path="opinions" element={<AdminOpinions />} />
+            
+            <Route path="event/:id" element={<EventDetail />} />
+
+            {/* <Route path="/event/:id" element={<EventDetail />} /> */}
+          </Route>
           </Route>
         </Route>
 
@@ -63,3 +74,4 @@ function App() {
 }
 
 export default App;
+

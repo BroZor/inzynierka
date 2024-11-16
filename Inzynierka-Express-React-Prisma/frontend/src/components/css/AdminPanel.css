@@ -1,0 +1,70 @@
+.admin-panel {
+  font-family: 'Roboto', 'Segoe UI', 'Open Sans', 'Helvetica Neue', sans-serif;
+  color: #fff;
+  background-color: #0e0e0e;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+
+.admin-header {
+  text-align: center;
+  background: radial-gradient(circle, #34113a, #130616);
+  padding: 30px 0;
+  margin-bottom: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.admin-header h1 {
+  color: #d3a4e4;
+  font-size: 2.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  margin: 0;
+}
+
+.admin-header nav ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.admin-header nav ul li {
+  display: inline;
+}
+
+.admin-header nav ul li a {
+  color: #ff80ab;
+  text-decoration: none;
+  font-size: 1.2rem;
+  transition: color 0.3s;
+}
+
+.admin-header nav ul li a:hover {
+  color: #ff4081;
+  text-decoration: underline;
+}
+/* Styl dla sekcji z podsumowaniem */
+.admin-summary {
+  background-color: #1a1a1a;
+  padding: 15px; /* Adjust padding as needed */
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  margin: 20px auto; /* Center the box horizontally */
+  text-align: center;
+  width: 60%; /* Set width to 60% */
+  max-width: 800px; /* Optional: Set a maximum width */
+}
+.admin-summary h2 {
+  margin-bottom: 10px; /* Reduced margin */
+  font-size: 1.5rem; /* Reduced font size */
+  color: #d3a4e4;
+}
+.admin-summary p {
+  font-size: 1rem; /* Adjusted font size */
+  margin: 5px 0; /* Adjusted margin */
+  color: #ff80ab;
+}
