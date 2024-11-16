@@ -154,13 +154,13 @@ if (parsedTopics.length > 0) {
 
 //EDIT
 const editEvent = async (req, res) => {
-    const { eventName, description, status,username, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates, imagesToDelete,datesToDelete } = req.body;
+    const { eventName, description, status, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates, imagesToDelete,datesToDelete } = req.body;
     const { eventId } = req.params;
     try {
         // Znalezienie użytkownika po nazwie
         const foundCredentials = await prisma.credentials.findFirst({
             where: {
-                login: username,
+                login: req.username,
             },
         });
 
@@ -316,7 +316,7 @@ eventDates.map(date => {
                     });
         
                     if (!dateRecord) {
-                        console.log(`Event date o id ${dateId} nie należy do wydarzenia o id ${eventId}`);
+                        console.log(`Event date of id ${dateId} doesn't belong to Event of id ${eventId}`);
                         deleteResults.push({ id: dateId, status: 'not_found_or_not_associated' });
                         continue;
                     }
