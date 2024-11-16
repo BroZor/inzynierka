@@ -42,7 +42,7 @@ const createEvent = async (req, res) => {
     const { eventName, description, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates } = req.body;
     try {
       // Znalezienie użytkownika po nazwie
-      const foundCredentials = await prisma.credentials.findUnique({
+      const foundCredentials = await prisma.credentials.findFirst({
         where: {
             login: req.username,
         },
@@ -156,7 +156,7 @@ const editEvent = async (req, res) => {
     const { eventId } = req.params;
     try {
         // Znalezienie użytkownika po nazwie
-        const foundCredentials = await prisma.credentials.findUnique({
+        const foundCredentials = await prisma.credentials.findFirst({
             where: {
                 login: req.username,
             },

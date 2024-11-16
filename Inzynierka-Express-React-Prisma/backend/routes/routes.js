@@ -88,10 +88,11 @@ router.get('/countries',getCountries);
 router.get('/cities',getCities);
 router.get('/states',getStates);
 
-//eventsController.js
-router.post('/addevent', verifyJWT, upload.array('images', 5),createEvent);
+//createEditEventController.js
+router.post('/addevent',upload.array('images', 5),createEvent);
 router.post('/editevent/:eventId', verifyJWT, upload.array('images', 5),editEvent);
 router.get('/editevent/:eventId', getEventForEdit);
+
 
 
 router.get('/categories', getCategories);
