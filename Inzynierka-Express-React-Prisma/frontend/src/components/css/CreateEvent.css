@@ -10,6 +10,7 @@
   border-radius: 8px; 
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
 }
+
 .remove-image-btn {
   position: absolute; 
   top: 5px; 
@@ -211,19 +212,15 @@
   display: none; 
 }
 
-.react-datepicker__day--highlighted-existing {
-  background-color: #ff80ab !important;
-  color: #fff !important;
+
+
+.react-datepicker__day--highlighted {
+  background-color: #ff80ab; 
+  color: #fff; 
 }
 
-.react-datepicker__day--highlighted-to-delete {
-  background-color: #ffb3b3 !important;
-  color: #000 !important;
-}
-
-.react-datepicker__day--highlighted-new {
-  background-color: #80ffaa !important;
-  color: #000 !important;
+.react-datepicker__day--highlighted:hover {
+  background-color: #ff4081; 
 }
 
 
