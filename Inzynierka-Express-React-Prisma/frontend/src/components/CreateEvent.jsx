@@ -4,6 +4,7 @@ import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import './css/CreateEvent.css';
+import { useNavigate } from 'react-router-dom';
 
 const CreateEvent = () => {
     const axiosPrivate = useAxiosPrivate();
@@ -15,6 +16,8 @@ const CreateEvent = () => {
     const [errMsg, setErrMsg] = useState('');
     const [errors, setErrors] = useState({});
     const [eventDates, setEventDates] = useState([]);
+    const navigate = useNavigate();
+
     const [eventDetails, setEventDetails] = useState({
         name: '',
         description: '',
@@ -284,6 +287,7 @@ const CreateEvent = () => {
             });
             console.log('Success:', response.data);
             alert('Event created successfully!');
+            navigate('/my-events');
         } catch (error) {
             console.error('Error:', error);
             alert(`Error: ${error.response ? error.response.data.message : error.message}`);

@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import "react-datepicker/dist/react-datepicker.css";
 import './css/CreateEvent.css';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import { useNavigate } from 'react-router-dom';
 const EditEvent = () => {
     const { eventId } = useParams();
     const [countries, setCountries] = useState([]);
@@ -23,7 +24,8 @@ const EditEvent = () => {
     const [imagesToDelete, setImagesToDelete] = useState([]);
 
     const axiosPrivate = useAxiosPrivate();
-    
+    const navigate = useNavigate();
+
     const [eventDetails, setEventDetails] = useState({
         name: '',
         description: '',
@@ -294,17 +296,18 @@ const EditEvent = () => {
         }
     
         try {
-            // Przekazujemy eventId w URL jako parametr
             const response = await axiosPrivate.post(`/editevent/${eventId}/cancel`);
             console.log('Event cancelled successfully:', response.data);
     
-            // Aktualizujemy status wydarzenia na "Cancelled"
             setEventDetails(prevDetails => ({
                 ...prevDetails,
                 status: 'Cancelled'
             }));
     
             alert('Event has been cancelled successfully.');
+            setIsCancelling(false);
+            setCancelConfirmation('');
+            navigate('/my-events');
         } catch (error) {
             console.error('Error cancelling event:', error);
             alert(`Error: ${error.response ? error.response.data.message : error.message}`);
@@ -376,6 +379,7 @@ const EditEvent = () => {
     
             console.log('Success:', response.data);
             alert('Event updated successfully!');
+            navigate('/my-events');
         } catch (error) {
             console.error('Error:', error);
             alert(`Error: ${error.response ? error.response.data.message : error.message}`);
@@ -578,10 +582,52 @@ const EditEvent = () => {
     ))}
 </div>
 
-
-
-
-
+<div className="cancel-event-section">
+    {/* Przycisk anulowania */}
+    {!isCancelling ? (
+        <button 
+            type="button"
+            className="cancel-event-button"
+            onClick={() => setIsCancelling(true)}
+            disabled={eventDetails.status === 'Cancelled'}
+        >
+            {eventDetails.status === 'Cancelled' ? 'Event Cancelled' : 'Cancel Event'}
+        </button>
+    ) : (
+        <div className="confirmation-container">
+            <h3>Confirm Event Cancellation</h3>
+            <label>
+                <strong>Type "cancel" to confirm:</strong>
+                <input
+                    type="text"
+                    id="cancelConfirmation"
+                    value={cancelConfirmation}
+                    onChange={(e) => setCancelConfirmation(e.target.value)}
+                    className="cancel-input"
+                    placeholder="Type 'cancel' here"
+                />
+            </label>
+            <div className="profile-action-buttons">
+                <button 
+                    type="button" 
+                    onClick={handleCancelEvent} 
+                    disabled={cancelConfirmation.toLowerCase() !== 'cancel'}
+                >
+                    Confirm
+                </button>
+                <button 
+                    type="button" 
+                    onClick={() => {
+                        setIsCancelling(false);
+                        setCancelConfirmation('');
+                    }}
+                >
+                    Cancel
+                </button>
+            </div>
+        </div>
+    )}
+</div>
                 <button type="submit" onClick={handleSubmit}>Update Event</button>
             </form>
         </div>

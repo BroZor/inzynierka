@@ -402,8 +402,6 @@ eventDates.map(date => {
 
 const cancelEvent = async (req, res) => {
     const { eventId } = req.params; // Pobieramy ID wydarzenia z parametrów URL
-    const login = req.username; 
-
     try {
         const foundCredentials = await prisma.credentials.findFirst({
             where: {
@@ -447,9 +445,7 @@ const cancelEvent = async (req, res) => {
 
         console.log(`Event with ID ${eventId} has been cancelled by user with ID ${userId}`);
 
-        const savedEvents = await prisma.saved_event.findMany({
-            where: { Event_id: parseInt(eventId) }
-        });
+        
 
         return res.status(200).json({ message: 'Event successfully cancelled', event: updatedEvent });
 
