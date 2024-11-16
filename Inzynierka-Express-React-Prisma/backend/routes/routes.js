@@ -17,6 +17,7 @@ const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
 const multer = require('multer');
 const verifyRole = require('../middleware/verifyRole');
+const { verify } = require('crypto');
 
 
 const imagesDir = path.join(__dirname, 'uploads', 'images');
@@ -89,8 +90,8 @@ router.get('/cities',getCities);
 router.get('/states',getStates);
 
 //createEditEventController.js
-router.post('/addevent',upload.array('images', 5),createEvent);
-router.post('/editevent/:eventId', upload.array('images', 5),editEvent);
+router.post('/addevent',verifyJWT,upload.array('images', 5),createEvent);
+router.post('/editevent/:eventId',verifyJWT, upload.array('images', 5),editEvent);
 router.get('/editevent/:eventId', getEventForEdit);
 
 

@@ -152,7 +152,7 @@ if (parsedTopics.length > 0) {
 
 
 const editEvent = async (req, res) => {
-    const { eventName, description, status, tags, website, ticket_cost, UserName, Country_id, State_id, City_id, topics, categories, eventDates, imagesToDelete } = req.body;
+    const { eventName, description, status, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates, imagesToDelete } = req.body;
     const { eventId } = req.params;
     try {
         // Znalezienie użytkownika po nazwie
@@ -194,10 +194,10 @@ const parsedStateId = isNaN(parseInt(State_id)) ? null : parseInt(State_id);
 const parsedCityId = isNaN(parseInt(City_id)) ? null : parseInt(City_id);
 
        // Poprawka dla parsedCategories i parsedTopics
-const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id.trim(), 10)) : (typeof categories === 'string' ? categories.split(',').map(id => parseInt(id.trim(), 10)) : []);
-const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim(), 10)) : (typeof topics === 'string' ? topics.split(',').map(id => parseInt(id.trim(), 10)) : []);
-
+        const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id.trim(), 10)) : (typeof categories === 'string' ? categories.split(',').map(id => parseInt(id.trim(), 10)) : []);
+        const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim(), 10)) : (typeof topics === 'string' ? topics.split(',').map(id => parseInt(id.trim(), 10)) : []);
         const parsedEventDates = Array.isArray(eventDates) ? 
+
 eventDates.map(date => {
   const parsedDate = new Date(date); // Spróbuj przekonwertować datę
   if (isNaN(parsedDate)) {
@@ -261,27 +261,29 @@ eventDates.map(date => {
 
         // Usunięcie wybranych zdjęć
         if (imagesToDelete && imagesToDelete.length > 0) {
-            const parsedImagesToDelete = imagesToDelete.split(',').map(imagePath => imagePath.trim());
-
-            const deleteImagePromises = parsedImagesToDelete.map(async (imagePath) => {
-                // Znajdź obraz w bazie danych
-                const imageRecord = await prisma.event_image.findFirst({
-                    where: { image_path: imagePath, Event_id: parseInt(eventId) }
+            const parsedImagesToDelete = imagesToDelete.split(',').map(id => parseInt(id, 10));
+        
+            const deleteImagePromises = parsedImagesToDelete.map(async (imageId) => {
+                // Znajdź obraz w bazie danych na podstawie identyfikatora
+                const imageRecord = await prisma.event_image.findUnique({
+                    where: { id: imageId }
                 });
-
+        
                 if (imageRecord) {
                     // Usuń obraz z bazy danych
                     await prisma.event_image.delete({ where: { id: imageRecord.id } });
-
+        
                     // Usuń plik z serwera
                     const filePath = path.join(__dirname, '..', 'public', imageRecord.image_path);
                     if (fs.existsSync(filePath)) {
                         fs.unlinkSync(filePath); // Usuń plik z serwera
+                        console.log(`Plik usunięty: ${filePath}`);
                     }
                 }
             });
-
+        
             await Promise.allSettled(deleteImagePromises);
+            console.log("Usunięte zdjęcia:", parsedImagesToDelete);
         }
 
         // Dodanie nowych zdjęć

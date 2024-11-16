@@ -16,6 +16,9 @@ const EditEvent = () => {
     const [errors, setErrors] = useState({});
     const [eventDates, setEventDates] = useState([]);
     const [currentMonth, setCurrentMonth] = useState(new Date());
+
+    const [imagesToDelete, setImagesToDelete] = useState([]);
+
     const axiosPrivate = useAxiosPrivate();
     
     const [eventDetails, setEventDetails] = useState({
@@ -196,12 +199,24 @@ const EditEvent = () => {
         setCurrentMonth(newDate);
     };
     const handleRemoveImage = (index) => {
-        const updatedImages = eventDetails.image.filter((_, i) => i !== index); // Remove the image file
-        const updatedPreviews = imagePreviews.filter((_, i) => i !== index); // Remove the image preview
+        const updatedImages = eventDetails.image.filter((_, i) => i !== index);
+        const updatedPreviews = imagePreviews.filter((_, i) => i !== index);
+    
+        // Sprawdzenie, czy usuwane zdjęcie jest identyfikatorem (czyli zdjęcie pobrane z serwera)
+        const deletedImageId = eventDetails.image[index];
+        console.log("Usuwam zdjęcie o ID:", deletedImageId);
+    
+        if (deletedImageId) {
+            setImagesToDelete((prev) => {
+                const updatedToDelete = [...prev, deletedImageId];
+                console.log("Aktualizuję imagesToDelete:", updatedToDelete);
+                return updatedToDelete;
+            });
+        }
+    
         setEventDetails({ ...eventDetails, image: updatedImages });
-        setImagePreviews(updatedPreviews); // Update the preview state
+        setImagePreviews(updatedPreviews);
     };
-
     const handleDateChange = (date) => {
         if (!date) return;
     
@@ -316,6 +331,7 @@ const EditEvent = () => {
         eventDetails.categories.forEach(id => {
             formData.append('categories', id);
         });
+        
     
         eventDetails.topics.forEach(id => {
             formData.append('topics', id);
@@ -333,13 +349,19 @@ const EditEvent = () => {
             });
         }
     
-        // Usuwanie zdjęć (jeśli są wybrane do usunięcia)
-        if (eventDetails.imagesToDelete && eventDetails.imagesToDelete.length > 0) {
-            formData.append('imagesToDelete', eventDetails.imagesToDelete.join(','));
+        if (Array.isArray(imagesToDelete) && imagesToDelete.length > 0) {
+            formData.append('imagesToDelete', imagesToDelete.join(','));
+            console.log("Dodano imagesToDelete do FormData:", imagesToDelete.join(','));
         }
-    
+        // Usuwanie zdjęć z serwera
+        console.log("=== FormData przed wysłaniem ===");
+        for (const [key, value] of formData.entries()) {
+            console.log(`${key}:`, value);
+        }
+        console.log("=== Koniec FormData ===");
+
         try {
-            // Zakładając, że masz 'eventId' w stanie lub przekazujesz je w inny sposób
+           
             const response = await axiosPrivate.post(`/editevent/${eventId}`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
