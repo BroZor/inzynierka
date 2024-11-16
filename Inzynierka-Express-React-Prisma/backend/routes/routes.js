@@ -91,7 +91,7 @@ router.get('/states',getStates);
 
 //createEditEventController.js
 router.post('/addevent',verifyJWT,upload.array('images', 5),createEvent);
-router.post('/editevent/:eventId',verifyJWT, upload.array('images', 5),editEvent);
+router.post('/editevent/:eventId', upload.array('images', 5),editEvent);//verifyJWT
 router.get('/editevent/:eventId', getEventForEdit);
 
 
