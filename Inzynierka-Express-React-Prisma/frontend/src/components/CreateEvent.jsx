@@ -62,8 +62,8 @@ const CreateEvent = () => {
             formErrors.description = "Description must be at least 20 characters long.";
         }
 
-        if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost <= 0) {
-            formErrors.ticketCost = "Ticket cost must be a positive number.";
+        if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost < 0) {
+            formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more than 0 for ticketed event";
         }
 
         if (eventDetails.website && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(eventDetails.website)) {

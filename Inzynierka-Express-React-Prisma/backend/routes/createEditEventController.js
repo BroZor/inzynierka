@@ -153,7 +153,6 @@ if (parsedTopics.length > 0) {
 
 
 //EDIT
-
 const editEvent = async (req, res) => {
     const { eventName, description, status,username, tags, website, ticket_cost, Country_id, State_id, City_id, topics, categories, eventDates, imagesToDelete,datesToDelete } = req.body;
     const { eventId } = req.params;
@@ -401,4 +400,64 @@ eventDates.map(date => {
     }
 };
 
-module.exports = { createEvent, editEvent,getEventForEdit };
+const cancelEvent = async (req, res) => {
+    const { eventId } = req.params; // Pobieramy ID wydarzenia z parametrów URL
+    const login = req.username; 
+
+    try {
+        const foundCredentials = await prisma.credentials.findFirst({
+            where: {
+                login: req.username,
+            },
+        });
+        
+        if (!foundCredentials) {
+            return res.status(404).json({ message: 'Credentials not found' });
+        }
+        
+        // Teraz użyj id z foundCredentials do wyszukania użytkownika
+        const foundUser = await prisma.user.findFirst({
+          where: {
+              Credentials_id: foundCredentials.id, // Użyj Credentials_id
+          },
+      });
+        
+        if (!foundUser) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        const userId = foundUser.id
+        // 1. Sprawdzenie, czy użytkownik jest właścicielem wydarzenia
+        const event = await prisma.event.findUnique({
+            where: { id: parseInt(eventId) },
+        });
+
+        if (!event) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+
+        if (event.User_id !== userId) {
+            return res.status(403).json({ message: 'You are not authorized to cancel this event' });
+        }
+
+        // 2. Aktualizacja statusu wydarzenia na "Cancelled"
+        const updatedEvent = await prisma.event.update({
+            where: { id: parseInt(eventId) },
+            data: { status: 'CANCELLED' }
+        });
+
+        console.log(`Event with ID ${eventId} has been cancelled by user with ID ${userId}`);
+
+        const savedEvents = await prisma.saved_event.findMany({
+            where: { Event_id: parseInt(eventId) }
+        });
+
+        return res.status(200).json({ message: 'Event successfully cancelled', event: updatedEvent });
+
+    } catch (error) {
+        console.error('Error cancelling event:', error);
+        return res.status(500).json({ message: 'Server error', error });
+    }
+};
+
+
+module.exports = { createEvent, editEvent,getEventForEdit,cancelEvent };

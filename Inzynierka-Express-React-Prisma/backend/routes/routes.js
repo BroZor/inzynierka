@@ -10,7 +10,7 @@ const {handleLogout} = require('./logoutController');
 const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword, forgotPassword} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const {getCities,getCountries,getStates} = require('./locationController')
-const {createEvent,editEvent, getEventForEdit} = require('./createEditEventController');
+const {createEvent,editEvent, getEventForEdit, cancelEvent} = require('./createEditEventController');
 const { getCategories, getTopics } = require('./categoriesAndTopicController');
 
 const verifyJWT = require('../middleware/verifyJWT');
@@ -91,7 +91,9 @@ router.get('/states',getStates);
 
 //createEditEventController.js
 router.post('/addevent',verifyJWT,upload.array('images', 5),createEvent);
-router.post('/editevent/:eventId', upload.array('images', 5),editEvent);//verifyJWT
+router.post('/editevent/:eventId',verifyJWT, upload.array('images', 5),editEvent);//verifyJWT
+router.post('/editevent/:eventId/cancel',verifyJWT, cancelEvent);//verifyJWT
+
 router.get('/editevent/:eventId', getEventForEdit);
 
 

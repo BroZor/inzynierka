@@ -17,6 +17,9 @@ const EditEvent = () => {
     const [eventDates, setEventDates] = useState([]);
     const [currentMonth, setCurrentMonth] = useState(new Date());
 
+    const [isCancelling, setIsCancelling] = useState(false);
+    const [cancelConfirmation, setCancelConfirmation] = useState('');
+
     const [imagesToDelete, setImagesToDelete] = useState([]);
 
     const axiosPrivate = useAxiosPrivate();
@@ -284,6 +287,30 @@ const EditEvent = () => {
         getTopics();
     }, []);
 
+    const handleCancelEvent = async () => {
+        if (cancelConfirmation.toLowerCase() !== 'cancel') {
+            alert('You must type "cancel" to confirm.');
+            return;
+        }
+    
+        try {
+            // Przekazujemy eventId w URL jako parametr
+            const response = await axiosPrivate.post(`/editevent/${eventId}/cancel`);
+            console.log('Event cancelled successfully:', response.data);
+    
+            // Aktualizujemy status wydarzenia na "Cancelled"
+            setEventDetails(prevDetails => ({
+                ...prevDetails,
+                status: 'Cancelled'
+            }));
+    
+            alert('Event has been cancelled successfully.');
+        } catch (error) {
+            console.error('Error cancelling event:', error);
+            alert(`Error: ${error.response ? error.response.data.message : error.message}`);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         const formErrors = validateForm();
@@ -359,7 +386,7 @@ const EditEvent = () => {
     return (
         <div className="create-event-container">
             <form className="create-event-form" onSubmit={handleSubmit}>
-                <h1>Edit Event</h1>
+                <h1>Edit Event</h1> 
                 <label htmlFor="name">Event Name</label>
                 <input
                     type="text"
@@ -550,6 +577,9 @@ const EditEvent = () => {
         
     ))}
 </div>
+
+
+
 
 
                 <button type="submit" onClick={handleSubmit}>Update Event</button>
