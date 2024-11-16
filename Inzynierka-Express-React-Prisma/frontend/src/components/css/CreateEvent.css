@@ -212,8 +212,6 @@
   display: none; 
 }
 
-
-
 .react-datepicker__day--highlighted {
   background-color: #ff80ab; 
   color: #fff; 
@@ -222,6 +220,34 @@
 .react-datepicker__day--highlighted:hover {
   background-color: #ff4081; 
 }
+
+
+
+
+
+
+.react-datepicker__day--highlighted-existing {
+  background-color: #ff80ab;
+  color: #fff;
+}
+
+.react-datepicker__day--highlighted-existing:hover {
+  background-color: #ff4081;
+}
+
+.react-datepicker__day--highlighted-new {
+  background-color: #80d8ff;
+  color: #fff;
+}
+
+.react-datepicker__day--highlighted-new:hover {
+  background-color: #40c4ff;
+}
+
+
+
+
+
 
 
 [id^="remove-button-"] {

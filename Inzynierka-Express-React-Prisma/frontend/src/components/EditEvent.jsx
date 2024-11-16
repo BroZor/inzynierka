@@ -15,7 +15,7 @@ const EditEvent = () => {
     const [topics, setTopics] = useState([]);
     const [errMsg, setErrMsg] = useState('');
     const [errors, setErrors] = useState({});
-    const [eventDates, setEventDates] = useState([]);
+
     const [currentMonth, setCurrentMonth] = useState(new Date());
 
     const [isCancelling, setIsCancelling] = useState(false);
@@ -577,22 +577,22 @@ const EditEvent = () => {
                     <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
                 </div>
                 <DatePicker
-                    selected={null}
-                    onChange={handleDateChange}
-                    inline
-                    highlightDates={[
-                        { dates: existingEventDates.map(d => d.date), className: 'react-datepicker__day--highlighted-existing' },
-                        { dates: datesToDelete.map(id => existingEventDates.find(d => d.id === id).date), className: 'react-datepicker__day--highlighted-to-delete' },
-                        { dates: newEventDates, className: 'react-datepicker__day--highlighted-new' }
-                    ]}
-                    dateFormat="dd.MM.yyyy"
-                    showPopperArrow={false}
-                    isClearable={false}
-                    monthsShown={1}
-                    minDate={new Date()}
-                    openToDate={currentMonth}
-                    onCalendarClose={() => setCurrentMonth(new Date())}
+                selected={null} 
+                onChange={handleDateChange}  
+                inline
+                highlightDates={[
+                    ...existingEventDates.map(event => new Date(event.date)),
+                    ...newEventDates.map(date => new Date(date))
+                ]}
+                isClearable={false}  
+                dateFormat="dd.MM.yyyy"
+                showPopperArrow={false}
+                monthsShown={1}
+                minDate={new Date()} 
+                openToDate={currentMonth} 
+                onCalendarClose={() => setCurrentMonth(new Date())} 
                 />
+
 
 
             {errors.eventDates && <p className="error-message">{errors.eventDates}</p>}
