@@ -10,7 +10,7 @@ const {handleLogout} = require('./logoutController');
 const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword, forgotPassword} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const {getCities,getCountries,getStates} = require('./locationController')
-const {createEvent,editEvent, getEventForEdit} = require('./eventsController');
+const {createEvent,editEvent, getEventForEdit} = require('./createEditEventController');
 const { getCategories, getTopics } = require('./categoriesAndTopicController');
 
 const verifyJWT = require('../middleware/verifyJWT');
@@ -54,7 +54,6 @@ const upload = multer({
   }
 });
 router.use('/uploads/images', express.static(path.join(__dirname, 'uploads', 'images')));
-
 router.post('/upload', upload.single('image'), (req, res) => {
   if (!req.file) {
       return res.status(400).send('No file uploaded');
@@ -66,6 +65,7 @@ router.post('/upload', upload.single('image'), (req, res) => {
   // Jeśli plik jest zapisany, odpowiedź serwera
   res.send(`File uploaded successfully: ${req.file.filename}`);
 });
+
 
 //profileController
 router.post('/profile-data',verifyJWT,returnProfileInfo);
@@ -98,14 +98,14 @@ router.get('/categories', getCategories);
 router.get('/topics', getTopics);
 
 
-router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
+router.get('/users',verifyJWT, async (req, res) => { 
     try {
       const users = await prisma.user.findMany();
       res.json(users);
     } catch (error) {
       res.status(500).json({ error: 'Could not fetch users' });
     }
-  });
+});
 
 
 
@@ -247,6 +247,7 @@ router.get("/getevent/:id", async (req, res) => {
     res.status(500).json({error: "Something went wrong!"});
   }
 });
+
 router.get('/events/filter',async(req,res)=>{
   try{
     const { search, tags, ticket_cost, country, state, city, startDate, endDate, free } = req.query[0];

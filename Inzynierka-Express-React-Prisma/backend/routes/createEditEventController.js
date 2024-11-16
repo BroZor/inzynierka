@@ -1,6 +1,13 @@
 const { PrismaClient } = require('@prisma/client'); 
 const prisma = new PrismaClient(); 
 
+
+//tutaj tylko createEvent, edit, getEventForEdit, cancelEvent
+
+//wiecej nie dodawać
+// stworzyć nowe Controllery np Opinioncontroller, ReportController, FilterController. 
+
+
 const getEventForEdit = async (req, res) => {
     const { eventId } = req.params;
     const parsedEventId = parseInt(eventId, 10);
