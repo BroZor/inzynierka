@@ -93,27 +93,6 @@ const EditEvent = () => {
             ...formErrors,
         });
     };
-    const validateField = (name, value) => {
-        let fieldErrors = {};
-
-        if (name === 'name' && (!value || value.length < 5)) {
-            fieldErrors.name = "Event name must be at least 5 characters long.";
-        }
-
-        if (name === 'description' && (!value || value.length < 20)) {
-            fieldErrors.description = "Description must be at least 20 characters long.";
-        }
-
-        if (name === 'ticketCost' && (isNaN(value) || value <= 0)) {
-            fieldErrors.ticketCost = "Ticket cost must be a positive number.";
-        }
-
-        if (name === 'website' && value && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(value)) {
-            fieldErrors.website = "Please provide a valid URL.";
-        }
-
-        return fieldErrors;
-    };
     const validateForm = () => {
         let formErrors = {};
 
@@ -126,8 +105,8 @@ const EditEvent = () => {
             formErrors.description = "Description must be at least 20 characters long.";
         }
 
-        if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost <= 0) {
-            formErrors.ticketCost = "Ticket cost must be a positive number.";
+        if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost < 0) {
+            formErrors.ticketCost = "Ticket cost must be 0 (for free event) or more (for ticketed event)";
         }
 
         if (eventDetails.website && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(eventDetails.website)) {
