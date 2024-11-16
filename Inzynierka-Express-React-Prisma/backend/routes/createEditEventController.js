@@ -303,24 +303,28 @@ eventDates.map(date => {
         }
 
         if (datesToDelete && datesToDelete.length > 0) {
-
             const parsedDatesToDelete = datesToDelete.split(',').map(id => parseInt(id, 10));
-
-            const deleteDatePromises = parsedDatesToDelete.map(async (dateId) => {
-                // Sprawdzenie, czy encja `event_date` istnieje
-                const dateRecord = await prisma.event_date.findFirst({
-                    where: {
-                        id: dateId,
-                        Event_id: parseInt(eventId) // Sprawdzenie, czy data należy do wydarzenia
+            const deleteResults = [];
+        
+            for (const dateId of parsedDatesToDelete) {
+                try {
+                    // Sprawdzenie, czy encja `event_date` istnieje i należy do podanego `eventId`
+                    const dateRecord = await prisma.event_date.findFirst({
+                        where: {
+                            id: dateId,
+                            Event_id: parseInt(eventId)
+                        }
+                    });
+        
+                    if (!dateRecord) {
+                        console.log(`Event date o id ${dateId} nie należy do wydarzenia o id ${eventId}`);
+                        deleteResults.push({ id: dateId, status: 'not_found_or_not_associated' });
+                        continue;
                     }
-                });
-                if (!dateRecord) {
-                    console.log(`Event date o id ${dateId} nie należy do wydarzenia o id ${eventId}`);
-                    return { id: dateId, status: 'not_found_or_not_associated' };
-                }
-            
-                if (dateRecord) {
-                    // Sprawdzenie, czy są użytkownicy zapisani na tę datę ze statusem "Attending" lub "Interested"
+        
+                    console.log(`Przetwarzanie event_date o id: ${dateId} powiązanego z eventId: ${eventId}`);
+        
+                    // Sprawdzenie, czy są użytkownicy zapisani ze statusem "Attending" lub "Interested"
                     const restrictedEvents = await prisma.saved_event.findMany({
                         where: {
                             Event_Dates_id: dateId,
@@ -330,14 +334,18 @@ eventDates.map(date => {
                             ]
                         }
                     });
-            
-                    // Jeśli istnieją użytkownicy ze statusem "Attending" lub "Interested", nie można usunąć `event_date`
+        
                     if (restrictedEvents.length > 0) {
-                        console.log(`Nie można usunąć event_date o id ${dateId}, ponieważ użytkownicy są zapisani ze statusem "Attending" lub "Interested".`);
-                        return { id: dateId, status: 'not_deleted', reason: 'users_registered' };
+                        console.log(`Nie można usunąć event_date o id ${dateId}, ponieważ użytkownicy są zapisani.`);
+                        deleteResults.push({
+                            id: dateId,
+                            status: 'not_deleted',
+                            reason: 'Users registered with status "Attending" or "Interested".'
+                        });
+                        continue;
                     }
-            
-                    // Usuń wszystkie `saved_event` powiązane z `event_date`, które mają status inny niż "Attending" lub "Interested"
+        
+                    // Usuń `saved_event`, które mają status inny niż "Attending" lub "Interested"
                     const removableEvents = await prisma.saved_event.findMany({
                         where: {
                             Event_Dates_id: dateId,
@@ -349,43 +357,42 @@ eventDates.map(date => {
                             }
                         }
                     });
-            
+        
                     if (removableEvents.length > 0) {
-                        const deleteSavedEventsPromises = removableEvents.map(async (event) => {
-                            await prisma.saved_event.delete({
-                                where: { id: event.id }
-                            });
-                        });
-                        await Promise.allSettled(deleteSavedEventsPromises);
+                        await Promise.all(removableEvents.map(async (event) => {
+                            await prisma.saved_event.delete({ where: { id: event.id } });
+                        }));
                         console.log(`Usunięto powiązane saved_event dla event_date o id: ${dateId}`);
                     }
-            
-                    // Teraz możemy bezpiecznie usunąć `event_date`
+        
+                    // Usuń `event_date`
                     await prisma.event_date.delete({ where: { id: dateId } });
                     console.log(`Usunięto event_date o id: ${dateId}`);
-                    return { id: dateId, status: 'deleted' };
+                    deleteResults.push({ id: dateId, status: 'deleted' });
+        
+                } catch (error) {
+                    console.error(`Error deleting event_date o id ${dateId}:`, error);
+                    deleteResults.push({
+                        id: dateId,
+                        status: 'error',
+                        reason: 'Server error occurred while deleting the date.'
+                    });
                 }
-            
-                return { id: dateId, status: 'not_found' };
-            });
-            
-            // Obsługa wyników usuwania
-            const deleteResults = await Promise.allSettled(deleteDatePromises);
-            const failedDeletions = deleteResults
-                .filter(result => result.value && result.value.status !== 'deleted')
-                .map(result => result.value);
-            
+            }
+        
+            // Przetworzanie wyników
+            const failedDeletions = deleteResults.filter(result => result.status !== 'deleted');
+            const successfulDeletions = deleteResults.filter(result => result.status === 'deleted');
+        
+            // Przygotowanie odpowiedzi
             if (failedDeletions.length > 0) {
-                console.log("Niektóre daty nie mogły zostać usunięte:", failedDeletions);
                 return res.status(400).json({
-                    message: 'Some dates could not be deleted because users are registered with status "Attending" or "Interested".',
-                    details: failedDeletions
+                    message: 'Some dates could not be deleted.',
+                    details: failedDeletions,
+                    success: successfulDeletions.length > 0
                 });
             }
-            
-           
-            
-}
+        }
 
         res.status(200).json({ message: 'Event updated successfully', event: updatedEvent });
     } catch (err) {
