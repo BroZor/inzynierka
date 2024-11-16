@@ -10,12 +10,14 @@ const {handleLogout} = require('./logoutController');
 const {returnProfileInfo, updateProfileInfo,updatePassword, deactivateAccount, resetPassword, forgotPassword} = require ('./profileController');
 const {handleRegister} = require ('./registerController');
 const {getCities,getCountries,getStates} = require('./locationController')
-const {createEvent,editEvent, getEventById} = require('./eventsController');
+const {createEvent,editEvent, getEventForEdit} = require('./eventsController');
+const { getCategories, getTopics } = require('./categoriesAndTopicController');
 
 const verifyJWT = require('../middleware/verifyJWT');
 const path = require('path');
 const multer = require('multer');
 const verifyRole = require('../middleware/verifyRole');
+
 
 const imagesDir = path.join(__dirname, 'uploads', 'images');
 // Tworzenie folderu, jeśli nie istnieje
@@ -89,9 +91,11 @@ router.get('/states',getStates);
 //eventsController.js
 router.post('/addevent', verifyJWT, upload.array('images', 5),createEvent);
 router.post('/editevent/:eventId', verifyJWT, upload.array('images', 5),editEvent);
+router.get('/editevent/:eventId', getEventForEdit);
 
-router.get('/editevent/:eventId', getEventById);
 
+router.get('/categories', getCategories);
+router.get('/topics', getTopics);
 
 
 router.get('/users',verifyJWT, async (req, res) => { //verifyJWT rujnuje program
@@ -614,22 +618,6 @@ router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
   }
 });
 
-router.get('/categories', async(req,res)=>{
-  try{
-    const categories = await prisma.category.findMany({select: {id:true,name:true}});
-    res.json(categories);
-  }catch(error){
-    res.status(500).json({error: "Could not fetch categories"});
-  }
-});
-router.get('/topics', async(req,res)=>{
-  try{
-    const topics = await prisma.topic.findMany({select: {id:true,name:true}});
-    res.json(topics);
-  }catch(error){
-    res.status(500).json({error: "Could not fetch topics"});
-  }
-});
 
 
 

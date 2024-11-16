@@ -1,5 +1,7 @@
+const { PrismaClient } = require('@prisma/client'); 
+const prisma = new PrismaClient(); 
 
-const getEventById = async (req, res) => {
+const getEventForEdit = async (req, res) => {
     const { eventId } = req.params;
     const parsedEventId = parseInt(eventId, 10);
     if (isNaN(parsedEventId)) {
@@ -295,4 +297,4 @@ eventDates.map(date => {
     }
 };
 
-module.exports = { createEvent, editEvent,getEventById };
+module.exports = { createEvent, editEvent,getEventForEdit };
