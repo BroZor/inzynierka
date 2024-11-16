@@ -26,6 +26,11 @@ const EditEvent = () => {
     const axiosPrivate = useAxiosPrivate();
     const navigate = useNavigate();
 
+    const [existingEventDates, setExistingEventDates] = useState([]); 
+    const [newEventDates, setNewEventDates] = useState([]); 
+    const [datesToDelete, setDatesToDelete] = useState([]); 
+
+
     const [eventDetails, setEventDetails] = useState({
         name: '',
         description: '',
@@ -64,7 +69,12 @@ const EditEvent = () => {
                 image: eventData.event_image ? eventData.event_image.map(img => img.id) : [],
             });
 
-            setEventDates(eventData.event_date ? eventData.event_date.map(date => new Date(date.date)) : []);
+            setExistingEventDates(
+                eventData.event_date.map(date => ({
+                    id: date.id,
+                    date: toLocalDate(new Date(date.date))
+                }))
+            );
             setImagePreviews(
                 eventData.event_image ? eventData.event_image.map(img => `http://localhost:3000${img.image_path}`) : []
             );
@@ -128,8 +138,8 @@ const EditEvent = () => {
         if (!eventDetails.city) {
             formErrors.city = "Please select a city.";
         }
-
-        if (eventDates.length === 0) {
+        
+        if (existingEventDates.length === 0 && newEventDates.length === 0) {
             formErrors.eventDates = "Please select at least one event date.";
         }
 /*
@@ -201,21 +211,44 @@ const EditEvent = () => {
         setEventDetails({ ...eventDetails, image: updatedImages });
         setImagePreviews(updatedPreviews);
     };
-    const handleDateChange = (date) => {
-        if (!date) return;
-    
-        setEventDates(prevDates => {
-            // Używamy getTime() do porównywania wartości dat
-            const exists = prevDates.some(d => d.getTime() === date.getTime());
-            if (exists) {
-                // Usuwamy datę, jeśli już istnieje
-                return prevDates.filter(d => d.getTime() !== date.getTime());
-            } else {
-                // Dodajemy nową datę, jeśli jej jeszcze nie ma
-                return [...prevDates, date];
-            }
-        });
+
+    const toLocalDate = (date) => {
+        const localDate = new Date(date.getTime() + date.getTimezoneOffset() * 60000);
+        return new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate());
     };
+
+    const handleDateChange = (selectedDate) => {
+        if (!selectedDate) return;
+    
+        // Sprawdź, czy data istnieje w `existingEventDates`
+        const existingDate = existingEventDates.find(d => d.date.getTime() === selectedDate.getTime());
+    
+        if (existingDate) {
+            // Data pochodzi z `existingEventDates`
+            if (datesToDelete.includes(existingDate.id)) {
+                // Jeśli `id` daty jest już w `datesToDelete`, usuń je stamtąd
+                setDatesToDelete(prev => prev.filter(id => id !== existingDate.id));
+            } else {
+                // Jeśli `id` daty nie ma w `datesToDelete`, dodaj je tam
+                setDatesToDelete(prev => [...prev, existingDate.id]);
+            }
+        } else {
+            // Sprawdź, czy data jest w `newEventDates`
+            const isNewDate = newEventDates.some(d => d.getTime() === selectedDate.getTime());
+    
+            if (isNewDate) {
+                // Usuń datę z `newEventDates`, jeśli już istnieje
+                setNewEventDates(prev => prev.filter(d => d.getTime() !== selectedDate.getTime()));
+            } else {
+                // Dodaj nową datę do `newEventDates`
+                setNewEventDates(prev => [...prev, selectedDate]);
+            }
+        }
+    };
+    
+    
+    
+
     useEffect(() => {
         const getCountries = async () => {
             try {
@@ -336,6 +369,7 @@ const EditEvent = () => {
         formData.append('State_id', eventDetails.state);
         formData.append('City_id', eventDetails.city);
     
+
         // Dodanie kategorii i tematów
         eventDetails.categories.forEach(id => {
             formData.append('categories', id);
@@ -346,10 +380,16 @@ const EditEvent = () => {
             formData.append('topics', id);
         });
     
-        // Dodanie daty wydarzenia
-        eventDates.forEach(date => {
+            
+        newEventDates.forEach(date => {
             formData.append('eventDates', date.toISOString());
         });
+
+            // Wysyłanie dat do usunięcia (tylko `id`)
+            if (datesToDelete.length > 0) {
+                formData.append('datesToDelete', datesToDelete.join(','));
+                console.log("Dodano datesToDelete do FormData:", datesToDelete);
+            }
     
         // Dodanie zdjęć (jeśli są nowe)
         if (eventDetails.image.length > 0) {
@@ -537,18 +577,24 @@ const EditEvent = () => {
                     <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
                 </div>
                 <DatePicker
-                selected={null}  // Pamiętaj, że selected nie jest używane do aktywnej daty, ponieważ obsługujemy wiele dat
-                onChange={handleDateChange}  
-                inline
-                highlightDates={eventDates}  // Zaznacz wszystkie daty, również wczytane z bazy danych
-                isClearable={false}  
-                dateFormat="dd.MM.yyyy"
-                showPopperArrow={false}
-                monthsShown={1}
-                minDate={new Date()}  // Zakładam, że wydarzenie nie może być w przeszłości
-                openToDate={currentMonth}  // Otwieranie kalendarza w miesiącu bieżącym
-                onCalendarClose={() => setCurrentMonth(new Date())}  // Reset kalendarza po zamknięciu
-            />
+                    selected={null}
+                    onChange={handleDateChange}
+                    inline
+                    highlightDates={[
+                        { dates: existingEventDates.map(d => d.date), className: 'react-datepicker__day--highlighted-existing' },
+                        { dates: datesToDelete.map(id => existingEventDates.find(d => d.id === id).date), className: 'react-datepicker__day--highlighted-to-delete' },
+                        { dates: newEventDates, className: 'react-datepicker__day--highlighted-new' }
+                    ]}
+                    dateFormat="dd.MM.yyyy"
+                    showPopperArrow={false}
+                    isClearable={false}
+                    monthsShown={1}
+                    minDate={new Date()}
+                    openToDate={currentMonth}
+                    onCalendarClose={() => setCurrentMonth(new Date())}
+                />
+
+
             {errors.eventDates && <p className="error-message">{errors.eventDates}</p>}
 
                 <label htmlFor="images">Images</label>
