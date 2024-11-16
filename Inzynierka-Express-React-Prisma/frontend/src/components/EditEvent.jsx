@@ -577,21 +577,26 @@ const EditEvent = () => {
                     <button type="button" onClick={() => handleMonthChange(1)}>Next &gt;</button>
                 </div>
                 <DatePicker
-                selected={null} 
-                onChange={handleDateChange}  
-                inline
-                highlightDates={[
-                    ...existingEventDates.map(event => new Date(event.date)),
-                    ...newEventDates.map(date => new Date(date))
-                ]}
-                isClearable={false}  
-                dateFormat="dd.MM.yyyy"
-                showPopperArrow={false}
-                monthsShown={1}
-                minDate={new Date()} 
-                openToDate={currentMonth} 
-                onCalendarClose={() => setCurrentMonth(new Date())} 
-                />
+    selected={null}
+    onChange={handleDateChange}
+    inline
+    highlightDates={[
+        // Filtrujemy existingEventDates, aby wykluczyć daty, których id jest w datesToDelete
+        ...existingEventDates
+            .filter(event => !datesToDelete.includes(event.id))
+            .map(event => new Date(event.date)),
+        // Dodajemy newEventDates
+        ...newEventDates.map(date => new Date(date))
+    ]}
+    dateFormat="dd.MM.yyyy"
+    showPopperArrow={false}
+    isClearable={false}
+    monthsShown={1}
+    minDate={new Date()}
+    openToDate={currentMonth}
+    onCalendarClose={() => setCurrentMonth(new Date())}
+/>
+
 
 
 
