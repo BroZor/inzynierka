@@ -1,58 +1,66 @@
 .event-detail {
-  padding: 40px; 
-  max-width: 1500px; 
-  margin: 40px auto; 
-  margin-bottom: 60px; 
-  background-color: #1a1a1a; 
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75); 
+  padding: 40px;
+  max-width: 1200px;
+  margin: 40px auto;
+  background-color: #1c1c1e;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8);
+  color: #f0f0f5;
 }
 
 .event-detail-wrapper {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  gap: 30px; 
+  gap: 40px;
 }
 
-.event-detail-left, 
+.event-detail-left,
 .event-detail-right {
   flex: 1;
-  padding: 25px;
-  background-color: #262626; 
-  border-radius: 10px;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+  padding: 30px;
+  background-color: #2c2c2e;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 
 .event-detail-image {
   width: 100%;
-  border-radius: 10px;
-  margin-bottom: 20px;
+  height: auto;
+  border-radius: 12px;
+  object-fit: cover;
+  margin-bottom: 25px;
 }
 
 .event-detail-title {
-  font-size: 2.4em;
+  font-size: 2.2em;
   font-weight: bold;
-  color: #d3a4e4; 
-  margin-bottom: 15px;
+  color: #c084fc;
+  margin-bottom: 18px;
 }
 
 .event-detail-date,
 .event-detail-city,
 .event-detail-description {
-  font-size: 1.3em;
-  color: #d0d0d0; 
-  margin-bottom: 12px;
+  font-size: 1.2em;
+  color: #e0e0e0;
+  margin-bottom: 16px;
 }
 
 .event-detail-status {
   font-size: 1.2em;
   font-weight: bold;
-  color: #ff4081; 
+  color: #ff69b4;
   margin-bottom: 20px;
 }
 
-.event-detail-rating,
+.event-detail-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
 .event-detail-tags,
 .event-detail-website,
 .event-detail-ticket-cost,
@@ -61,73 +69,361 @@
 .event-detail-organizer,
 .event-detail-category,
 .event-detail-attendees {
-  font-size: 1.2em;
-  color: #ffffff; 
+  font-size: 1.1em;
+  color: #cccccc;
   margin-bottom: 10px;
 }
 
-.event-detail-actions {
-  margin-top: 30px;
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-}
-
 .event-button {
-  padding: 6px 12px;
-  font-size: 1.2em;
-  color: white;
-  background-color: #ff4081; 
+  padding: 8px 16px;
+  font-size: 1.1em;
+  background-color: #7d5fff;
+  color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .event-button.active {
-  background-color: #ff80ab; 
+  background-color: #ae81ff;
 }
 
 .event-button:hover {
-  background-color: #d30066; 
-  transform: scale(1.05);
+  background-color: #5c47cc;
+  transform: translateY(-2px);
 }
 
 .event-button:active {
-  transform: scale(0.95);
+  transform: translateY(0);
 }
 
-.back-button {
-  background-color: #ff4081; 
-  color: white;
-  padding: 15px 30px;
-  font-size: large;
+.event-detail-dates {
+  margin-top: 30px;
+}
+.event-detail-dates {
+  display: flex;
+  flex-wrap: wrap; /* Allow wrapping to next line if necessary */
+  gap: 20px; /* Space between items */
+  margin-top: 30px;
+}
+
+.event-date-item {
+  flex: 1 1 200px; /* Adjust item size to fit within the container, minimum 200px width */
+  background-color: #323232;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  min-width: 200px; /* Ensures a minimum width for each date item */
+}
+
+.event-date {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #a5d6a7;
+}
+
+.event-date-attending,
+.event-date-interested {
+  font-size: 1.1em;
+  color: #e0e0e0;
+}
+
+.event-button {
+  padding: 8px 16px;
+  font-size: 1.1em;
+  background: linear-gradient(135deg, #ff4e92, #ff6db7);
+  color: #fff;
   border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 45%; 
+  margin-top: 10px; 
+  justify-content: center;
+  align-items: center;
+  justify-content: center;
+  
+}
+
+.event-button:hover {
+  background: linear-gradient(135deg, #c03c7e, #ff4e92); 
+  transform: translateY(-2px);
+}
+
+.event-button:active {
+  transform: translateY(0);
+}
+
+.event-detail-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 25px;
+  background-color: #2c2c2e;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.event-detail-comment-input {
+  height: 80px;
+  padding: 12px;
+  font-size: 1em;
+  border: 1px solid #444;
+  background-color: #1f1f1f;
+  color: #f0f0f5;
+  border-radius: 8px;
+  resize: none;
+}
+
+.event-detail-comment-button {
+  align-self: flex-end;
+  background-color: #ff69b4;
+  color: white;
+  border: none;
+  padding: 10px 24px;
   border-radius: 8px;
   cursor: pointer;
-  margin-top: 40px;
-  display: block;
-  width: fit-content;
-  margin-left: auto;
-  margin-right: auto;
-  transition: background-color 0.3s ease, transform 0.3s ease;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  
 }
 
-.back-button:hover {
-  background-color: #d30066; 
+.event-detail-comment-button:hover {
+  background-color: #e60073;
   transform: scale(1.05);
 }
 
-.back-button:active {
-  transform: scale(0.95);
+.event-detail-comments-wrapper {
+  background-color: #262626;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 30px;
 }
 
-.star {
-  font-size: 24px;
-  color: #ddd; 
-  margin-right: 4px;
+.event-detail-comment {
+  padding: 15px;
+  border-bottom: 1px solid #444;
 }
 
-.star.filled {
-  color: #ffcc00; 
+.event-detail-comment:last-of-type {
+  border-bottom: none;
+}
+
+.event-detail-comment-author {
+  font-weight: bold;
+  color: #81a1c1;
+}
+
+.event-detail-comment-date {
+  font-size: 0.9em;
+  color: #999;
+  margin-bottom: 10px;
+}
+
+.back-button {
+  display: block;
+  margin: 40px auto;
+  background-color: #7d5fff;
+  color: white;
+  padding: 14px 28px;
+  font-size: 1.2em;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background-color: #5c47cc;
+  transform: translateY(-3px);
+}
+
+
+.create-report {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.create-report-button {
+  background-color: #b00943; 
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 1.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.create-report-button:hover {
+  background-color: #e60073; 
+  transform: translateY(-3px); 
+}
+
+.create-report-button:active {
+  transform: translateY(0); 
+}
+
+.create-report-tooltip {
+  background-color: #333;
+  color: white;
+  padding: 5px;
+  border-radius: 5px;
+  font-size: 0.9em;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.create-report-tooltip span {
+  font-weight: bold;
+}
+
+
+
+@media (max-width: 768px) {
+  .create-report {
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .create-report-button {
+    width: 100%;
+    padding: 12px 24px;
+  }
+
+  .event-detail-wrapper {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .event-detail-left,
+  .event-detail-right {
+    padding: 20px;
+  }
+
+  .event-detail-title {
+    font-size: 1.8em; 
+  }
+
+  .event-detail-date,
+  .event-detail-city,
+  .event-detail-description,
+  .event-detail-status {
+    font-size: 1.1em; 
+  }
+
+  .event-detail-tags,
+  .event-detail-website,
+  .event-detail-ticket-cost,
+  .event-detail-country,
+  .event-detail-state,
+  .event-detail-organizer,
+  .event-detail-category,
+  .event-detail-attendees {
+    font-size: 1em;
+  }
+
+  .event-detail-rating {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .event-button {
+    width: 100%;
+    font-size: 1em;
+    padding: 12px 24px;
+  }
+
+  .event-detail-comment-form {
+    padding: 15px;
+  }
+
+  .event-detail-comment-input {
+    height: 100px; 
+    width: 100%;
+  }
+
+  .event-detail-comment-button {
+    padding: 12px 24px;
+    font-size: 1em;
+  }
+
+  .event-detail-comments-wrapper {
+    padding: 15px;
+  }
+
+  .event-detail-comment-author {
+    font-size: 1.1em; 
+  }
+
+  .event-detail-comment-date {
+    font-size: 0.8em; 
+  }
+
+  .back-button {
+    width: 100%;
+    font-size: 1.1em;
+    padding: 16px 28px;
+  }
+
+  .event-date-item {
+    padding: 10px;
+    margin-bottom: 15px;
+  }
+
+ 
+  .event-detail-image {
+    width: 100%;
+    height: auto;
+    margin-bottom: 20px;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .event-detail-title {
+    font-size: 1.5em;
+  }
+
+  .event-detail-date,
+  .event-detail-city,
+  .event-detail-description,
+  .event-detail-status {
+    font-size: 1em; 
+  }
+
+  .event-detail-tags,
+  .event-detail-website,
+  .event-detail-ticket-cost,
+  .event-detail-country,
+  .event-detail-state,
+  .event-detail-organizer,
+  .event-detail-category,
+  .event-detail-attendees {
+    font-size: 0.9em;
+  }
+
+  .event-button {
+    font-size: 1em;
+    padding: 12px;
+  }
+
+  .event-detail-comment-form {
+    padding: 12px;
+  }
+
+  .event-detail-comment-input {
+    height: 80px;
+  }
+
+  .event-detail-comment-button {
+    padding: 10px 20px;
+  }
+
+  .back-button {
+    font-size: 1em;
+    padding: 12px 24px;
+  }
 }

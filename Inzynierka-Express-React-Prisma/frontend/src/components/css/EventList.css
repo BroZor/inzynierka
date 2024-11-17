@@ -92,11 +92,11 @@ body {
   margin-top: 15px; /* Odstęp od góry */
   display: flex;
   flex-direction: column;
-  gap: 5px; /* Odstępy między filtrami */
+  gap: 5px; 
 }
 
 .active-filters h4 {
-  margin: 0; /* Usunięcie marginesu domyślnego dla nagłówka */
+  margin: 0; 
 }
 
 

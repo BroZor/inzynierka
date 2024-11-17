@@ -174,7 +174,7 @@ const EventDetail = () => {
           <p className="event-detail-description">{event.description}</p>
         </div>
         <div className="event-detail-right">
-          <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p>
+          {/* <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p> */}
           <p className="event-detail-tags">Tags: {event.tags}</p>
           {event.website && (
           <p className="event-detail-website">
@@ -210,7 +210,7 @@ const EventDetail = () => {
         </div>
       </div>
       <div className='event-detail-dates'>
-        <h3>Event Dates:</h3>
+        {/* <h3>Event Dates:</h3> */}
         {event.event_date.map((eventDate) => (
           <div key={eventDate.id} className="event-date-item">
             <p className="event-date">{new Date(eventDate.date).toLocaleDateString()}</p>
