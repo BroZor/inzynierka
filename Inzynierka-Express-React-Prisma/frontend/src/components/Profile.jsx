@@ -44,7 +44,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
     cityId:'',
     countryId:'',
     stateId:'',
-    profilePicture: '',
+    picture:'',
   });
   const [isEditing, setIsEditing] = useState(false);
   useEffect(() => {
@@ -282,7 +282,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
           ) : (
             <div className="profile-view">
               <img 
-                src="profile-picture-2.png" 
+                src={profile.picture || "/public/profile-picture-2.png"} 
                 alt="Profile" 
                 className="profile-picture" 
               />

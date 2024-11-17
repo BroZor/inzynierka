@@ -76,6 +76,7 @@ const returnProfileInfo = async (req, res) => {
             countryId : foundUser.Country_id,
             cityId : foundUser.City_id,
             stateId : foundUser.State_id,
+            picture : foundUser.picture
         });
 
     } catch (err) {

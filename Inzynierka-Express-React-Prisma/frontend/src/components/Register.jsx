@@ -75,13 +75,16 @@ const Register = () => {
   const schema = Joi.object({
     firstname: Joi.string().required().messages({
       'string.empty': 'Firstname is required',
+      'string.max' : 'Firstname must be at most 100 characters long'
     }),
     surname: Joi.string().required().messages({
       'string.empty': 'Surname is required',
+      'string.max' : 'Firstname must be at most 100 characters long'
     }),
     login: Joi.string().min(5).required().messages({
       'string.empty': 'Login is required',
       'string.min': 'Login must be at least 5 characters long',
+      'string.max' : 'Login must be at most 50 characters long'
     }),
     password: Joi.string()
     .min(8)
@@ -90,14 +93,17 @@ const Register = () => {
     .messages({
       'string.empty': 'Password is required',
       'string.min': 'Password must be at least 8 characters long',
-      'string.pattern.base': 'Password must contain at least one special character'
+      'string.pattern.base': 'Password must contain at least one special character',
+      'string.max' : 'Password must be at most 30 characters long'
     }),
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
       'string.empty': 'Email is required',
       'string.email': 'Email must be valid',
+      'string.max' : 'Email must be at most 255 characters long'
     }),
     name: Joi.string().required().messages({
       'string.empty': 'Name (Username) is required',
+      'string.max' : 'Name (Username) must be at most 50 characters long'
     }),
   });
 
