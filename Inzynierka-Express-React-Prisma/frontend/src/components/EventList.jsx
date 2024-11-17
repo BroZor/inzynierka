@@ -420,7 +420,7 @@ const EventList = () => {
               <img 
                 src={event.event_image && event.event_image[0]?.image_path 
                   ? "http://localhost:3000" + event.event_image[0]?.image_path 
-                  : '/event-default.jpg'} 
+                  : '/event-default.png'} 
                 alt={event.name} 
                 className="event-image" 
               />
@@ -442,7 +442,9 @@ const EventList = () => {
             <p className="event-city">City: {event.city.name}</p>
             <p className="event-country">Country: {event.country.name}</p>
             <p className="event-state">State: {event.state.name}</p>
-            <p className="event-cost">Ticket Cost: {event.ticket_cost}</p>
+            <p className="event-cost">
+              Tickets Cost : {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
+            </p>
   
             <div className='event-actions'>
               <button

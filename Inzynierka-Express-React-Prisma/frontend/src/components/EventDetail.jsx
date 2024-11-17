@@ -162,7 +162,12 @@ const EventDetail = () => {
       <div className="event-detail-wrapper">
         <div className="event-detail-left">
           <CreateReport eventId={event.id} whatToReport="Event"/>
-          <img src={"http://localhost:3000" + event.event_image[0]?.image_path} alt={event.name} className="event-detail-image" />
+          <img src={event.event_image && event.event_image[0]?.image_path 
+                  ? "http://localhost:3000" + event.event_image[0]?.image_path 
+                  : '/event-default.png'} 
+                alt={event.name} 
+                className="event-detail-image" 
+              />
           <h2 className="event-detail-title">{event.name}</h2>
           <p className="event-detail-date">Date: {new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
           <p className="event-detail-city">City: {event.city?.name}</p>
@@ -172,7 +177,10 @@ const EventDetail = () => {
           <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p>
           <p className="event-detail-tags">Tags: {event.tags}</p>
           <p className="event-detail-website">Website: <a href={event.website ? event.website : ""} target="_blank" rel="noopener noreferrer">{event.website}</a></p>
-          <p className="event-detail-ticket-cost">Ticket Cost: {event.ticket_cost}</p>
+          <p className="event-detail-ticket-cost">
+            Ticket Cost: {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
+          </p>
+
           <p className="event-detail-country">Country: {event.country?.name}</p>
           <p className="event-detail-state">State: {event.state?.name}</p>
           <p className="event-detail-organizer">Organizer: {event.user?.name}</p>
