@@ -210,7 +210,7 @@ const EventDetail = () => {
         </div>
       </div>
       <div className='event-detail-dates'>
-        <h3>Event Dates:</h3>
+        {/* <h3>Event Dates:</h3> */}
         {event.event_date.map((eventDate) => (
           <div key={eventDate.id} className="event-date-item">
             <p className="event-date">{new Date(eventDate.date).toLocaleDateString()}</p>
