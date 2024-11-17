@@ -660,7 +660,7 @@ const EditEvent = () => {
                 />
             </label>
             <div className="profile-action-buttons">
-                            <button id="confirm-button"
+                            <button id="cancel-button"
                                 type="button" 
                                 onClick={handleCancelEvent} 
                                 disabled={cancelConfirmation.toLowerCase() !== 'cancel'}
