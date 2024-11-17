@@ -138,7 +138,7 @@
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
-  width: 95%; 
+  width: 45%; 
   margin-top: 10px; 
   justify-content: center;
   align-items: center;
@@ -279,6 +279,8 @@
 .create-report-tooltip span {
   font-weight: bold;
 }
+
+
 
 @media (max-width: 768px) {
   .create-report {
