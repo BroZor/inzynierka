@@ -640,7 +640,6 @@ router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
 //Promise.allSettled() zawsze wykona te promises, które może,
 //a dla każdej, która jest błędna wyłapie błąd. 
 //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
-router.post('/profile-data', verifyJWT, returnProfileInfo);
 
 
 // Trasa do pobierania użytkowników

@@ -109,19 +109,22 @@ const EditEvent = () => {
         });
     };
     const validateForm = () => {
-        let formErrors = {};
-
-        // Validate each field
+        let formErrors = {};   
         if (!eventDetails.name || eventDetails.name.length < 5) {
             formErrors.name = "Event name must be at least 5 characters long.";
+        }
+        if (eventDetails.name.length > 80) {
+            formErrors.name = "Event name must be less than 80 characters long.";
         }
 
         if (!eventDetails.description || eventDetails.description.length < 20) {
             formErrors.description = "Description must be at least 20 characters long.";
         }
-
+        if (eventDetails.description.length > 4000) {
+            formErrors.description = "Description must be less than 4000 characters long.";
+        }
         if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost < 0) {
-            formErrors.ticketCost = "Ticket cost must be 0 (for free event) or more (for ticketed event)";
+            formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more for ticketed event";
         }
 
         if (eventDetails.website) {
@@ -141,11 +144,10 @@ const EditEvent = () => {
         if (!eventDetails.city) {
             formErrors.city = "Please select a city.";
         }
-        
-        if (existingEventDates.length === 0 && newEventDates.length === 0) {
+
+        if (eventDates.length === 0) {
             formErrors.eventDates = "Please select at least one event date.";
         }
-/*
         const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
         if (eventDetails.image.length > 0) {
             eventDetails.image.forEach(file => {
@@ -156,7 +158,7 @@ const EditEvent = () => {
                     formErrors.image = "Each image must be less than 5MB.";
                 }
             });
-        }*/
+        }
         return formErrors;
     };
     const handleCheckboxChange = (e) => {

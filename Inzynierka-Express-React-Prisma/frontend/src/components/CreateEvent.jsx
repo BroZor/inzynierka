@@ -60,11 +60,16 @@ const CreateEvent = () => {
         if (!eventDetails.name || eventDetails.name.length < 5) {
             formErrors.name = "Event name must be at least 5 characters long.";
         }
+        if (eventDetails.name.length > 80) {
+            formErrors.name = "Event name must be less than 80 characters long.";
+        }
 
         if (!eventDetails.description || eventDetails.description.length < 20) {
             formErrors.description = "Description must be at least 20 characters long.";
         }
-
+        if (eventDetails.description.length > 4000) {
+            formErrors.description = "Description must be less than 4000 characters long.";
+        }
         if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost < 0) {
             formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more for ticketed event";
         }
