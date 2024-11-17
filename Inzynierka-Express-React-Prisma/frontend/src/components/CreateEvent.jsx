@@ -66,7 +66,7 @@ const CreateEvent = () => {
         }
 
         if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost < 0) {
-            formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more than 0 for ticketed event";
+            formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more for ticketed event";
         }
 
         if (eventDetails.website) {

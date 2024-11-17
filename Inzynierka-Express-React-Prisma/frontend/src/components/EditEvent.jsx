@@ -65,7 +65,7 @@ const EditEvent = () => {
                 state: eventData.State_id,
                 city: eventData.City_id,
                 categories: eventData.event_category ? eventData.event_category.map(cat => cat.Category_id) : [],
-                topics: eventData.event_topic ? eventData.event_topic.map(top => top.id) : [],
+                topics: eventData.event_topic ? eventData.event_topic.map(top => top.Topic_id) : [],
                 image: eventData.event_image ? eventData.event_image.map(img => img.id) : [],
             });
 
@@ -472,7 +472,7 @@ const EditEvent = () => {
                     name="topics"
                     value={topic.id}
                     onChange={handleCheckboxChange}
-                    defaultChecked={eventDetails.topics.includes(topic.id)} // Użycie defaultChecked zamiast checked
+                    checked={eventDetails.topics.includes(topic.id)} 
                 />
                 {topic.name}
             </label>
