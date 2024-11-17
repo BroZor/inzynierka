@@ -23,8 +23,7 @@ const handleLogin = async (req, res) => {
         });
     
         if (!foundCredentials) {
-            console.log("Użytkownik nie znaleziony.");
-            return;
+            return res.status(401).json({ message: 'Login or Username not found.' }); 
         }
     
         const credentialsId = foundCredentials.id;
@@ -44,7 +43,7 @@ const handleLogin = async (req, res) => {
 
         const match = await bcrypt.compare(pwd, foundCredentials.password);
 
-        if (foundUser.status === "deactivated") {return res.sendStatus(403); }
+        if (foundUser.status === "deactivated") {return res.status(403).json({ message: 'This account has been deactivated' }); }
 
         if (match) {
             console.log("hasla takie same");
@@ -92,7 +91,7 @@ const handleLogin = async (req, res) => {
           
             
         } else {
-            res.sendStatus(403);
+            return res.status(401).json({ message: 'Incorrect password' }); 
         }
     } catch (error) {
         res.status(500).json({ 'message': error.message });

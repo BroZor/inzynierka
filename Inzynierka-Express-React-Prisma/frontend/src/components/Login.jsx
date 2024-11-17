@@ -42,6 +42,20 @@ const Login = () => {
     'string.empty': 'Password is required'
   })
 });
+const handleErrors = (err) => {
+  if (!err?.response) {
+    setErrMsg('No response from server. Please check your connection.');
+  } else if (err.response?.status === 400) {
+    setErrMsg('Invalid login credentials. Please check your username and password.');
+  } else if (err.response?.status === 401) {
+    setErrMsg('Unauthorized access. Please check your credentials.');
+  } else if (err.response?.status === 404) {
+    setErrMsg('User not found. Please register first.');
+  } else {
+    setErrMsg('An unknown error occurred. Please try again later.');
+  }
+  setSuccessMsg('');
+};
 
 const validate = () => {
   const result = schema.validate({ user, pwd }, { abortEarly: false });
@@ -85,9 +99,11 @@ const validate = () => {
       } else if (err.response?.status === 400) {
         setErrMsg('Missing username or password');
       } else if (err.response?.status === 401) {
-        setErrMsg('Unauthorized');
+        setErrMsg(err.response?.data?.message);
+      } else if (err.response?.status === 403) {
+        setErrMsg(err.response?.data?.message);
       } else {
-        setErrMsg('Login failed');
+        setErrMsg('Login failed. Please try again later.');
       }
 
       setSuccessMsg(''); // wyczyszczenie komunikatu o sukcesie
@@ -100,11 +116,11 @@ const validate = () => {
     <div className="login-container">
       
       <div className="login-form">
-      <section>
-        {errMsg && <p ref={errRef} className="errmsg">{errMsg}</p>}
-        {successMsg && <p className="successmsg">{successMsg}</p>}
-      </section>
         <h1>Login</h1>
+        <section>
+  {errMsg && <p ref={errRef} className="errmsg">{errMsg}</p>}
+  {successMsg && <p className="successmsg">{successMsg}</p>}
+</section>
         <form onSubmit={handleSubmit}  noValidate>
           <label htmlFor="user">Email or Login</label>
           <input
