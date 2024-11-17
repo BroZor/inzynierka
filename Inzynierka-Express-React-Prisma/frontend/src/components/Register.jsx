@@ -83,8 +83,14 @@ const Register = () => {
       'string.empty': 'Login is required',
       'string.min': 'Login must be at least 5 characters long',
     }),
-    password: Joi.string().required().messages({
+    password: Joi.string()
+    .min(8)
+    .pattern(new RegExp(/[!@#$%^&*(),.?":{}|<>]/))
+    .required()
+    .messages({
       'string.empty': 'Password is required',
+      'string.min': 'Password must be at least 8 characters long',
+      'string.pattern.base': 'Password must contain at least one special character'
     }),
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
       'string.empty': 'Email is required',
