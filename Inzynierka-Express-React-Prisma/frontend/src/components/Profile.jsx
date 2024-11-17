@@ -30,7 +30,15 @@ const [isConfirmingDeactivation, setIsConfirmingDeactivation] = useState(false);
 const [confirmationLogin, setConfirmationLogin] = useState('');
 const [deactivationMsg, setDeactivationMsg] = useState('');
 
-
+const availablePictures = [
+  '/public/profile-picture-1.png',
+  '/public/profile-picture-2.png',
+  '/public/profile-picture-3.png',
+  '/public/profile-picture-4.png',
+];
+const handlePictureSelect = (picture) => {
+  setSelectedPicture(picture);
+};
   const [profile, setProfile] = useState({
     name: '',
     email: '',
@@ -178,6 +186,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
       countryId: selectedCountry,
       stateId: selectedState,
       cityId: selectedCity,
+      picture: profile.picture,
     };
 
     try {
@@ -200,6 +209,25 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
           <h2>Personal Information</h2>
           {isEditing ? (
             <div className="profile-edit">
+
+               {/* Wybór obrazka */}
+               <div className="profile-picture-selection">
+  <h4>You can select your profile picture:</h4>
+  <div className="pictures-grid">
+    {availablePictures.map((picture, index) => (
+      <img
+        key={index}
+        src={picture}
+        alt={`Profile option ${index + 1}`}
+        className={`profile-option ${
+          profile.picture === picture ? 'selected' : ''
+        }`}
+        onClick={() => setProfile({ ...profile, picture })}
+      />
+    ))}
+  </div>
+</div>
+
               <label>
                 <strong>First Name:</strong>
                 <input

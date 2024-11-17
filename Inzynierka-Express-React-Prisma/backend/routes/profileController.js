@@ -88,7 +88,7 @@ const returnProfileInfo = async (req, res) => {
 
 const updateProfileInfo = async (req, res) => {
     try {
-        const { firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
+        const { firstname, surname, birthdate, countryId, stateId, cityId,picture } = req.body;
         const formattedBirthdate = birthdate ? new Date(birthdate).toISOString() : null;
          const foundCredentials = await prisma.credentials.findFirst({
               where: {login: req.username,},
@@ -113,6 +113,7 @@ const updateProfileInfo = async (req, res) => {
                 Country_id: parsedCountryId || null,
                 State_id: parsedStateId || null,
                 City_id: parsedCityId || null,
+                picture:picture || null
             },
         });
 
