@@ -98,7 +98,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
   useEffect(() => {
     const getProfile = async () => {
       try {
-        const response = await axiosPrivate.post('/profile-data');
+        const response = await axiosPrivate.get('/profile-data');
         const userProfile = response.data;
         setProfile(userProfile); 
         setSelectedCountry(userProfile.countryId);

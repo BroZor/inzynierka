@@ -87,9 +87,9 @@ const returnProfileInfo = async (req, res) => {
 
 const updateProfileInfo = async (req, res) => {
     try {
-        const { name, firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
+        const { firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
         const formattedBirthdate = birthdate ? new Date(birthdate).toISOString() : null;
-         const foundCredentials = await prisma.credentials.findUnique({
+         const foundCredentials = await prisma.credentials.findFirst({
               where: {login: req.username,},
           }); 
           if (!foundCredentials) {return res.status(404).json(
@@ -106,7 +106,6 @@ const updateProfileInfo = async (req, res) => {
                   id: foundUser.id
               },
             data: {
-                name,
                 firstname,
                 surname,
                 birthdate:formattedBirthdate,
@@ -128,7 +127,6 @@ const updateProfileInfo = async (req, res) => {
 };
 const updatePassword = async (req, res) => {
     try {
-        
         const { oldPassword, newPassword } = req.body;
         const foundCredentials = await prisma.credentials.findFirst({
             where: { login: req.username },
@@ -141,7 +139,6 @@ const updatePassword = async (req, res) => {
             return res.status(403).json({ message: 'Old password is incorrect' });
         }
         const hashedNewPassword = await bcrypt.hash(newPassword, 10);
-
         const updatedCredentials = await prisma.credentials.update({
             where: { id: foundCredentials.id },
             data: { password: hashedNewPassword },
@@ -149,7 +146,6 @@ const updatePassword = async (req, res) => {
         return res.status(200).json({
             message: 'Password updated successfully',
         });
-
     } catch (err) {
         console.error(err);
         res.sendStatus(500);
@@ -171,7 +167,7 @@ const deactivateAccount = async (req, res) => {
 
         const updatedUser = await prisma.user.update({
             where: { id: foundUser.id },
-            data: { status: "deactivated" },
+            data: { status: "DEACTIVATED" },
         });
         return res.status(200).json({
             message: 'Account has been deactivated',
