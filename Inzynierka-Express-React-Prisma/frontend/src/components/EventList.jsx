@@ -417,7 +417,13 @@ const EventList = () => {
         {events.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
             <Link to={`/event/${event.id}`}>
-              <img src={"http://localhost:3000"+event.event_image[0]?.image_path} alt={event.name} className="event-image" />
+              <img 
+                src={event.event_image && event.event_image[0]?.image_path 
+                  ? "http://localhost:3000" + event.event_image[0]?.image_path 
+                  : '/event-default.jpg'} 
+                alt={event.name} 
+                className="event-image" 
+              />
             </Link>
             <CreateReport eventId={event.id} whatToReport="Event"/>
             <h3 className="event-title">{event.name}</h3>
