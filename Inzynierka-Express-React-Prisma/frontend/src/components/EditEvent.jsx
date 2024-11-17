@@ -639,7 +639,7 @@ const EditEvent = () => {
     {!isCancelling ? (
         <button 
             type="button"
-            className="cancel-event-button"
+            id="cancel-button"
             onClick={() => setIsCancelling(true)}
             disabled={eventDetails.status === 'Cancelled'}
         >
@@ -660,22 +660,23 @@ const EditEvent = () => {
                 />
             </label>
             <div className="profile-action-buttons">
-                <button 
-                    type="button" 
-                    onClick={handleCancelEvent} 
-                    disabled={cancelConfirmation.toLowerCase() !== 'cancel'}
-                >
-                    Confirm
-                </button>
-                <button 
-                    type="button" 
-                    onClick={() => {
-                        setIsCancelling(false);
-                        setCancelConfirmation('');
-                    }}
-                >
-                    Cancel
-                </button>
+                            <button id="confirm-button"
+                                type="button" 
+                                onClick={handleCancelEvent} 
+                                disabled={cancelConfirmation.toLowerCase() !== 'cancel'}
+                            >
+                                Confirm
+                            </button>
+                            <button 
+                                type="button" 
+                                id="go-back-button"
+                                onClick={() => {
+                                    setIsCancelling(false);
+                                    setCancelConfirmation('');
+                                }}
+                            >
+                                Go back
+                            </button>
             </div>
         </div>
     )}

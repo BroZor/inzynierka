@@ -310,3 +310,74 @@
   color: darkred;
 }
 
+
+
+/* Styl przycisku Cancel Event */
+/* Styl przycisku Cancel Event używając id */
+#cancel-button {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 10px 10px; /* Zmniejszony poziomy padding */
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 20px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #b10219ab, #4b1618);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  width: 50%; /* Zmniejsz szerokość o połowę */
+  max-width: 200px; /* Ograniczenie maksymalnej szerokości */
+}
+
+/* Efekt hover */
+#cancel-button:hover:not(:disabled) {
+  background-color: darkred;
+  transform: scale(1.05);
+}
+
+/* Styl dla przycisku, gdy jest nieaktywny */
+#cancel-button:disabled {
+  background-color: grey;
+  cursor: not-allowed;
+}
+#go-back-button {
+  background-color: green;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #0b7426, #154f13);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#go-back-button:hover {
+  background-color: darkgreen;
+}
+#confirm-button {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #b10219ab, #4b1618);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#confirm-button:hover:not(:disabled) {
+  background-color: darkred;
+}
+
+#confirm-button:disabled {
+  background-color: grey;
+  cursor: not-allowed;
+}
+
+.profile-action-buttons {
+  display: flex;
+  gap: 10px; /* Odstęp między przyciskami */
+  align-items: center;
+}
