@@ -69,9 +69,12 @@ const CreateEvent = () => {
             formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more than 0 for ticketed event";
         }
 
-        if (eventDetails.website && !/^https?:\/\/[^\s$.?#].[^\s]*$/.test(eventDetails.website)) {
-            formErrors.website = "Please provide a valid URL.";
-        }
+        if (eventDetails.website) {
+            const urlPattern = /^https?:\/\/[^\s$.?#].[^\s]*$/;
+            if (!urlPattern.test(eventDetails.website.trim())) {
+              formErrors.website = "Please provide a valid URL.";
+            }
+          }
         if (!eventDetails.country) {
             formErrors.country = "Please select a country.";
         }

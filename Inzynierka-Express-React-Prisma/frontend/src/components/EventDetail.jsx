@@ -176,8 +176,11 @@ const EventDetail = () => {
         <div className="event-detail-right">
           <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p>
           <p className="event-detail-tags">Tags: {event.tags}</p>
-          <p className="event-detail-website">Website: <a href={event.website ? event.website : ""} target="_blank" rel="noopener noreferrer">{event.website}</a></p>
-          <p className="event-detail-ticket-cost">
+          {event.website && (
+          <p className="event-detail-website">
+            Website: <a href={event.website} target="_blank" rel="noopener noreferrer">{event.website}</a>
+          </p>
+        )}  <p className="event-detail-ticket-cost">
             Ticket Cost: {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
           </p>
 
