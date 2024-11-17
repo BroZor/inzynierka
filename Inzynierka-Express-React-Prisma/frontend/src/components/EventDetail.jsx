@@ -174,7 +174,7 @@ const EventDetail = () => {
           <p className="event-detail-description">{event.description}</p>
         </div>
         <div className="event-detail-right">
-          <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p>
+          {/* <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p> */}
           <p className="event-detail-tags">Tags: {event.tags}</p>
           {event.website && (
           <p className="event-detail-website">
