@@ -33,7 +33,7 @@ const EventList = () => {
     //console.log(_data)
     try{
       console.log(_data)
-      const res = await axios.get("http://localhost:3000/events/filter",{
+      const res = await axios.get("/events/filter",{
         params: _data
       })
       setEvents(res.data)
@@ -54,7 +54,7 @@ const EventList = () => {
 
   const getAttendance = async () => {
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/attendance")
+      const res = await axiosPrivate.get("/event/attendance")
       setAttending(res.data)
 
       console.log("attending: ",attending);
@@ -66,7 +66,7 @@ const EventList = () => {
 
   const getInterested = async () =>{
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/interested")
+      const res = await axiosPrivate.get("/event/interested")
       setInterested(res.data)
 
       console.log("interested: ",interested);
@@ -78,7 +78,7 @@ const EventList = () => {
 
   const getCategories = async () =>{
     try{
-      const res = await axios.get("http://localhost:3000/categories")
+      const res = await axios.get("/categories")
       setCategories(res.data)
     }
     catch(error){
@@ -88,7 +88,7 @@ const EventList = () => {
 
   const getTopics = async () =>{
     try{
-      const res = await axios.get("http://localhost:3000/topics")
+      const res = await axios.get("/topics")
       setTopics(res.data)
     }
     catch(error){
@@ -124,7 +124,7 @@ const EventList = () => {
     const date = events.find((e)=>e.id === id).event_date[0]?.date;
     console.log("data tego gonwa: ", date)
     if(date != undefined){
-      const res = await axiosPrivate.patch("http://localhost:3000/event/update/"+whatToUpdate,{
+      const res = await axiosPrivate.patch("/event/update/"+whatToUpdate,{
         statusNew: _statusNew,
         statusPrev: _statusPrev,
         eventId: id,
@@ -397,19 +397,6 @@ const EventList = () => {
             />
             Free events only
           </label>
-        </div>
-
-        {/* Display selected filters */}
-        <div className="active-filters">
-          <h4>Active Filters:</h4>
-          {selectedCountry && <span>Country: <strong>{selectedCountry}</strong></span>}
-          {selectedState && <span>State: <strong>{selectedState}</strong></span>}
-          {selectedCity && <span>City: <strong>{selectedCity}</strong></span>}
-          {startDate && <span>Start Date: <strong>{startDate}</strong></span>}
-          {endDate && <span>End Date: <strong>{endDate}</strong></span>}
-          {selectedCategory.length > 0 && <span>Categories: <strong>{selectedCategory.map((cat) => categories.find((category) => category.id == cat).name).join(', ')}</strong></span>}
-          {selectedTopic.length > 0 && <span>Topics: <strong>{selectedTopic.map((top) => topics.find((topic) => topic.id == top).name).join(', ')}</strong></span>}
-          {isFree && <span>Filter: <strong>Free events only</strong></span>}
         </div>
       </div>
   
