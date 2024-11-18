@@ -41,14 +41,14 @@
 
 .event-detail-date,
 .event-detail-city,
-.event-detail-description {
+.event-detail-description,
+.event-detail-status {
   font-size: 1.2em;
   color: #e0e0e0;
   margin-bottom: 16px;
 }
 
 .event-detail-status {
-  font-size: 1.2em;
   font-weight: bold;
   color: #ff69b4;
   margin-bottom: 20px;
@@ -74,15 +74,21 @@
   margin-bottom: 10px;
 }
 
+
 .event-button {
   padding: 8px 16px;
   font-size: 1.1em;
-  background-color: #7d5fff;
+  background: linear-gradient(135deg, #ff4e92, #ff6db7);
   color: #fff;
   border: none;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
+  width: 100%; /* Ensures full width for buttons */
+  margin-top: 20px; /* Increased top margin to add space between the button and other elements */
+  margin-bottom: 20px; /* Added bottom margin to space buttons apart */
+  justify-content: center;
+  align-items: center;
 }
 
 .event-button.active {
@@ -90,7 +96,7 @@
 }
 
 .event-button:hover {
-  background-color: #5c47cc;
+  background: linear-gradient(135deg, #c03c7e, #ff4e92);
   transform: translateY(-2px);
 }
 
@@ -100,16 +106,13 @@
 
 .event-detail-dates {
   margin-top: 30px;
-}
-.event-detail-dates {
   display: flex;
   flex-wrap: wrap; /* Allow wrapping to next line if necessary */
   gap: 20px; /* Space between items */
-  margin-top: 30px;
 }
 
 .event-date-item {
-  flex: 1 1 200px; /* Adjust item size to fit within the container, minimum 200px width */
+  flex: 1 1 200px;
   background-color: #323232;
   padding: 15px;
   border-radius: 8px;
@@ -127,32 +130,6 @@
 .event-date-interested {
   font-size: 1.1em;
   color: #e0e0e0;
-}
-
-.event-button {
-  padding: 8px 16px;
-  font-size: 1.1em;
-  background: linear-gradient(135deg, #ff4e92, #ff6db7);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  width: 45%; 
-  margin-top: 10px; 
-  justify-content: center;
-  align-items: center;
-  justify-content: center;
-  
-}
-
-.event-button:hover {
-  background: linear-gradient(135deg, #c03c7e, #ff4e92); 
-  transform: translateY(-2px);
-}
-
-.event-button:active {
-  transform: translateY(0);
 }
 
 .event-detail-comment-form {
@@ -185,7 +162,6 @@
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
-  
 }
 
 .event-detail-comment-button:hover {
@@ -238,7 +214,6 @@
   transform: translateY(-3px);
 }
 
-
 .create-report {
   display: flex;
   justify-content: flex-start;
@@ -248,7 +223,7 @@
 }
 
 .create-report-button {
-  background-color: #b00943; 
+  background-color: #b00943;
   color: white;
   border: none;
   padding: 10px 20px;
@@ -259,12 +234,12 @@
 }
 
 .create-report-button:hover {
-  background-color: #e60073; 
-  transform: translateY(-3px); 
+  background-color: #e60073;
+  transform: translateY(-3px);
 }
 
 .create-report-button:active {
-  transform: translateY(0); 
+  transform: translateY(0);
 }
 
 .create-report-tooltip {
@@ -280,8 +255,7 @@
   font-weight: bold;
 }
 
-
-
+/* Media Queries */
 @media (max-width: 768px) {
   .create-report {
     justify-content: center;
@@ -304,14 +278,14 @@
   }
 
   .event-detail-title {
-    font-size: 1.8em; 
+    font-size: 1.8em;
   }
 
   .event-detail-date,
   .event-detail-city,
   .event-detail-description,
   .event-detail-status {
-    font-size: 1.1em; 
+    font-size: 1.1em;
   }
 
   .event-detail-tags,
@@ -341,7 +315,7 @@
   }
 
   .event-detail-comment-input {
-    height: 100px; 
+    height: 100px;
     width: 100%;
   }
 
@@ -355,11 +329,11 @@
   }
 
   .event-detail-comment-author {
-    font-size: 1.1em; 
+    font-size: 1.1em;
   }
 
   .event-detail-comment-date {
-    font-size: 0.8em; 
+    font-size: 0.8em;
   }
 
   .back-button {
@@ -373,14 +347,12 @@
     margin-bottom: 15px;
   }
 
- 
   .event-detail-image {
     width: 100%;
     height: auto;
     margin-bottom: 20px;
   }
 }
-
 
 @media (max-width: 480px) {
   .event-detail-title {
@@ -391,7 +363,7 @@
   .event-detail-city,
   .event-detail-description,
   .event-detail-status {
-    font-size: 1em; 
+    font-size: 1em;
   }
 
   .event-detail-tags,

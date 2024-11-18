@@ -235,7 +235,7 @@ const EventDetail = () => {
         Back to Events List
       </button>
       <div className='event-detail-addComment'>
-        <h3>Add Comment:</h3>
+        <h3>Reviews:</h3>
         <form className='event-detail-comment-form' onSubmit={handleAddComment}>
           <label className='event-detail-comment-label' htmlFor='rating'>Rating:</label>
           <Rating 
