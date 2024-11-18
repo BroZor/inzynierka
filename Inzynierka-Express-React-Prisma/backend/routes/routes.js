@@ -586,6 +586,9 @@ router.get('/events/filter', verifyJWT, async(req,res)=>{
       return acc;
     }, {});
 
+    filtered_events = filtered_events.sort((a, b) => {
+      if ()
+
     res.status(200).json(filtered_events);  
   }catch(error){
     console.log(error)

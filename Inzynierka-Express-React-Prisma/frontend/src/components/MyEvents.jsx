@@ -156,21 +156,21 @@ const MyEvents = () => {
           All Events
         </button>
         <button 
-          id="view-button-organizing" 
+          id="view-button-attending" 
           className={`view-button ${viewMode === 'organizing' ? 'active' : ''}`} 
           onClick={() => setViewMode('organizing')}
         >
           Organizing
         </button>
         <button 
-          id="view-button-past" 
+          id="view-button-attending" 
           className={`view-button ${viewMode === 'past' ? 'active' : ''}`} 
           onClick={() => setViewMode('past')}
         >
           Past
         </button>
         <button 
-          id="view-button-upcoming" 
+          id="view-button-attending" 
           className={`view-button ${viewMode === 'upcoming' ? 'active' : ''}`} 
           onClick={() => setViewMode('upcoming')}
         >
