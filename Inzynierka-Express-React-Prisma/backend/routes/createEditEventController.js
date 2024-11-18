@@ -10,27 +10,57 @@ const prisma = new PrismaClient();
 
 const getEventForEdit = async (req, res) => {
     const { eventId } = req.params;
+    const login = req.username;
     const parsedEventId = parseInt(eventId, 10);
     if (isNaN(parsedEventId)) {
         return res.status(400).json({ message: 'Invalid eventId' }); 
     }
     try {
-        const event = await prisma.event.findUnique({
-            where: { id: parsedEventId },
-            include: {
-                event_category: true,
-                event_topic: true,
-                event_date: true,
-                event_image: true,
-                city: true,
-                country: true,
-                state: true,
-                user: true,
+        const foundCredentials = await prisma.credentials.findFirst({
+            where: {login: login },
+            select: {
+                id: true ,// pobierz tylko id credentials
             }
         });
+        if (!foundCredentials) {
+            return res.status(401).json({ message: 'User not found.' }); 
+        }
+        const credentialsId = foundCredentials.id;
+        const foundUser = await prisma.user.findFirst({
+            where: {
+                Credentials_id: credentialsId 
+            },
+            select: {
+                id:true
+            }
+        });
+        if(!foundUser){
+            return res.status(401).json({ message: 'User not found.' }); 
+        }
+
+        const event = await prisma.event.findFirst({
+            where: { 
+              AND: [
+                { id: parsedEventId },
+                { User_id: foundUser.id }
+              ]
+            },
+            include: {
+              event_category: true,
+              event_topic: true,
+              event_date: true,
+              event_image: true,
+              city: true,
+              country: true,
+              state: true,
+              user: true,
+            }
+          });
+          
         if (!event) {
             return res.status(404).json({ message: 'Event not found' });
         }
+
         res.status(200).json(event);
     } catch (err) {
         console.error('Error fetching event:', err);

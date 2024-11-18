@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../api/axios';
+
 import DatePicker from 'react-datepicker';
 import { useParams } from 'react-router-dom';
 import "react-datepicker/dist/react-datepicker.css";
@@ -49,7 +50,7 @@ const EditEvent = () => {
     const fetchEventData = async () => {
         console.log("Fetching event data for eventId:", eventId); 
         try {
-            const response = await axios.get(`http://localhost:3000/editevent/${eventId}`);
+            const response = await axiosPrivate.get(`editevent/${eventId}`);
             const eventData = response.data;
     
             console.log('Fetched event data:', eventData); 
@@ -80,8 +81,14 @@ const EditEvent = () => {
             );
         } catch (error) {
             console.error('Failed to fetch event data', error);
-            setErrMsg('Failed to fetch event data');
-        }
+            
+            // Sprawdź, czy jest to błąd 404
+            if (error.response && error.response.status === 404) {
+              navigate('/events'); // Przekierowanie na /events
+            } else {
+              setErrMsg('Failed to fetch event data');
+            }
+          }
     };
     
     useEffect(() => {
@@ -257,7 +264,7 @@ const EditEvent = () => {
     useEffect(() => {
         const getCountries = async () => {
             try {
-                const res = await axios.get('http://localhost:3000/countries');
+                const res = await axios.get('/countries');
                 setCountries(res.data);
             } catch (error) {
                 console.error("Couldn't get countries: ", error);
@@ -271,7 +278,7 @@ const EditEvent = () => {
         if (eventDetails.country) {
             const getStates = async () => {
                 try {
-                    const res = await axios.get('http://localhost:3000/states', {
+                    const res = await axios.get('/states', {
                         params: { country: eventDetails.country }
                     });
                     setStates(res.data);
@@ -288,7 +295,7 @@ const EditEvent = () => {
         if (eventDetails.state) {
             const getCities = async () => {
                 try {
-                    const res = await axios.get('http://localhost:3000/cities', {
+                    const res = await axios.get('/cities', {
                         params: { state: eventDetails.state }
                     });
                     setCities(res.data);

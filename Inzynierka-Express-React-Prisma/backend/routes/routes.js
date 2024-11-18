@@ -94,7 +94,7 @@ router.post('/addevent',verifyJWT,upload.array('images', 5),createEvent);
 router.post('/editevent/:eventId',verifyJWT, upload.array('images', 5),editEvent);//verifyJWT
 router.post('/editevent/:eventId/cancel',verifyJWT, cancelEvent);//verifyJWT
 
-router.get('/editevent/:eventId', getEventForEdit);
+router.get('/editevent/:eventId', verifyJWT,getEventForEdit);
 
 
 
@@ -515,7 +515,7 @@ router.get('/event/opinionsForEvent', verifyJWT, async(req,res)=>{
     const event_id = Number(req.query.eventId);
     const opinions = await prisma.opinion.findMany({
       where: { Event_id: event_id },
-      select: { id: true, user: { select: { name: true } }, description: true, rating: true, created_at: true },
+      select: { id: true, user: { select: { name: true, picture: true } }, description: true, rating: true, created_at: true },
       orderBy: { created_at: 'desc' }
     });
 

@@ -131,8 +131,7 @@ const Register = () => {
     if (errors) return;
 
     try {
-      const response = await axios.post(
-        'http://localhost:3000/register',
+      const response = await axios.post('/register',
         JSON.stringify({
           firstname,
           surname,

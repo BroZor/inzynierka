@@ -42,20 +42,7 @@ const Login = () => {
     'string.empty': 'Password is required'
   })
 });
-const handleErrors = (err) => {
-  if (!err?.response) {
-    setErrMsg('No response from server. Please check your connection.');
-  } else if (err.response?.status === 400) {
-    setErrMsg('Invalid login credentials. Please check your username and password.');
-  } else if (err.response?.status === 401) {
-    setErrMsg('Unauthorized access. Please check your credentials.');
-  } else if (err.response?.status === 404) {
-    setErrMsg('User not found. Please register first.');
-  } else {
-    setErrMsg('An unknown error occurred. Please try again later.');
-  }
-  setSuccessMsg('');
-};
+
 
 const validate = () => {
   const result = schema.validate({ user, pwd }, { abortEarly: false });

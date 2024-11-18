@@ -97,7 +97,7 @@ const EventDetail = () => {
 
   const getInterested = async () =>{
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/interestedForEvent",
+      const res = await axiosPrivate.get("/event/interestedForEvent",
       {params: {eventId: id, eventDate: event.event_date.map(item => item.date)}});
       setInterested(res.data)
     }
@@ -108,7 +108,7 @@ const EventDetail = () => {
 
   const getOpinions = async () =>{
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/opinionsForEvent",
+      const res = await axiosPrivate.get("/event/opinionsForEvent",
       {params: {eventId: id}});
       setOpinions(res.data)
     }
@@ -119,7 +119,7 @@ const EventDetail = () => {
 
   const getEvent = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/getevent/${id}`);
+      const res = await axiosPrivate.get(`/getevent/${id}`);
       setEvent(res.data.event);
       console.log(res.data)
     } catch (error) {
@@ -142,7 +142,7 @@ const EventDetail = () => {
     const content = e.target.querySelector('textarea').value;
     e.target.querySelector('textarea').value = '';
     try {
-      await axiosPrivate.post("http://localhost:3000/event/addOpinion", {
+      await axiosPrivate.post("/event/addOpinion", {
         eventId: id,
         rating: rating,
         description: content
@@ -252,24 +252,38 @@ const EventDetail = () => {
         </form>
       </div>
       <div className='event-detail-comments'>
-        <h3>Comments:</h3>
         <div className='event-detail-comments-wrapper'>
           {opinions.map((opinion) => (
             <div key={opinion.id} className='event-detail-comment'>
+              
               <CreateReport eventId={opinion.id} whatToReport="Opinion"/>
-              <p className='event-detail-comment-author'>{opinion.user.name}</p>
-              <p className='event-detail-comment-date'>{new Date(opinion.created_at).toLocaleDateString()}</p>
+              
+              <div className='event-detail-comment-header'>
+                <img 
+                  src={opinion.user.picture || '/profile-picture-2.png'} 
+                  alt={`${opinion.user.name}'s profile`} 
+                  className="event-detail-comment-picture" 
+                />
+                <div className="event-detail-comment-info">
+                  <p className='event-detail-comment-author'>{opinion.user.name}</p>
+                  <p className='event-detail-comment-date'>{new Date(opinion.created_at).toLocaleDateString()}</p>
+                </div>
+              </div>
+
               <Rating
                 name='half-rating-read' 
                 value={opinion.rating}
                 precision={0.5}
                 readOnly
               />
+                
               <p className='event-detail-comment-content'>{opinion.description}</p>
+              
             <hr/>
             </div>
           ))}
         </div>
+
       </div>
     </div>
   );
