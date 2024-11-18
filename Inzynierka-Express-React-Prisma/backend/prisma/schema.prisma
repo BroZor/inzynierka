@@ -243,5 +243,3 @@ model user {
   @@index([Credentials_id], map: "fk_User_Credentials_idx")
   @@index([State_id], map: "fk_User_State1_idx")
 }
-
-
