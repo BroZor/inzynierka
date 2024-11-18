@@ -12,9 +12,13 @@ const Navbar = () => {
   const navigate = useNavigate();
   
   const signOut = async () => {
-    await logout();
-    navigate('/');
-  }
+    const confirmation = window.confirm("Are you sure you want to log out?");
+    if (confirmation) {
+      await logout();
+      navigate('/');
+    }
+  };
+  
 
   return (
     <nav className='navbar'>

@@ -202,7 +202,7 @@ const EventList = () => {
   }
 
 
-  //To wszystko github copilot...
+  
   const handleChangeCountry = (e) => {
     const newCountry = e.target.value;
     setSelectedCountry(newCountry);
@@ -317,7 +317,7 @@ const EventList = () => {
         
         <div className="filter-row">
   
-                      <select 
+                <select 
                 id="select-country" 
                 value={selectedCountry} 
                 onChange={handleChangeCountry} 
@@ -390,6 +390,7 @@ const EventList = () => {
         </div>
 
            <div className="filter-wrapper">
+
           <fieldset className="filter-box">
             <legend>Categories</legend>
             <div className="checkbox-container">
@@ -428,18 +429,20 @@ const EventList = () => {
         </div>
 
         <div className="checkbox-free">
-          <label>
-            <input 
-              type="checkbox" 
-              checked={isFree} 
-              onChange={(e) => setIsFree(e.target.checked)} 
-            />
-            Free events only
-          </label>
-        </div>
+            <label className="checkbox-label">
+              <input 
+                type="checkbox" 
+                id="checkboxFree"
+                checked={isFree} 
+                onChange={(e) => setIsFree(e.target.checked)} 
+              />
+              Free events only
+            </label>
+          </div>
 
         <input
           type='button'
+           id='filterButton'
           onClick={handleFilterClick}
           value='Filter'
         />
@@ -467,8 +470,6 @@ const EventList = () => {
       Attending
     </button>
      </div>
-
-
         
       </div>
   
