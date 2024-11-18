@@ -190,15 +190,16 @@
 
 
 
+
 .promote-button {
-  background-color: #444;
+  background: linear-gradient(45deg, #b08d57, #c49a6c);
   color: #e0e0e0;
   padding: 10px 20px;
   border: none;
-  border-radius: 5px;
+  border-radius: 20px;
   font-size: 16px;
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease;
   margin: 10px 0;
   width: 150px;
   text-align: center;
@@ -206,21 +207,21 @@
 }
 
 .promote-button:hover {
-  background-color: #ff80ab;
+  background: linear-gradient(45deg, #c49a6c, #b08d57); 
   color: #fff;
 }
 
 .promote-button:focus {
   outline: none;
-  background-color: #ff4d6a;
+  background: linear-gradient(45deg, #a37c4d, #c29c6b); 
 }
 
 .promote-button:active {
-  background-color: #e43f5f;
+  background: linear-gradient(45deg, #8c6f3f, #a88763); 
 }
 
 .promote-button:disabled {
-  background-color: #666;
+  background: #666;
   cursor: not-allowed;
   color: #bbb;
 }
