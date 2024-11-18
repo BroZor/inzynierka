@@ -21,6 +21,12 @@ const Register = () => {
   const [selectedState, setSelectedState] = useState(null);
   const [selectedCity, setSelectedCity] = useState(null);
 
+  const today = new Date();
+  const minBirthdate = new Date(
+  today.getFullYear() - 16,
+  today.getMonth(),
+  today.getDate()
+);
   const [errors, setErrors] = useState({});
   const errRef = useRef();
   const navigate = useNavigate(); // Hook do przekierowania
@@ -72,6 +78,7 @@ const Register = () => {
     getCities();
   }, [selectedState]);
 
+  
   const schema = Joi.object({
     firstname: Joi.string().required().messages({
       'string.empty': 'Firstname is required',
@@ -105,11 +112,18 @@ const Register = () => {
       'string.empty': 'Name (Username) is required',
       'string.max' : 'Name (Username) must be at most 50 characters long'
     }),
+    birthdate: Joi.date()
+    .max(minBirthdate)
+    .required()
+    .messages({
+      'date.max': 'You must be at least 16 years old',
+      'date.base': 'Birthdate is required',
+    })
   });
 
   const validate = () => {
     const result = schema.validate(
-      { firstname, surname, login, password, email, name },
+      { firstname, surname, login, password, email, name,birthdate },
       { abortEarly: false }
     );
     if (!result.error) return null;
@@ -248,8 +262,9 @@ const Register = () => {
             id="birthdate"
             name="birthdate"
             onChange={(e) => setBirthdate(e.target.value)}
-            required
+            
           />
+           {errors.birthdate && <p className="error">{errors.birthdate}</p>}
 
           <label htmlFor="country">Country</label>
           <select
