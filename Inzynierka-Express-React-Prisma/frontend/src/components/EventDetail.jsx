@@ -6,6 +6,7 @@ import axios from '../api/axios';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import Rating from '@mui/material/Rating';
 import CreateReport from './CreateReport';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -29,7 +30,7 @@ const EventDetail = () => {
       });
       console.log(res)
     }
-    else alert("event nie posiada Daty!")
+    else alert("Event has no available dates!")
   };
 
 
@@ -226,18 +227,30 @@ const EventDetail = () => {
             <p className="event-date">{new Date(eventDate.date).toLocaleDateString()}</p>
             <p className="event-date-attending">Attending: {event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === "Attending")?._count || '0'}</p>
             <p className="event-date-interested">Interested: {event.attendanceForDate.find((e)=>e.event_dates_id === eventDate.id && e.status === "Interested")?._count || '0'}</p>
+          
+          
+          
             <button
               className={`event-button ${interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? 'active' : ''}`}
               onClick={() => handleInterested(event.id, eventDate)}
             >
-              {interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? 'Not Interested' : 'Interested'}
+              {interested.find(e => e.event_date.date === eventDate.date)?.status === "Interested" ? <i className="fas fa-heart"></i> : 
+                <i className="far fa-heart"></i>}
             </button>
+
+
             <button
-              className={`event-button ${attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 'active' : ''}`}
+              className={`event-button ${attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 
+                'active' : ''}`}
               onClick={() => handleAttending(event.id, eventDate)}
             >
-              {attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 'Not Attending' : 'Attending'}
+              {attending.find(e => e.event_date.date === eventDate.date)?.status === "Attending" ? 
+              <i className="fas fa-user-check"></i> : 
+                      <i className="far fa-user"></i>}
             </button>
+
+
+
           </div>
         ))}
       </div>
@@ -262,7 +275,7 @@ const EventDetail = () => {
           <button className='event-detail-comment-button' type="submit">Add Comment</button>
         </form>
       </div> ) : (
-        <p>You must attend in event to comment</p>
+        <p>Attend in event to write a review!</p>
       )}
       {userOpinion && (
         <div className='event-detail-user-comment'>
