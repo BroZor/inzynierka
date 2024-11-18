@@ -4,19 +4,18 @@ import { useEffect } from 'react';
 import './css/MyEvents.css';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 
-const MyEvents = () => {
-  const navigate = useNavigate(); 
-  const axiosPrivate = useAxiosPrivate();
-  const [events, setEvents] = useState({});
-  const [savedEvents, setSavedEvents] = useState({});
-  const [attendance, setAttendance] = useState({});
-  const [interested, setInterested] = useState({});
 const MyEvents = ({ currentUser }) => {
   const navigate = useNavigate();
+  const axiosPrivate = useAxiosPrivate();
+
+  const [events, setEvents] = useState([]);
+  const [savedEvents, setSavedEvents] = useState([]);
+  const [attendance, setAttendance] = useState([]);
+  const [interested, setInterested] = useState([]);
   const [filter, setFilter] = useState('all');
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
-  const [view, setView] = useState('list'); 
+  const [view, setView] = useState('list');
 
   /*const filteredEvents = events.filter(event => {
     if (filter === 'upcoming') return new Date(event.date) >= new Date();
