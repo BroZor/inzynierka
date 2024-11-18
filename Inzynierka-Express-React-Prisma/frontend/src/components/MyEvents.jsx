@@ -15,17 +15,7 @@ const MyEvents = () => {
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
   const [view, setView] = useState('list'); 
-  const filteredEvents = events.filter(event => {
   
-    const participants = event.participants || { attending: [], interested: [], organizing: [] };
-
-    if (filter === 'upcoming') return new Date(event.date) >= new Date();
-    if (filter === 'past') return new Date(event.date) < new Date();
-    if (filter === 'organizing') return participants.organizing.includes(currentUser.id);
-    if (filter === 'interested') return participants.interested.includes(currentUser.id);
-    if (filter === 'attending') return participants.attending.includes(currentUser.id);
-    return true; 
-  });
   /*const filteredEvents = events.filter(event => {
     if (filter === 'upcoming') return new Date(event.date) >= new Date();
     if (filter === 'past') return new Date(event.date) < new Date();
