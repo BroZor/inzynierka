@@ -1,27 +1,33 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import './css/MyEvents.css';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
 
 const MyEvents = () => {
   const navigate = useNavigate(); 
-  const [events, setEvents] = useState([
-    { id: 1, title: 'Concert in the Park', date: '2024-10-01', city: 'New York', cost: 20, tags: ['Music', 'Outdoor'] },
-    { id: 2, title: 'Art Gallery Opening', date: '2024-10-05', city: 'Los Angeles', cost: 15, tags: ['Art', 'Gallery'] },
-    { id: 3, title: 'Tech Conference', date: '2024-11-01', city: 'San Francisco', cost: 150, tags: ['Technology', 'Networking'] },
-    { id: 4, title: 'Food Festival', date: '2024-11-10', city: 'Chicago', cost: 10, tags: ['Food', 'Festival'] },
-  ]);
-
+  const axiosPrivate = useAxiosPrivate();
+  const [events, setEvents] = useState({});
+  const [savedEvents, setSavedEvents] = useState({});
+  const [attendance, setAttendance] = useState({});
+  const [interested, setInterested] = useState({});
   const [filter, setFilter] = useState('all');
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
 
-  const filteredEvents = events.filter(event => {
+  /*const filteredEvents = events.filter(event => {
     if (filter === 'upcoming') return new Date(event.date) >= new Date();
     if (filter === 'past') return new Date(event.date) < new Date();
     return true;
-  });
-
+  });*/
+  useEffect(() => {
+    getEvents();
+  }, []);
+  useEffect(() => {
+    console.log(events);
+    console.log(savedEvents);
+  }, [events]);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prevState => ({
@@ -30,7 +36,6 @@ const MyEvents = () => {
     }));
   };
 
-  
   const handleEdit = (event) => {
     setEditMode(event.id);
     setFormData({ ...event });
@@ -49,6 +54,23 @@ const MyEvents = () => {
   const handleDelete = (id) => {
     setEvents(prevEvents => prevEvents.filter(event => event.id !== id));
   };
+
+  const getEvents = async () => {
+    try {
+      const res = axiosPrivate.get('http://localhost:3000/myevents').then((res) => {
+        console.log(res.data);
+        setEvents(res.data.user_events);
+        setSavedEvents(res.data.user_saved_events);
+        setAttendance(res.data.attendance);
+        setInterested(res.data.interested);
+      });
+      
+    } catch (error) {
+      console.error('Error fetching events:', error);
+    }
+  }
+
+  
 
   return (
     <div className="my-events">
@@ -77,65 +99,57 @@ const MyEvents = () => {
         <button className="view-button active">List View</button>
       </div>
       <div className="filtered-events">
-        {filteredEvents.length > 0 ? (
-          filteredEvents.map(event => (
-            <div key={event.id} className="event-item">
-              <img src="path/to/image.jpg" alt="Event" className="event-image" />
-              {editMode === event.id ? (
-                <div>
-                  <input 
-                    type="text" 
-                    name="title" 
-                    value={formData.title} 
-                    onChange={handleChange} 
-                    placeholder="Event Title"
-                  />
-                  <input 
-                    type="date" 
-                    name="date" 
-                    value={formData.date} 
-                    onChange={handleChange} 
-                  />
-                  <input 
-                    type="text" 
-                    name="city" 
-                    value={formData.city} 
-                    onChange={handleChange} 
-                    placeholder="City"
-                  />
-                  <input 
-                    type="number" 
-                    name="cost" 
-                    value={formData.cost} 
-                    onChange={handleChange} 
-                    placeholder="Cost"
-                  />
-                  <div className="event-actions">
-                    <button className="event-button" onClick={handleSave}>Save</button>
-                    <button className="event-button" onClick={() => setEditMode(null)}>Cancel</button>
-                  </div>
+        {events.length > 0 ? (
+          events.map(event => (
+            <div className="event" key={event.id}>
+              <img src={event.event_image[0]?.event_path} alt={event.title} />
+              <div className="event-details">
+                <h2>{event.name}</h2>
+                <p>{event.event_date[0]?.date}</p>
+                <p>{event.city.name}</p>
+                <p>{event.ticket_cost}</p>
+                <p>{event.tags?.join(', ')}</p>
+                <div className="event-actions">
+                  <button onClick={() => handleEdit(event)}>Edit</button>
+                  <button onClick={() => handleDelete(event.id)}>Delete</button>
                 </div>
-              ) : (
-                <>
-                  <h2 className="event-title">{event.title}</h2>
-                  <p className="event-date">Date: {event.date}</p>
-                  <p className="event-city">City: {event.city}</p>
-                  <p className="event-cost">Cost: ${event.cost}</p>
-                  <div className="event-actions">
-                    <button className="event-button" onClick={() => handleEdit(event)}>Edit</button>
-                    <button className="event-button" onClick={() => handleDelete(event.id)}>Delete</button>
-                  </div>
-                  <div className="event-tags">
-                    {event.tags.map((tag, index) => (
-                      <span key={index} className="event-tag">{tag}</span>
-                    ))}
-                  </div>
-                </>
-              )}
+              </div>
             </div>
           ))
         ) : (
-          <p>No events found.</p>
+          <h2>No events found</h2>
+        )}
+      </div>
+      <div className="saved-events">
+        <h2>Saved Events</h2>
+        {savedEvents.length > 0 ? (
+          savedEvents.map(event => (
+            <div className="event" key={event.id}>
+              <img src={event.event_image[0]?.event_path} alt={event.title} />
+              <div className="event-details">
+                <h2>{event.name}</h2>
+                <p>{event.event_date[0]?.date}</p>
+                <p>{event.city.name}</p>
+                <p>{event.ticket_cost}</p>
+                <p>{event.tags?.join(', ')}</p>
+              </div>
+              <div className='event-actions'>
+                <button
+                  className={`event-button ${interested.find((e)=> e.event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
+                  {interested.find((e)=> e.event_id === event.id)?.status == "Interested" ?'Not Interested' : 'Interested'}
+                </button>
+    
+                <button
+                  className={`event-button ${attendance.find((e)=>e.event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
+                  {attendance.find((e)=>e.event_id === event.id)?.status === "Attending" ? 'Not Attending' : 'Attending'}
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <h2>No saved events</h2>
         )}
       </div>
     </div>

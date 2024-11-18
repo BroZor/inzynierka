@@ -45,7 +45,7 @@ model event {
   id              Int               @id @default(autoincrement())
   User_id         Int
   name            String            @db.VarChar(120)
-  description     String            @db.TinyText
+  description     String?           @db.Text
   status          String            @db.VarChar(30)
   tags            String?           @db.VarChar(255)
   website         String?           @db.VarChar(120)
