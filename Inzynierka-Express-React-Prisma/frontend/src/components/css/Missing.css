@@ -1,0 +1,60 @@
+.missing-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #121212; /* Ciemne tło */
+    color: #e0e0e0; /* Jasny tekst */
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .missing-title {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    color: #ff80ab; /* Różowy akcent */
+  }
+  
+  .missing-message {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+  }
+  
+  .missing-button {
+    padding: 12px 24px;
+    border-radius: 25px;
+    border: 2px solid #ff80ab; 
+    background-color: #333; 
+    color: #e0e0e0; 
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+  }
+  
+  .missing-button:hover {
+    background-color: #ff80ab; 
+    color: #fff; 
+    transform: translateY(-3px);
+  }
+  
+  .missing-button:focus {
+    outline: none;
+    background-color: #ff80ab;
+    color: #fff;
+  }
+  
+  @media (max-width: 480px) {
+    .missing-title {
+      font-size: 2.5rem;
+    }
+    
+    .missing-message {
+      font-size: 1rem;
+    }
+    
+    .missing-button {
+      width: 80%;
+      font-size: 1rem;
+    }
+  }
+  
