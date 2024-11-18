@@ -420,7 +420,7 @@ router.get('/events/filter',async(req,res)=>{
           Event_id:true
         }
       })
-      if(category_topic_events.length > 0){
+      if(category_topic_events.length > 0 || (categoryId || topicId)){
         const topic_events_ids = topic_events.map(element=>element.Event_id);
         category_topic_events = category_topic_events.filter(element=>topic_events_ids.includes(element.Event_id))
       }
@@ -429,7 +429,7 @@ router.get('/events/filter',async(req,res)=>{
       }
     }
     console.log(category_topic_events)
-    if(category_topic_events.length > 0){
+    if(category_topic_events.length > 0 || (categoryId[0] || topicId[0])){
       category_topic_events = category_topic_events.map(element=>element.Event_id);
       filtered_events = search_events.filter(element=>category_topic_events.includes(element.id));
     }
