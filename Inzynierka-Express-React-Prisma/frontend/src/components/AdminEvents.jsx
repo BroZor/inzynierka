@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import { Link } from 'react-router-dom'; // Import Link do nawigacji
 import './css/AdminEvents.css';
 
 const AdminEventReports = () => {
@@ -13,6 +14,7 @@ const AdminEventReports = () => {
     const fetchEventReports = async () => {
       try {
         const response = await axiosPrivate.get('/admin/reports/events');
+        console.log('Event Reports from API:', response.data); // Sprawdź, co jest w odpowiedzi
         setEventReports(response.data);
       } catch (error) {
         console.error('Błąd podczas pobierania zgłoszeń wydarzeń:', error);
@@ -21,6 +23,7 @@ const AdminEventReports = () => {
     };
     fetchEventReports();
   }, [axiosPrivate]);
+  
 
   const handleResolve = async (reportId, action) => {
     const endpoint = action === 'resolve' ? `/admin/reports/events/${reportId}/resolve` : `/admin/reports/events/${reportId}/dismiss`;
@@ -34,7 +37,6 @@ const AdminEventReports = () => {
           return {
             ...report,
             status: action === 'resolve' ? 'resolved' : 'dismissed',
-            // Assuming `Event_id` can be used to find and update the event's status
             event: {
               ...report.event,
               status: action === 'resolve' ? 'blocked' : 'active' // Assuming these statuses for demonstration
@@ -100,20 +102,24 @@ const AdminEventReports = () => {
       </div>
       
       <ul className="event-report-list">
-        {filteredReports.map(report => (
-          <li className="event-report-item" key={report.id}>
-             <strong>Event:</strong> {report.event?.name || 'No event name'} <br />
-            <strong>Report Description:</strong> {report.description} <br />
-           
-            <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name} <br /> 
-            <strong>Status:</strong> {report.status} <br />
-            <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Resolve</button>
-            <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Dismiss</button>
-          </li>
-        ))}
-      </ul>
+  {filteredReports.map(report => (
+    <li className="event-report-item" key={report.id}>
+      <strong>Event:</strong>
+      {/* Link do szczegółów wydarzenia */}
+      <Link to={`/admin/getevent/${report.event?.id || 'no-event'}`}> {/* Warunkowe sprawdzenie, czy event.id istnieje */}
+        {report.event?.name || 'No Event Name'}
+      </Link> <br />
+      
+      <strong>Report Description:</strong> {report.description} <br />
+      <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name} <br /> 
+      <strong>Status:</strong> {report.status} <br />
+      <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Resolve</button>
+      <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Dismiss</button>
+    </li>
+  ))}
+</ul>
     </div>
   );
-};//
+};
 
-export default AdminEventReports; 
+export default AdminEventReports;

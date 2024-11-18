@@ -420,6 +420,73 @@ router.get("/getevent/:id", async (req, res) => {
   }
 });
 
+router.get("/getevent/:id", async (req, res) => {
+  try{
+    const eventId = Number(req.params.id);
+    console.log(req.params.id)
+
+    const allDates = await prisma.event_date.findMany({
+      where: { Event_id: eventId },
+      select: { id: true }
+    });
+    const event = await prisma.event.findFirst({
+      where: { id: eventId },
+      include: {
+      event_date: {
+        select: { date: true, id: true },
+        orderBy: { date: 'asc' }
+      },
+      event_image: { select: { image_path: true } },
+      city: { select: { name: true } },
+      state: { select: { name: true } },
+      country: { select: { name: true } },
+      event_category: { select :{category: {select: {name: true}}}},
+      event_topic: { select: {topic: {select: {name: true}}}},
+      user: { select: { name: true }}
+      }
+    });
+    const averageRating = await prisma.opinion.aggregate({
+      where: { Event_id: eventId },
+      _avg: { rating: true }
+    });
+    const averageRatingValue = averageRating._avg.rating;
+    event.averageRating = averageRatingValue;
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+    const attendanceForDateCount = await prisma.saved_event.groupBy({
+      by: ['Event_Dates_id', 'status'],
+      where: { Event_Dates_id: { in: allDates.map(date => date.id) } },
+      _count: { status: true }
+    });
+    const attendanceForDate = attendanceForDateCount.map(curr => ({
+      event_dates_id: curr.Event_Dates_id,
+      status: curr.status,
+      _count: curr._count.status
+    }));
+    event.attendanceForDate = attendanceForDate;
+    console.log(attendanceForDate);
+    console.log(attendanceForDateCount);
+    const attendance = await prisma.saved_event.groupBy({
+      by: ['status'],
+      where: { Event_Dates_id: { in: allDates.map(date=>date.id)} },
+      _count: {
+        status: true
+      }
+    });
+    const attendanceSummary = attendance.reduce((acc, curr) => {
+      acc[curr.status] = curr._count.status;
+      return acc;
+    }, {});
+    event.attendance = attendanceSummary;
+
+    res.status(200).json({ event });
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
+
 router.get('/events/filter', verifyJWT, async(req,res)=>{
   try{
     
@@ -898,6 +965,72 @@ router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
 //a dla każdej, która jest błędna wyłapie błąd. 
 //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 
+router.get("/admin/getevent/:id",verifyJWT, verifyRole("admin"), async (req, res) => {
+  try{
+    const eventId = Number(req.params.id);
+    console.log(req.params.id)
+
+    const allDates = await prisma.event_date.findMany({
+      where: { Event_id: eventId },
+      select: { id: true }
+    });
+    const event = await prisma.event.findFirst({
+      where: { id: eventId },
+      include: {
+      event_date: {
+        select: { date: true, id: true },
+        orderBy: { date: 'asc' }
+      },
+      event_image: { select: { image_path: true } },
+      city: { select: { name: true } },
+      state: { select: { name: true } },
+      country: { select: { name: true } },
+      event_category: { select :{category: {select: {name: true}}}},
+      event_topic: { select: {topic: {select: {name: true}}}},
+      user: { select: { name: true }}
+      }
+    });
+    const averageRating = await prisma.opinion.aggregate({
+      where: { Event_id: eventId },
+      _avg: { rating: true }
+    });
+    const averageRatingValue = averageRating._avg.rating;
+    event.averageRating = averageRatingValue;
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+    const attendanceForDateCount = await prisma.saved_event.groupBy({
+      by: ['Event_Dates_id', 'status'],
+      where: { Event_Dates_id: { in: allDates.map(date => date.id) } },
+      _count: { status: true }
+    });
+    const attendanceForDate = attendanceForDateCount.map(curr => ({
+      event_dates_id: curr.Event_Dates_id,
+      status: curr.status,
+      _count: curr._count.status
+    }));
+    event.attendanceForDate = attendanceForDate;
+    console.log(attendanceForDate);
+    console.log(attendanceForDateCount);
+    const attendance = await prisma.saved_event.groupBy({
+      by: ['status'],
+      where: { Event_Dates_id: { in: allDates.map(date=>date.id)} },
+      _count: {
+        status: true
+      }
+    });
+    const attendanceSummary = attendance.reduce((acc, curr) => {
+      acc[curr.status] = curr._count.status;
+      return acc;
+    }, {});
+    event.attendance = attendanceSummary;
+
+    res.status(200).json({ event });
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
 
 // Trasa do pobierania użytkowników
 router.get('/admin/users', verifyJWT, verifyRole("admin"), async (req, res) => {
@@ -972,16 +1105,19 @@ router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, 
         },
         event: {
           select: {
+            id: true,    // Pobieramy teraz event.id
             name: true
           }
         }
       }
     });
 
+    console.log('Event Reports:', eventReports); // Dodajemy logi, żeby zobaczyć, co jest w odpowiedzi
+
     // Map event reports to include the event link
     const eventReportsWithLinks = eventReports.map(report => ({
       ...report,
-      eventLink: `/events/${report.event.id}` // Constructing the event link
+      eventLink: report.event ? `/events/${report.event.id}` : null // Dodajemy warunek, żeby sprawdzić, czy event.id istnieje
     }));
 
     return res.json(eventReportsWithLinks);
