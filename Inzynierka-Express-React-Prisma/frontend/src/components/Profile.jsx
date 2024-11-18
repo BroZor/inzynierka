@@ -193,7 +193,6 @@ const availablePictures = [
       
       if (response.status === 200) {
         alert('Profile updated successfully!');
-        setProfile(response.data); 
       }
     } catch (err) {
       console.error('Error updating profile:', err);
