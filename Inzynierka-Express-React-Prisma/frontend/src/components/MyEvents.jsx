@@ -101,11 +101,15 @@ const MyEvents = () => {
   };
 
   const handlePromotion = async (eventId) => {
+    console.log("eventId", eventId);
+    console.log("promoteeventId: ",promoteEventId)
     setPromoteEventId(eventId);
   };
 
   const handleClosePromotion = () => {
     setPromoteEventId(null);
+    getEvents();
+    setViewMode('all');
   };
 
   useEffect(() => {
@@ -261,7 +265,7 @@ const MyEvents = () => {
              </>
             ) : 
             <div key={event.id} className="event-item" onClick={() => window.location.href = `/edit-event/${event.id}`}>
-              <button onClick={(e)=>{ e.preventDefault(); e.stopPropagation(); handlePromotion(event.event_date.Event_id);}}>Promote Event</button>
+              <button onClick={(e)=>{ e.preventDefault(); e.stopPropagation(); handlePromotion(event.id);}}>Promote Event</button>
               <Link to={`/event/${event.id}`}>
                 <img 
                   src={event.event_image && event.event_image[0]?.image_path 

@@ -340,11 +340,11 @@ router.post('/event/addOpinion',verifyJWT, async(req,res)=>{
   }
 })
 
-router.get("/getevent/:id", async (req, res) => {
+router.get("/getevent/:id", verifyJWT, async (req, res) => {
   try{
     const eventId = Number(req.params.id);
-    console.log(req.params.id)
-
+    const credentials = await prisma.credentials.findFirst({where: {login: req.username}, select: {id: true}});
+    const user = await prisma.user.findFirst({where: {Credentials_id: credentials.id}, select: {id: true}});
     const allDates = await prisma.event_date.findMany({
       where: { Event_id: eventId },
       select: { id: true }
@@ -362,7 +362,18 @@ router.get("/getevent/:id", async (req, res) => {
       country: { select: { name: true } },
       event_category: { select :{category: {select: {name: true}}}},
       event_topic: { select: {topic: {select: {name: true}}}},
-      user: { select: { name: true }}
+      user: { select: { name: true, id: true } },
+      event_promotion: {
+        select: {
+          promotion: {
+            select: {
+              name: true,
+              cost: true
+              }
+            },
+            time_end: true
+          }
+        }
       }
     });
     const averageRating = await prisma.opinion.aggregate({
@@ -399,7 +410,11 @@ router.get("/getevent/:id", async (req, res) => {
       return acc;
     }, {});
     event.attendance = attendanceSummary;
-
+    if(event.user.id === user.id){
+      event.isOwner = true;
+    }else{
+      event.isOwner = false;
+    }
     res.status(200).json({ event });
   }catch(error){
     console.log(error);
@@ -514,7 +529,18 @@ router.get('/events/filter', verifyJWT, async(req,res)=>{
         orderBy: { date: 'asc' },
         take: 1,
         where: { date: { gte: sDate } }
-      }
+      },
+      event_promotion: {
+        select: {
+          promotion: {
+            select: {
+              name: true,
+              cost: true
+              }
+            },
+            time_end: true
+          }
+        }
       }
     });
     
@@ -586,9 +612,19 @@ router.get('/events/filter', verifyJWT, async(req,res)=>{
       return acc;
     }, {});
 
+    console.log(filtered_events);
+    filtered_events.forEach(event => {
+      console.log(event.id," event name: ", event.name, " + ", event.event_promotion[0]?.promotion?.cost);
+    });
     filtered_events = filtered_events.sort((a, b) => {
-      if ()
-
+      const costA = a.event_promotion[0]?.promotion?.cost ?? -Infinity;
+      const costB = b.event_promotion[0]?.promotion?.cost ?? -Infinity;
+      return costB - costA;
+    });
+    console.log("\npofiltracji\n\n");
+    filtered_events.forEach(event => {
+      console.log(event.id," event name: ", event.name, " + ", event.event_promotion[0]?.promotion?.cost);
+    });
     res.status(200).json(filtered_events);  
   }catch(error){
     console.log(error)

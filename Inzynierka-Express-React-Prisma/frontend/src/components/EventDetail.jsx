@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import './css/EventDetail.css';
-import axios from '../api/axios';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import Rating from '@mui/material/Rating';
 import CreateReport from './CreateReport';
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import PromoteEvent from './PromoteEvent';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -18,6 +18,7 @@ const EventDetail = () => {
   const [opinions, setOpinions] = useState([]);
   const [userOpinion, setUserOpinion] = useState(null);
   const [rating, setRating] = useState(5);
+  const [promoteEventId, setPromoteEventId] = useState(null);
 
 
   const update = async (_statusNew, _statusPrev, id, whatToUpdate, date) => {
@@ -163,6 +164,13 @@ const EventDetail = () => {
       console.error("Couldn't add comment: ", error);
     }
   };
+  const handleClosePromotion = () => {
+    getEvent();
+    setPromoteEventId(null);
+  };
+  const handlePromotion = (eventId) => {
+    setPromoteEventId(eventId);
+  };
 
   if (!event) {
     return <div>Loading...</div>
@@ -172,7 +180,21 @@ const EventDetail = () => {
     <div className="event-detail">
       <div className="event-detail-wrapper">
         <div className="event-detail-left">
+          {event.isOwner === true ? (
+            event.event_promotion[0]?.time_end !== undefined ? (
+              new Date(event.event_promotion[0]?.time_end) < new Date() ? (
+              <>
+                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}>Promote Event</button>
+                {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion} /> : null}
+              </>
+              ) : <><p>Promotion Ends: {new Date(event.event_promotion[0].time_end).toLocaleDateString()}</p></>
+            ) : <>
+                  <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}>Promote Event</button>
+                  {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion} /> : null}
+                </>
+          ) : 
           <CreateReport eventId={event.id} whatToReport="Event" />
+          }
           <img src={event.event_image && event.event_image[0]?.image_path
             ? "http://localhost:3000" + event.event_image[0]?.image_path
             : '/event-default.png'}

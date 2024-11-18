@@ -152,7 +152,7 @@ const EditEvent = () => {
             formErrors.city = "Please select a city.";
         }
 
-        if (eventDates.length === 0) {
+        if (newEventDates.length === 0) {
             formErrors.eventDates = "Please select at least one event date.";
         }
         const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
