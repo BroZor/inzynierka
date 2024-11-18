@@ -424,6 +424,7 @@ const EventList = () => {
           <label>
             <input
               type="checkbox"
+              id="checkboxFree"
               checked={isFree}
               onChange={(e) => setIsFree(e.target.checked)}
             />
@@ -433,6 +434,7 @@ const EventList = () => {
 
         <input
           type='button'
+          id="filterButton"
           onClick={handleFilterClick}
           value='Filter'
         />
