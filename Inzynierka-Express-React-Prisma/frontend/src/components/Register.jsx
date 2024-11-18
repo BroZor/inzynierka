@@ -34,7 +34,7 @@ const Register = () => {
   useEffect(() => {
     const getCountries = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/countries');
+        const res = await axios.get('/countries');
         setCountries(res.data);
       } catch (error) {
         console.error("Couldn't get countries: ", error);

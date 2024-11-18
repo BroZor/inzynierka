@@ -17,7 +17,7 @@ const getStates = async (req, res) => {
       console.log(country);
     
       const states = await prisma.state.findMany({
-        where: { Country_id: country },
+        where: { Countries_id: country },
         select: { id: true, name: true } 
       });
       res.json(states);
