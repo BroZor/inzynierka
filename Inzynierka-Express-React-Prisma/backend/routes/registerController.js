@@ -56,7 +56,7 @@ const handleRegister = async (req, res) => {
             birthdate: birth,
             created_at: date,
             status_changed_at: date,
-            picture:"/public/profile-picture-2.png"
+            picture:"/profile-picture-2.png"
           };
       
           if (City_id) {

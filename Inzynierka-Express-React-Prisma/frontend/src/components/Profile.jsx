@@ -32,10 +32,10 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
 
 
 const availablePictures = [
-  '/public/profile-picture-1.png',
-  '/public/profile-picture-2.png',
-  '/public/profile-picture-3.png',
-  '/public/profile-picture-4.png',
+  '/profile-picture-1.png',
+  '/profile-picture-2.png',
+  '/profile-picture-3.png',
+  '/profile-picture-4.png',
 ];
 
   const [profile, setProfile] = useState({
@@ -57,7 +57,7 @@ const availablePictures = [
   useEffect(() => {
     const getCountries = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/countries');
+        const res = await axios.get('/countries');
         setCountries(res.data);
       } catch (error) {
         console.error("Couldn't get countries: ", error);
@@ -71,7 +71,7 @@ const availablePictures = [
     const getStates = async () => {
       if (selectedCountry) {
         try {
-          const res = await axios.get('http://localhost:3000/states', {
+          const res = await axios.get('/states', {
             params: { country: selectedCountry },
           });
           setStates(res.data);
@@ -88,7 +88,7 @@ const availablePictures = [
     const getCities = async () => {
       if (selectedState) {
         try {
-          const res = await axios.get('http://localhost:3000/cities', {
+          const res = await axios.get('/cities', {
             params: { state: selectedState },
           });
           setCities(res.data);
@@ -309,7 +309,7 @@ const availablePictures = [
           ) : (
             <div className="profile-view">
               <img 
-                src={profile.picture || "/public/profile-picture-2.png"} 
+                src={profile.picture || "/profile-picture-2.png"} 
                 alt="Profile" 
                 className="profile-picture" 
               />
