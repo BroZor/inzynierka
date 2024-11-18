@@ -57,8 +57,6 @@ const EventList = () => {
     try{
       const res = await axiosPrivate.get("/event/attendance")
       setAttending(res.data)
-
-      console.log("attending: ",attending);
     }
     catch(err){
       console.log(err)
@@ -69,8 +67,6 @@ const EventList = () => {
     try{
       const res = await axiosPrivate.get("/event/interested")
       setInterested(res.data)
-
-      console.log("interested: ",interested);
     }
     catch(error){
       console.log(error)
@@ -96,7 +92,7 @@ const EventList = () => {
       console.log(error)
     }
   }
-
+/*
   const setLocation = async () =>{
     try{
       const res = await axiosPrivate.get("/location")
@@ -106,7 +102,7 @@ const EventList = () => {
     }catch(error){
       console.log(error)
     }
-  }
+  }*/
 
   useEffect(()=>{
     getEvents([{search: ""}])
@@ -150,11 +146,13 @@ const EventList = () => {
 
   const handleInterested = async (eventId) => {
     const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
+    console.log("interested1: ",interested)
     if(interested.find((e)=>e.event_date.date === eventDate) === undefined){
       update("Interested","Not Interested",eventId,"interested");
       setInterested([...interested,{event_date: {date: eventDate}, status: "Interested"}]);
       return;
     }
+    console.log("interested2: ",interested)
     const statusPrev = interested.find((e)=>e.event_date.date === eventDate)?.status;
     const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
     const newInterested = interested.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
