@@ -8,7 +8,7 @@ import CreateReport from './CreateReport';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const EventList = () => {
-  const axiosPrivate = useAxiosPrivate(); 
+  const axiosPrivate = useAxiosPrivate();
   const [interested, setInterested] = useState([]);
   const [attending, setAttending] = useState([]);
   const [search, setSearch] = useState('');
@@ -18,113 +18,113 @@ const EventList = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [isFree, setIsFree] = useState(false);
-  const [viewMode, setViewMode] = useState('all'); 
+  const [viewMode, setViewMode] = useState('all');
   const navigate = useNavigate(); // Deklarujemy nawigację
   const [events, setEvents] = useState([]);
-  const [uniqueCities,setUniqueCities] = useState([]);
-  const [uniqueStates,setUniqueStates] = useState([]);
-  const [uniqueCountries,setUniqueCountries] = useState([]);
+  const [uniqueCities, setUniqueCities] = useState([]);
+  const [uniqueStates, setUniqueStates] = useState([]);
+  const [uniqueCountries, setUniqueCountries] = useState([]);
   const [did, setDid] = useState(0);
   const [categories, setCategories] = useState([]);
   const [topics, setTopics] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState([]);
   const [selectedTopic, setSelectedTopic] = useState([]);
 
-  const getEvents = async (_data) =>{
+  const getEvents = async (_data) => {
     //console.log(_data)
-    try{
+    try {
       console.log(_data)
-      const res = await axiosPrivate.get("/events/filter",{
+      const res = await axiosPrivate.get("/events/filter", {
         params: _data
       })
       setEvents(res.data)
       console.log(res.data)
     }
-    catch(error){
+    catch (error) {
       console.log(error)
     }
   };
 
-  const setUniques = () =>{
-    let yup = [...new Map(events.map(event => [event.city?.name,event.city?.state?.name]).map(item => [item[0],item])).values()];
-    let yup2 = [...new Map(events.map(event => [event.state?.name,event.state?.country?.name]).map(item => [item[0],item])).values()];
-    setUniqueCountries(events.map(event => event.country?.name).filter((val,ind,self)=> self.indexOf(val) === ind));
+  const setUniques = () => {
+    let yup = [...new Map(events.map(event => [event.city?.name, event.city?.state?.name]).map(item => [item[0], item])).values()];
+    let yup2 = [...new Map(events.map(event => [event.state?.name, event.state?.country?.name]).map(item => [item[0], item])).values()];
+    setUniqueCountries(events.map(event => event.country?.name).filter((val, ind, self) => self.indexOf(val) === ind));
     setUniqueStates(yup2);
     setUniqueCities(yup);
   }
 
   const getAttendance = async (date) => {
-    try{
-      const res = await axiosPrivate.get("/event/attendance",{
-        params: {date: date}
+    try {
+      const res = await axiosPrivate.get("/event/attendance", {
+        params: { date: date }
       }
       )
       setAttending(res.data)
     }
-    catch(err){
+    catch (err) {
       console.log(err)
     }
   }
 
-  const getInterested = async (date) =>{
-    try{
-      const res = await axiosPrivate.get("/event/interested",{
-        params: {date: date}
+  const getInterested = async (date) => {
+    try {
+      const res = await axiosPrivate.get("/event/interested", {
+        params: { date: date }
       })
       setInterested(res.data)
     }
-    catch(error){
+    catch (error) {
       console.log(error)
     }
   }
 
-  const getCategories = async () =>{
-    try{
+  const getCategories = async () => {
+    try {
       const res = await axios.get("/categories")
       setCategories(res.data)
     }
-    catch(error){
+    catch (error) {
       console.log(error)
     }
   }
 
-  const getTopics = async () =>{
-    try{
+  const getTopics = async () => {
+    try {
       const res = await axios.get("/topics")
       setTopics(res.data)
     }
-    catch(error){
+    catch (error) {
       console.log(error)
     }
   }
-/*
-  const setLocation = async () =>{
-    try{
-      const res = await axiosPrivate.get("/location")
-      setSelectedCountry(res.data.country)
-      setSelectedState(res.data.state)
-      setSelectedCity(res.data.city)
-    }catch(error){
-      console.log(error)
-    }
-  }*/
+  /*
+    const setLocation = async () =>{
+      try{
+        const res = await axiosPrivate.get("/location")
+        setSelectedCountry(res.data.country)
+        setSelectedState(res.data.state)
+        setSelectedCity(res.data.city)
+      }catch(error){
+        console.log(error)
+      }
+    }*/
 
-  useEffect(()=>{
-    getEvents([{search: ""}])
+  useEffect(() => {
+    getEvents([{ search: "" }])
     getCategories();
     getTopics();
     //setLocation();
-  },[])
+  }, [])
   useEffect(() => {
     if (!did && events.length > 0) { // Check if events array is not empty
       setUniques();
       setDid(1)
     }
   }, [events]);
-  useEffect(()=>{
+  useEffect(() => {
     getAttendance(new Date());
     getInterested(new Date());
-  },[]);
+  }, []);
 
   //let yup = events.map(event => event.country?.name)//.filter((val,ind,self)=> self.indexOf(val) === ind)
   //console.log(yup)
@@ -132,13 +132,13 @@ const EventList = () => {
     setSearch(e.target.value);
   };
 
- 
 
-  const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
-    const date = events.find((e)=>e.id === id).event_date[0]?.date;
+
+  const update = async (_statusNew, _statusPrev, id, whatToUpdate) => {
+    const date = events.find((e) => e.id === id).event_date[0]?.date;
     console.log("data tego gonwa: ", date)
-    if(date != undefined){
-      const res = await axiosPrivate.patch("/event/update/"+whatToUpdate,{
+    if (date != undefined) {
+      const res = await axiosPrivate.patch("/event/update/" + whatToUpdate, {
         statusNew: _statusNew,
         statusPrev: _statusPrev,
         eventId: id,
@@ -150,69 +150,70 @@ const EventList = () => {
   };
 
   const handleInterested = async (eventId) => {
-    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
-    console.log("interested1: ",interested)
-    if(interested.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
-      update("Interested","Not Interested",eventId,"interested");
-      setInterested([...interested,{event_date: {date: eventDate, Event_id: eventId}, status: "Interested"}]);
+    const eventDate = events.find((e) => e.id === eventId).event_date[0]?.date;
+    console.log("interested1: ", interested)
+    if (interested.find((e) => e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined) {
+      update("Interested", "Not Interested", eventId, "interested");
+      setInterested([...interested, { event_date: { date: eventDate, Event_id: eventId }, status: "Interested" }]);
       return;
     }
-    console.log("interested2: ",interested)
-    const statusPrev = interested.find((e)=>e.event_date.Event_id=== eventId)?.status;
+    console.log("interested2: ", interested)
+    const statusPrev = interested.find((e) => e.event_date.Event_id === eventId)?.status;
     const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
-    const newInterested = interested.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
+    const newInterested = interested.map((e) => e.event_date.Event_id === eventId ? { ...e, status: statusNew } : e);
     setInterested(newInterested);
-    update(statusNew,statusPrev,eventId,"interested");
+    update(statusNew, statusPrev, eventId, "interested");
   };
 
   const handleAttending = async (eventId) => {
-    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
-    if(attending.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
-      update("Attending","Not Attending",eventId,"attending");
-      setAttending([...attending,{event_date: {date: eventDate, Event_id: eventId}, status: "Attending"}]);
+    const eventDate = events.find((e) => e.id === eventId).event_date[0]?.date;
+    if (attending.find((e) => e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined) {
+      update("Attending", "Not Attending", eventId, "attending");
+      setAttending([...attending, { event_date: { date: eventDate, Event_id: eventId }, status: "Attending" }]);
       return;
     }
-    const statusPrev = attending.find((e)=>e.event_date.Event_id === eventId)?.status;
+    const statusPrev = attending.find((e) => e.event_date.Event_id === eventId)?.status;
     const statusNew = statusPrev === "Attending" ? "Not Attending" : "Attending";
-    const newAttending = attending.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
+    const newAttending = attending.map((e) => e.event_date.Event_id === eventId ? { ...e, status: statusNew } : e);
     setAttending(newAttending);
-    update(statusNew,statusPrev,eventId,"attending");
+    update(statusNew, statusPrev, eventId, "attending");
   };
 
   const handleFilterClick = async () => {
     let tags = []
     let searchbar = ''
-    if(search){
-      searchbar = search.slice(0,search.indexOf("#") !== -1 ? search.indexOf("#"):search.length)
-      tags = search.slice(searchbar.length+1, search.length).replace(" ","").split("#").toString()
+    if (search) {
+      searchbar = search.slice(0, search.indexOf("#") !== -1 ? search.indexOf("#") : search.length)
+      tags = search.slice(searchbar.length + 1, search.length).replace(" ", "").split("#").toString()
     }
     //console.log(searchbar)
     //console.log(tags)
-    await getEvents([{search:searchbar,
-      tags:tags,
-      country:selectedCountry,
-      state:selectedState,
-      city:selectedCity,
-      categoryId:selectedCategory,
-      topicId:selectedTopic,
-      startDate:startDate,
-      endDate:endDate,
-      free:isFree
+    await getEvents([{
+      search: searchbar,
+      tags: tags,
+      country: selectedCountry,
+      state: selectedState,
+      city: selectedCity,
+      categoryId: selectedCategory,
+      topicId: selectedTopic,
+      startDate: startDate,
+      endDate: endDate,
+      free: isFree
     }])
   }
 
 
-  
+  //To wszystko github copilot...
   const handleChangeCountry = (e) => {
     const newCountry = e.target.value;
     setSelectedCountry(newCountry);
-  
+
     if (newCountry) {
       const validStates = uniqueStates.filter((state) => state[1] === newCountry);
       if (validStates.length > 0) {
         const newState = validStates[0][0];
         setSelectedState(newState);
-  
+
         const validCities = uniqueCities.filter((city) => city[1] === newState);
         if (validCities.length > 0) {
           setSelectedCity(validCities[0][0]);
@@ -228,11 +229,11 @@ const EventList = () => {
       setSelectedCity('');
     }
   };
-  
+
   const handleChangeState = (e) => {
     const newState = e.target.value;
     setSelectedState(newState);
-  
+
     if (newState) {
       const validCities = uniqueCities.filter((city) => city[1] === newState);
       if (validCities.length > 0) {
@@ -252,16 +253,16 @@ const EventList = () => {
       setSelectedCountry('');
     }
   };
-  
+
   const handleChangeCity = (e) => {
     const newCity = e.target.value;
-    if (newCity){
+    if (newCity) {
       setSelectedCity(newCity);
       const validStates = uniqueCities.filter((city) => city[0] === newCity);
       if (validStates.length > 0) {
         const newState = validStates[0][1];
         setSelectedState(newState);
-  
+
         const validCountries = uniqueStates.filter((state) => state[0] === newState);
         if (validCountries.length > 0) {
           setSelectedCountry(validCountries[0][1]);
@@ -273,7 +274,7 @@ const EventList = () => {
         setSelectedCountry('');
       }
     }
-    else{
+    else {
       setSelectedCity('');
       setSelectedCountry('');
       setSelectedState('');
@@ -281,17 +282,17 @@ const EventList = () => {
   };
 
   const handleCategoryChange = (e) => {
-    if(e.target.checked && !selectedCategory.includes(e.target.value)) {
-      setSelectedCategory([...selectedCategory,e.target.value])
-    } else if(!e.target.checked && selectedCategory.includes(e.target.value)){
-      setSelectedCategory(selectedCategory.filter((val)=> val !== e.target.value))
+    if (e.target.checked && !selectedCategory.includes(e.target.value)) {
+      setSelectedCategory([...selectedCategory, e.target.value])
+    } else if (!e.target.checked && selectedCategory.includes(e.target.value)) {
+      setSelectedCategory(selectedCategory.filter((val) => val !== e.target.value))
     }
   }
   const handleTopicChange = (e) => {
-    if(e.target.checked && !selectedTopic.includes(e.target.value)) {
-      setSelectedTopic([...selectedTopic,e.target.value])
-    } else if(!e.target.checked && selectedTopic.includes(e.target.value)){
-      setSelectedTopic(selectedTopic.filter((val)=> val !== e.target.value))
+    if (e.target.checked && !selectedTopic.includes(e.target.value)) {
+      setSelectedTopic([...selectedTopic, e.target.value])
+    } else if (!e.target.checked && selectedTopic.includes(e.target.value)) {
+      setSelectedTopic(selectedTopic.filter((val) => val !== e.target.value))
     }
   }
 
@@ -302,7 +303,7 @@ const EventList = () => {
   const handleEndDateChange = (e) => {
     setEndDate(e.target.value);
   }
-  
+
   return (
     <div className="event-list">
       <div className="filter-container">
@@ -314,83 +315,82 @@ const EventList = () => {
           placeholder="Search events by name..."
           id="search-input"
         />
-        
+
         <div className="filter-row">
-  
-                <select 
-                id="select-country" 
-                value={selectedCountry} 
-                onChange={handleChangeCountry} 
-                className="filter-select"
-              >
-                <option value="">Select Country</option>
-                {uniqueCountries.map((country, index) => (
-                  <option key={index} value={country}>{country}</option>
-                ))}
-              </select>
 
-            <select 
-              id="select-state" 
-              value={selectedState} 
-              onChange={handleChangeState} 
-              className="filter-select"
-            >
-              <option value="">Select State/Region</option>
-              {selectedCountry === ""
-                ? uniqueStates.map((state, index) => (
-                    <option key={index} value={state[0]}>{state[0]}</option>
-                  ))
-                : uniqueStates
-                    .filter(state => state[1] === selectedCountry)
-                    .map((state, index) => (
-                      <option key={index} value={state[0]}>{state[0]}</option>
-                    ))
-              }
-            </select>
+          <select
+            id="select-country"
+            value={selectedCountry}
+            onChange={handleChangeCountry}
+            className="filter-select"
+          >
+            <option value="">Select Country</option>
+            {uniqueCountries.map((country, index) => (
+              <option key={index} value={country}>{country}</option>
+            ))}
+          </select>
 
-          <select 
-            id="select-city" 
-            value={selectedCity} 
-            onChange={handleChangeCity} 
+          <select
+            id="select-state"
+            value={selectedState}
+            onChange={handleChangeState}
+            className="filter-select"
+          >
+            <option value="">Select State/Region</option>
+            {selectedCountry === ""
+              ? uniqueStates.map((state, index) => (
+                <option key={index} value={state[0]}>{state[0]}</option>
+              ))
+              : uniqueStates
+                .filter(state => state[1] === selectedCountry)
+                .map((state, index) => (
+                  <option key={index} value={state[0]}>{state[0]}</option>
+                ))
+            }
+          </select>
+
+          <select
+            id="select-city"
+            value={selectedCity}
+            onChange={handleChangeCity}
             className="filter-select"
           >
             <option value="">Select City</option>
             {selectedState === ""
               ? uniqueCities.map((city, index) => (
+                <option key={index} value={city[0]}>{city[0]}</option>
+              ))
+              : uniqueCities
+                .filter(city => city[1] === selectedState)
+                .map((city, index) => (
                   <option key={index} value={city[0]}>{city[0]}</option>
                 ))
-              : uniqueCities
-                  .filter(city => city[1] === selectedState)
-                  .map((city, index) => (
-                    <option key={index} value={city[0]}>{city[0]}</option>
-                  ))
             }
           </select>
 
-            
+
           <div className="date-range-container">
-              <span>From </span>
-              <input 
-                type="date" 
-                value={startDate} 
-                onChange={handleStartDateChange} 
-                id="start-date" 
-                className="filter-date" 
-              />
-              <span> to </span>
-              <input 
-                type="date" 
-                value={endDate}
-                min={startDate}
-                onChange={handleEndDateChange} 
-                id="end-date" 
-                className="filter-date" 
-              />
-            </div>
+            <span>From </span>
+            <input
+              type="date"
+              value={startDate}
+              onChange={handleStartDateChange}
+              id="start-date"
+              className="filter-date"
+            />
+            <span> to </span>
+            <input
+              type="date"
+              value={endDate}
+              min={startDate}
+              onChange={handleEndDateChange}
+              id="end-date"
+              className="filter-date"
+            />
+          </div>
         </div>
 
-           <div className="filter-wrapper">
-
+        <div className="filter-wrapper">
           <fieldset className="filter-box">
             <legend>Categories</legend>
             <div className="checkbox-container">
@@ -429,67 +429,67 @@ const EventList = () => {
         </div>
 
         <div className="checkbox-free">
-            <label className="checkbox-label">
-              <input 
-                type="checkbox" 
-                id="checkboxFree"
-                checked={isFree} 
-                onChange={(e) => setIsFree(e.target.checked)} 
-              />
-              Free events only
-            </label>
-          </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={isFree}
+              onChange={(e) => setIsFree(e.target.checked)}
+            />
+            Free events only
+          </label>
+        </div>
 
         <input
           type='button'
-           id='filterButton'
           onClick={handleFilterClick}
           value='Filter'
         />
-  
-    <div className="view-buttons">
-    <button 
-      id="view-button-all" 
-      className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
-      onClick={() => setViewMode('all')}
-    >
-      All Events
-    </button>
-    <button 
-      id="view-button-interested" 
-      className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} 
-      onClick={() => setViewMode('interested')}
-    >
-      Interested
-    </button>
-    <button 
-      id="view-button-attending" 
-      className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} 
-      onClick={() => setViewMode('attending')}
-    >
-      Attending
-    </button>
-     </div>
-        
+
+        <div className="view-buttons">
+          <button
+            id="view-button-all"
+            className={`view-button ${viewMode === 'all' ? 'active' : ''}`}
+            onClick={() => setViewMode('all')}
+          >
+            All Events
+          </button>
+          <button
+            id="view-button-interested"
+            className={`view-button ${viewMode === 'interested' ? 'active' : ''}`}
+            onClick={() => setViewMode('interested')}
+          >
+            Interested
+          </button>
+          <button
+            id="view-button-attending"
+            className={`view-button ${viewMode === 'attending' ? 'active' : ''}`}
+            onClick={() => setViewMode('attending')}
+          >
+            Attending
+          </button>
+        </div>
+
+
+
       </div>
-  
+
       <div className="filtered-events">
         {events.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
-             <CreateReport eventId={event.id} whatToReport="Event"/>
+            <CreateReport eventId={event.id} whatToReport="Event" />
             <Link to={`/event/${event.id}`}>
-              <img 
-                src={event.event_image && event.event_image[0]?.image_path 
-                  ? "http://localhost:3000" + event.event_image[0]?.image_path 
-                  : '/event-default.png'} 
-                alt={event.name} 
-                className="event-image" 
+              <img
+                src={event.event_image && event.event_image[0]?.image_path
+                  ? "http://localhost:3000" + event.event_image[0]?.image_path
+                  : '/event-default.png'}
+                alt={event.name}
+                className="event-image"
               />
             </Link>
-            
+
             <h3 className="event-title">{event.name}</h3>
             <Rating
-              name='half-rating-read' 
+              name='half-rating-read'
               value={event.averageRating}
               precision={0.5}
               readOnly
@@ -512,26 +512,64 @@ const EventList = () => {
                 </p>
                 <div className='event-actions'>
 
-                  <button
-                    className={`event-button ${interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}
-                  > 
-                  
-                    {interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 
-                      <i className="fas fa-heart"></i> : 
-                      <i className="far fa-heart"></i>
-                    }
-                  </button>
+                  <div style={{
+                    display: 'flex',         
+                    gap: '15px',            
+                    alignItems: 'center'   
+                  }}>
+                    <button
+                      className={`event-button ${interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',     
+                        padding: '10px 20px',     
+                        backgroundColor: '#f0f0f0',
+                        border: '1px solid #ddd',
+                        borderRadius: '5px',
+                        cursor: 'pointer',
+                        textAlign: 'center'
+                      }}
+                    >
+                      {interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ?
+                        <>
+                          <i className="fas fa-heart" style={{ fontSize: '20px', marginRight: '8px' }}></i>
+                          <span style={{ fontSize: '14px' }}>Interested</span>
+                        </> :
+                        <>
+                          <i className="far fa-heart" style={{ fontSize: '20px', marginRight: '8px' }}></i>
+                          <span style={{ fontSize: '14px' }}>Not Interested</span>
+                        </>
+                      }
+                    </button>
 
-                  <button
-                    className={`event-button ${attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}
-                  >
-                    {attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 
-                      <i className="fas fa-user-check"></i> : 
-                      <i className="far fa-user"></i>
-                    }
-                  </button>
+                    <button
+                      className={`event-button ${attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',    
+                        padding: '10px 20px',     
+                        backgroundColor: '#f0f0f0',
+                        border: '1px solid #ddd',
+                        borderRadius: '5px',
+                        cursor: 'pointer',
+                        textAlign: 'center'
+                      }}
+                    >
+                      {attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ?
+                        <>
+                          <i className="fas fa-user-check" style={{ fontSize: '20px', marginRight: '8px' }}></i>
+                          <span style={{ fontSize: '14px' }}>Attending</span>
+                        </> :
+                        <>
+                          <i className="far fa-user" style={{ fontSize: '20px', marginRight: '8px' }}></i>
+                          <span style={{ fontSize: '14px' }}>Not Attending</span>
+                        </>
+                      }
+                    </button>
+                  </div>
+
                 </div>
               </>
             )}
