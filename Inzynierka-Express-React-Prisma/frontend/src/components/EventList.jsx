@@ -345,22 +345,55 @@ const EventList = () => {
           />
         </div>
 
-        <div className="filter-categories">
-          <label>Categories:</label>
-          {categories.map((category, index) => (
-            <div key={index}>
-              <input onChange={handleCategoryChange} type="checkbox" id={category.id} name={category.name} value={category.id} />
-              <label htmlFor={category.id}>{category.name}</label>
+           <div className="filter-wrapper">
+          <fieldset className="filter-box">
+            <legend>Categories</legend>
+            <div className="checkbox-container">
+              {categories.map((category, index) => (
+                <label key={index} htmlFor={category.id}>
+                  <input
+                    onChange={handleCategoryChange}
+                    type="checkbox"
+                    id={category.id}
+                    name={category.name}
+                    value={category.id}
+                  />
+                  {category.name}
+                </label>
+              ))}
             </div>
-          ))}
-          <label>Topics:</label>
-          {topics.map((topic, index) => (
-            <div key={index}>
-              <input onChange={handleTopicChange} type="checkbox" id={topic.id} name={topic.name} value={topic.id} />
-              <label htmlFor={topic.id}>{topic.name}</label>
+          </fieldset>
+
+          <fieldset className="filter-box">
+            <legend>Topics</legend>
+            <div className="checkbox-container">
+              {topics.map((topic, index) => (
+                <label key={index} htmlFor={topic.id}>
+                  <input
+                    onChange={handleTopicChange}
+                    type="checkbox"
+                    id={topic.id}
+                    name={topic.name}
+                    value={topic.id}
+                  />
+                  {topic.name}
+                </label>
+              ))}
             </div>
-          ))}
+          </fieldset>
         </div>
+
+        <div className="checkbox-free">
+          <label>
+            <input 
+              type="checkbox" 
+              checked={isFree} 
+              onChange={(e) => setIsFree(e.target.checked)} 
+            />
+            Free events only
+          </label>
+        </div>
+
         <input
           type='button'
           onClick={handleFilterClick}
@@ -388,16 +421,7 @@ const EventList = () => {
           </button>
         </div>
 
-        <div className="checkbox-free">
-          <label>
-            <input 
-              type="checkbox" 
-              checked={isFree} 
-              onChange={(e) => setIsFree(e.target.checked)} 
-            />
-            Free events only
-          </label>
-        </div>
+        
       </div>
   
       <div className="filtered-events">
