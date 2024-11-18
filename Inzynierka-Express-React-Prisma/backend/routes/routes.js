@@ -219,9 +219,9 @@ router.get('/myevents', verifyJWT, async (req, res) => {
               }
             }
           }
-        },
-        status: true
+        }
       },
+      distinct: ['Event_Dates_id'],
       orderBy: { event_date: { date: 'desc' } }
     });
     const all_events_user = await prisma.event.findMany({
@@ -256,31 +256,18 @@ router.get('/myevents', verifyJWT, async (req, res) => {
       }
     });
 
+
     const user_events = all_events_user.concat(saved_events);
 
-    const attendance = saved_events.reduce((acc, curr) => {
-      const status = curr.status;
-      if(status === "Attending"){
-        const existingId = acc.find(e => e.event_id === curr.event_date.Event_id);
-        if(!existingId){
-          acc.push({event_id: curr.event_date.Event_id, status: status});
-        }
-      }
-      return acc;
-    }, []);
-    console.log(attendance)
-
-    const interested = saved_events.reduce((acc, curr) => {
-      const status = curr.status;
-      if(status === "Interested"){
-        const existingId = acc.find(e => e.event_id === curr.event_date.Event_id);
-        if(!existingId){
-          acc.push({event_id: curr.event_date.Event_id, status: status});
-        }
-      }
-      return acc;
-    }, []);
-    console.log(interested);
+    const attendance = await prisma.saved_event.findMany({
+      where: { User_id: user_id.id, status: "Attending" },
+      select: { status: true, event_date: { select: { date: true, Event_id: true } } }
+    });
+    
+    const interested = await prisma.saved_event.findMany({
+      where: { User_id: user_id.id, status: "Interested" },
+      select: { status: true, event_date: { select: { date: true, Event_id: true } } }
+    });
     data = { user_events, attendance, interested };
     res.status(200).json(data);
   } catch (error) {
