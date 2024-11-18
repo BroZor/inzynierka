@@ -126,7 +126,8 @@ router.get('/user', verifyJWT, verifyRole('user'), (req, res) => {
 
 router.get('/myevents', verifyJWT, async (req, res) => {
   try {
-    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const user_id = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id},select:{id:true}});
     const saved_events = await prisma.saved_event.findMany({
       where: { User_id: user_id.id, status: { in: ['Attending', 'Interested'] } },
       select: {
@@ -232,7 +233,8 @@ router.post('/event/save', async (req, res) => {
 router.post('/event/addOpinion',verifyJWT, async(req,res)=>{
   try{
     const event_id = Number(req.body.eventId);
-    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const user_id = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id},select:{id:true}});
     console.log("userid",user_id);
     const description = req.body.description;
     const rating = Number(req.body.rating);
@@ -462,7 +464,8 @@ router.get('/events/filter',async(req,res)=>{
 router.post('/report/event',verifyJWT, async(req,res)=>{
   try{
     const event_id = Number(req.body.eventId);
-    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const user_id = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const description = req.body.description;
     const existingReport = await prisma.report_event.findFirst({
       where: {
@@ -498,7 +501,8 @@ router.post('/report/event',verifyJWT, async(req,res)=>{
 router.post('/report/opinion',verifyJWT, async(req,res)=>{
   try{
     const opinion_id = Number(req.body.opinionId);
-    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const user_id = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const description = req.body.description;
     const existingReport = await prisma.report_opinion.findFirst({
       where: {
@@ -534,11 +538,8 @@ router.post('/report/opinion',verifyJWT, async(req,res)=>{
 router.get('/event/attendanceForEvent', verifyJWT, async(req,res)=>{
   try{
     const event_id = Number(req.query.eventId);
-    const userlogin = await prisma.credentials.findFirstOrThrow({
-      where:{login: req.username},
-      select:{id:true}
-    })
-
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     console.log(event_id);
     const event_date_ids = await prisma.event_date.findMany({
       where: {Event_id: event_id},
@@ -565,10 +566,9 @@ router.get('/event/attendanceForEvent', verifyJWT, async(req,res)=>{
 router.get('/event/interestedForEvent', verifyJWT, async(req,res)=>{
   try{
     const event_id = Number(req.query.eventId);
-    const userlogin = await prisma.credentials.findFirstOrThrow({
-      where:{login: req.username},
-      select:{id:true}
-    })
+    
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const event_date_ids = await prisma.event_date.findMany({
       where: {Event_id: event_id},
       select: {id: true}
@@ -609,10 +609,9 @@ router.get('/event/opinionsForEvent', verifyJWT, async(req,res)=>{
 
 router.get('/event/attendance', verifyJWT, async(req,res)=>{
   try{
-    const userlogin = await prisma.credentials.findFirstOrThrow({
-      where:{login: req.username},
-      select:{id:true}
-    })
+    
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const attending = await prisma.saved_event.findMany({
       where:{User_id: userlogin.id, status: "attending"},
       select:{event_date:{select:{date:true,Event_id:true}},status:true}
@@ -626,10 +625,9 @@ router.get('/event/attendance', verifyJWT, async(req,res)=>{
 
 router.get('/event/interested', verifyJWT, async(req,res)=>{
   try{
-    const userlogin = await prisma.credentials.findFirstOrThrow({
-      where:{login: req.username,},
-      select:{id:true}
-    })
+    
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const interested = await prisma.saved_event.findMany({
       where:{User_id: userlogin.id, status: "interested"},
       select:{ event_date:{select:{date:true,Event_id:true}},status:true}
@@ -647,8 +645,9 @@ router.patch("/event/update/interested",verifyJWT, async(req,res)=>{
     const statusPrev = req.body.statusPrev;
     const eventDate = req.body.eventDate;
     const eventId = req.body.eventId;
-    const userlogin = await prisma.credentials.findFirstOrThrow({
-      where:{login: req.username},select:{ id:true}});
+    
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const eventDateId = await prisma.event_date.findFirstOrThrow({
       where:{Event_id:eventId,date: eventDate },select:{id:true}})
     const attendance = await prisma.saved_event.findMany({
@@ -677,8 +676,9 @@ router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
     const statusPrev = req.body.statusPrev;
     const eventDate = req.body.eventDate;
     const eventId = req.body.eventId;
-    const userlogin = await prisma.credentials.findFirstOrThrow({
-      where:{login: req.username},select:{ id:true}});
+    
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const eventDateId = await prisma.event_date.findFirstOrThrow({
       where:{Event_id:eventId, date: eventDate},select:{ id:true}})
     const attendance = await prisma.saved_event.findMany({
