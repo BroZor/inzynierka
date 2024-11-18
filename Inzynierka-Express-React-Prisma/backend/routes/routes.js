@@ -1129,51 +1129,51 @@ router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, 
 });
 
 
-// Zakończenie zgłoszenia wydarzenia
+// Rozpatrzenie zgłoszenia (resolve) i ukrycie wydarzenia
 router.put('/admin/reports/events/:id/resolve', verifyJWT, verifyRole('admin'), async (req, res) => {
   const { id } = req.params;
 
   try {
-    // First, resolve the report
+    // Rozwiązanie zgłoszenia
     const report = await prisma.report_event.update({
       where: { id: Number(id) },
-      data: { status: 'resolved' }
+      data: { status: 'RESOLVED' }
     });
 
-    // Then, change the status of the associated event
+    // Ukrycie powiązanego wydarzenia
     await prisma.event.update({
-      where: { id: report.Event_id }, // Use the Event_id from the report
-      data: { status: 'blocked' } // Update the status of the event to 'blocked'
+      where: { id: report.Event_id },
+      data: { status: 'HIDDEN' }
     });
 
     return res.json(report);
   } catch (error) {
-    console.error('Błąd podczas rozpatrywania zgłoszenia wydarzenia:', error);
-    return res.status(500).json({ error: 'Nie udało się zaktualizować zgłoszenia wydarzenia.' });
+    console.error('Błąd podczas rozpatrywania zgłoszenia:', error);
+    return res.status(500).json({ error: 'Nie udało się rozwiązać zgłoszenia.' });
   }
 });
 
-// Umorzenie zgłoszenia wydarzenia
+// Umorzenie zgłoszenia (dismiss) i przywrócenie wydarzenia
 router.put('/admin/reports/events/:id/dismiss', verifyJWT, verifyRole('admin'), async (req, res) => {
   const { id } = req.params;
 
   try {
-    // First, dismiss the report
+    // Umorzenie zgłoszenia
     const report = await prisma.report_event.update({
       where: { id: Number(id) },
-      data: { status: 'dismissed' }
+      data: { status: 'DISMISSED' }
     });
 
-    // Then, change the status of the associated event to 'active'
+    // Przywrócenie powiązanego wydarzenia
     await prisma.event.update({
-      where: { id: report.Event_id }, // Use the Event_id from the report
-      data: { status: 'active' } // Update the status of the event to 'active'
+      where: { id: report.Event_id },
+      data: { status: 'ACTIVE' }
     });
 
     return res.json(report);
   } catch (error) {
-    console.error('Błąd podczas umarzania zgłoszenia wydarzenia:', error);
-    return res.status(500).json({ error: 'Nie udało się zaktualizować zgłoszenia wydarzenia.' });
+    console.error('Błąd podczas umarzania zgłoszenia:', error);
+    return res.status(500).json({ error: 'Nie udało się umorzyć zgłoszenia.' });
   }
 });
 

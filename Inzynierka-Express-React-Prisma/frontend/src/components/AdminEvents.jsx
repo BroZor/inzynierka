@@ -102,21 +102,24 @@ const AdminEventReports = () => {
       </div>
       
       <ul className="event-report-list">
-  {filteredReports.map(report => (
-    <li className="event-report-item" key={report.id}>
-      <strong>Event:</strong>
-      {/* Link do szczegółów wydarzenia */}
-      <Link to={`/admin/getevent/${report.event?.id || 'no-event'}`}> {/* Warunkowe sprawdzenie, czy event.id istnieje */}
-        {report.event?.name || 'No Event Name'}
-      </Link> <br />
-      
-      <strong>Report Description:</strong> {report.description} <br />
-      <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name} <br /> 
-      <strong>Status:</strong> {report.status} <br />
-      <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>Resolve</button>
-      <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>Dismiss</button>
-    </li>
-  ))}
+      {filteredReports.map(report => (
+  <li className="event-report-item" key={report.id}>
+    <strong>Event:</strong>
+    <Link to={`/admin/getevent/${report.event?.id || 'no-event'}`}>{report.event?.name || 'No Event Name'}</Link><br />
+
+    <strong>Report Description:</strong> {report.description}<br />
+    <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name}<br /> 
+    <strong>Status:</strong> {report.status && report.status.toUpperCase()}<br />
+    {console.log('Report Status:', report.status)} {/* Dodaj logowanie */}
+    {report.status.toLowerCase() === 'open' && (
+  <>
+    <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>RESOLVE</button>
+    <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>DISMISS</button>
+  </>
+)}
+  </li>
+))}
+
 </ul>
     </div>
   );
