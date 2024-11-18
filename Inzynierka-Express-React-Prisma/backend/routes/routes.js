@@ -143,10 +143,12 @@ router.get('/promotions',verifyJWT, async(req,res)=>{
     res.status(500).json({error: error.message});
   }
 });
-router.post('/event/promote',verifyJWT, async(req,res)=>{
+router.post('/event/promotion',verifyJWT, async(req,res)=>{
   try{
     const event_id = Number(req.body.eventId);
-    const timespan = Number(req.body.timespan);
+    const days = Number(req.body.timespan);
+    const Promotion_id = Number(req.body.PromotionId);
+    const timespan = days * 24 * 60 * 60 * 1000;
     const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
     const user_id = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id},select:{id:true}});
     const event = await prisma.event.findFirstOrThrow({where: {id: event_id}});
@@ -154,24 +156,29 @@ router.post('/event/promote',verifyJWT, async(req,res)=>{
       return res.status(401).json({error: "You are not the owner of this event!"});
     }
     const is_promoted = await prisma.event_promotion.findFirst({
-      where: {id: event_id}
+      where: {Event_id: event_id}
     });
     if(is_promoted && is_promoted.time_end > new Date()){
       return res.status(400).json({error: "This event is already promoted!"});
     }else if(is_promoted && is_promoted.time_end < new Date()){
       const updated = await prisma.event_promotion.update({
         where: {id: event_id},
-        data: {time_start: new Date(), time_end: new Date(new Date().getTime() + timespan)}
+        data: {timespan: timespan, time_end: new Date(new Date().getTime() + timespan)}
       });
       return res.status(200).json(updated);
     }
     const promoted = await prisma.event_promotion.create({
-      where: {id: event_id},
-      data: {promoted: true}
+      data: {
+        timespan: days.toString(),
+        time_end: new Date(new Date().getTime() + timespan),
+        promotion: {connect: {id: Promotion_id}},
+        event: {connect: {id: event_id}}
+      }
     });
     res.status(200).json(promoted);
   }catch(error){
     res.status(500).json({error: error.message});
+    console.log(error);
   }
 });
 
@@ -198,7 +205,17 @@ router.get('/myevents', verifyJWT, async (req, res) => {
                 event_image: { select: { image_path: true } },
                 tags: true,
                 ticket_cost: true,
-                status: true
+                status: true,
+                event_promotion: {
+                  select: {
+                    promotion: {
+                      select: {
+                        name: true,
+                        cost: true
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -223,6 +240,18 @@ router.get('/myevents', verifyJWT, async (req, res) => {
         event_date: {
           select: { date: true },
           orderBy: { date: 'asc' }
+        },
+        tags: true,
+        event_promotion: {
+          select: {
+            promotion: {
+              select: {
+                name: true,
+                cost: true
+              }
+            },
+            time_end: true
+          }
         }
       }
     });

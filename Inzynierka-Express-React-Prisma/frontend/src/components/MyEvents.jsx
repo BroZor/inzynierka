@@ -204,6 +204,15 @@ const MyEvents = () => {
                   <span key={index} className="event-tag">{tag}</span>
                 ))}
               </div>
+              {event.event_promotion[0]?.promotion ? (
+                <div>
+                  <p>Promotion: {event.event_promotion[0]?.promotion.name}</p>
+                  <p>Cost: ${event.event_promotion[0]?.promotion.cost}</p>
+                  <p>Time End: {new Date(event.event_promotion[0]?.time_end).toLocaleDateString()}</p>
+                </div>
+              ) : (
+                <p>No promotion</p>
+              )}
               {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion}/> : null}
             </div>
           ))
