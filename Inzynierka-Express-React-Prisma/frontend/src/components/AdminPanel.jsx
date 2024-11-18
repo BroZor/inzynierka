@@ -48,6 +48,23 @@ const AdminPanel = () => {
           <p><strong>Reported Opinions:</strong> {opinionReportCount}</p>
         </div>
         
+        <div className="admin-legend">
+          <h3>Button Legend</h3>
+          <ul>
+            <li>
+              <button className="legend-button resolve">Resolve</button> - Mark the report as resolved and block the associated content.
+            </li>
+            <li>
+              <button className="legend-button dismiss">Dismiss</button> - Dismiss the report and keep the content active.
+            </li>
+            <li>
+      <button className="legend-button block">Block</button> - Block the associated event or opinion.
+    </li>
+    <li>
+      <button className="legend-button unblock">Unblock</button> - Unblock the associated event or opinion.
+    </li>
+          </ul>
+        </div>
         <Outlet />
       </main>
     </div>

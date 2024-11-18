@@ -1087,11 +1087,15 @@ router.put('/admin/users/:id/unblock', verifyJWT, verifyRole('admin'), async (re
     return res.status(500).json({ error: 'Nie udało się odblokować użytkownika' });
   }
 });
-// Pobieranie zgłoszeń wydarzeń
-
+// Pobieranie zgłoszeń wydarzeń z filtrem statusu
 router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, res) => {
+  const { status } = req.query; // Pobieramy opcjonalny parametr status
+
   try {
     const eventReports = await prisma.report_event.findMany({
+      where: {
+        status: status || undefined // Jeśli status jest podany, filtrujemy po statusie
+      },
       select: {
         id: true,
         description: true,
@@ -1105,19 +1109,16 @@ router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, 
         },
         event: {
           select: {
-            id: true,    // Pobieramy teraz event.id
+            id: true,
             name: true
           }
         }
       }
     });
 
-    console.log('Event Reports:', eventReports); // Dodajemy logi, żeby zobaczyć, co jest w odpowiedzi
-
-    // Map event reports to include the event link
     const eventReportsWithLinks = eventReports.map(report => ({
       ...report,
-      eventLink: report.event ? `/events/${report.event.id}` : null // Dodajemy warunek, żeby sprawdzić, czy event.id istnieje
+      eventLink: report.event ? `/events/${report.event.id}` : null
     }));
 
     return res.json(eventReportsWithLinks);
@@ -1126,6 +1127,7 @@ router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, 
     return res.status(500).json({ error: 'Nie udało się pobrać zgłoszeń wydarzeń.' });
   }
 });
+
 
 // Zakończenie zgłoszenia wydarzenia
 router.put('/admin/reports/events/:id/resolve', verifyJWT, verifyRole('admin'), async (req, res) => {
@@ -1176,10 +1178,15 @@ router.put('/admin/reports/events/:id/dismiss', verifyJWT, verifyRole('admin'), 
 });
 
 
-// Pobieranie zgłoszeń opinii
+// Pobieranie zgłoszeń opinii z filtrem statusu
 router.get('/admin/reports/opinions', verifyJWT, verifyRole('admin'), async (req, res) => {
+  const { status } = req.query;
+
   try {
     const opinionReports = await prisma.report_opinion.findMany({
+      where: {
+        status: status || undefined
+      },
       select: {
         id: true,
         description: true,
@@ -1211,6 +1218,7 @@ router.get('/admin/reports/opinions', verifyJWT, verifyRole('admin'), async (req
     return res.status(500).json({ error: 'Failed to fetch opinion reports.' });
   }
 });
+
 
 router.put('/admin/reports/opinions/:id/resolve', verifyJWT, verifyRole('admin'), async (req, res) => {
   const { id } = req.params;
