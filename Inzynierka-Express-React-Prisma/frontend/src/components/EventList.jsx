@@ -427,26 +427,30 @@ const EventList = () => {
           value='Filter'
         />
   
-        <div className="view-buttons">
-          <button 
-            className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
-            onClick={() => setViewMode('all')}
-          >
-            All Events
-          </button>
-          <button 
-            className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} 
-            onClick={() => setViewMode('interested')}
-          >
-            Interested
-          </button>
-          <button 
-            className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} 
-            onClick={() => setViewMode('attending')}
-          >
-            Attending
-          </button>
-        </div>
+    <div className="view-buttons">
+    <button 
+      id="view-button-all" 
+      className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
+      onClick={() => setViewMode('all')}
+    >
+      All Events
+    </button>
+    <button 
+      id="view-button-interested" 
+      className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} 
+      onClick={() => setViewMode('interested')}
+    >
+      Interested
+    </button>
+    <button 
+      id="view-button-attending" 
+      className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} 
+      onClick={() => setViewMode('attending')}
+    >
+      Attending
+    </button>
+     </div>
+
 
         
       </div>

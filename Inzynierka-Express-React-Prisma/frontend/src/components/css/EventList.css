@@ -123,8 +123,29 @@
   color: #ffffff;
 }
 
+#view-button-all,
+#view-button-interested,
+#view-button-attending {
+  padding: 10px 20px;
+  border-radius: 20px; /* Zaokrąglone rogi */
+  border: 2px solid #ff80ab; /* Różowa obramówka */
+  background-color: #333; /* Szare tło */
+  color: #e0e0e0; /* Jasny tekst */
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+#view-button-all:hover,
+#view-button-interested:hover,
+#view-button-attending:hover {
+  background-color: #444; /* Ciemniejsze tło po najechaniu */
+}
 
-
+#view-button-all.active,
+#view-button-interested.active,
+#view-button-attending.active {
+  background-color: #ff80ab; /* Różowe wypełnienie po aktywacji */
+  color: #fff; /* Biały tekst, gdy przycisk jest aktywny */
+}
 .filter-date {
   width: 30%;
   padding: 10px;
