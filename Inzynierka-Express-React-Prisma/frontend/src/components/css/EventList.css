@@ -126,9 +126,17 @@
 
 
 .filter-date {
-  padding: 8px;
+  width: 30%;
+  padding: 10px;
   font-size: 16px;
-  border: 1px solid #444; /* Dark border */
+  margin: 10px 0;
+  border: 2px solid #444; /* Ciemne obramowanie */
+  border-radius: 8px; /* Zaokrąglone rogi */
+  background-color: #333; /* Szare tło */
+  color: #e0e0e0; /* Jasny tekst */
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+  appearance: none;
 }
 
 .multi-select {

@@ -351,21 +351,25 @@ const EventList = () => {
             }
           </select>
 
-
-        <input 
-            type="date" 
-            value={startDate} 
-            onChange={handleStartDateChange} 
-            className="filter-date" 
-            placeholder="Start Date"
-          />
-          <input 
-            type="date" 
-            value={endDate} 
-            onChange={handleEndDateChange} 
-            className="filter-date" 
-            placeholder="End Date"
-          />
+            
+          <div className="date-range-container">
+              <span>From </span>
+              <input 
+                type="date" 
+                value={startDate} 
+                onChange={handleStartDateChange} 
+                id="start-date" 
+                className="filter-date" 
+              />
+              <span> to </span>
+              <input 
+                type="date" 
+                value={endDate} 
+                onChange={handleEndDateChange} 
+                id="end-date" 
+                className="filter-date" 
+              />
+            </div>
         </div>
 
            <div className="filter-wrapper">
