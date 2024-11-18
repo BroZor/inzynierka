@@ -32,10 +32,10 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
 
 
 const availablePictures = [
-  '/public/profile-picture-1.png',
-  '/public/profile-picture-2.png',
-  '/public/profile-picture-3.png',
-  '/public/profile-picture-4.png',
+  '/profile-picture-1.png',
+  '/profile-picture-2.png',
+  '/profile-picture-3.png',
+  '/profile-picture-4.png',
 ];
 
   const [profile, setProfile] = useState({
@@ -309,7 +309,7 @@ const availablePictures = [
           ) : (
             <div className="profile-view">
               <img 
-                src={profile.picture || "/public/profile-picture-2.png"} 
+                src={profile.picture || "/profile-picture-2.png"} 
                 alt="Profile" 
                 className="profile-picture" 
               />
