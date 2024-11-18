@@ -495,7 +495,8 @@ const EventList = () => {
           <button
             className={`event-button ${interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}
-          >
+          > 
+          
             {interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 
               <i className="fas fa-heart"></i> : 
               <i className="far fa-heart"></i>
