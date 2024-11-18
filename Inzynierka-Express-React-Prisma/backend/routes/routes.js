@@ -123,7 +123,16 @@ router.get('/user', verifyJWT, verifyRole('user'), (req, res) => {
   res.json({ message: `Witaj, user ${req.username}` });
 })
 
-
+/*
+router.get('/location',verifyJWT, async (req, res) => {
+  try{
+    const user_id = await prisma.credentials.findFirst({where: {login: req.username},select:{id:true}});
+    const user = await prisma.user.findFirst({where: {Credentials_id: user_id.id},select:{city: {select:{name:true}},state: {select:{name:true}},country: {select:{name:true}}}});
+    res.status(200).json(user);
+  }catch(error){
+    res.status(500).json({error: error.message});
+  }
+})*/
 router.get('/myevents', verifyJWT, async (req, res) => {
   try {
     const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
@@ -333,27 +342,74 @@ router.get("/getevent/:id", async (req, res) => {
   }
 });
 
-router.get('/events/filter',async(req,res)=>{
+router.get('/events/filter', verifyJWT, async(req,res)=>{
   try{
+    
+    console.log("halooo")
     const { search, tags, ticket_cost, country, state, city, startDate, endDate, free } = req.query[0];
     const categoryId = req.query[0].categoryId ? req.query[0].categoryId.map(Number) : [];
     const topicId = req.query[0].topicId ? req.query[0].topicId.map(Number) : [];
-
+    console.log(req.query[0]);
+    console.log(search)
+    console.log(country)
+    let location_condition = {
+      country: {name: {contains: country || undefined}},
+      state: {name: {contains: state || undefined}},
+      city: {name: {contains: city || undefined}}
+    };
+    /*
+    if(!country || country == ""){
+      console.log("halo undefined")
+      const user_id = await prisma.credentials.findFirst({where: {login: req.username}, select: {id: true}});
+      const user = await prisma.user.findFirst(
+        {where: {
+          Credentials_id: user_id.id
+        }, 
+        select: {
+          city: {select: {name: true}},
+          state: {select: {name: true}},
+          country: {select: {name: true}}
+        }
+      });
+      location_condition = {
+        country: {name: {contains: user.country.name || undefined}},
+        state: {name: {contains: user.state.name || undefined}},
+        city: {name: {contains: user.city.name || undefined}}
+      };
+      const first_event = await prisma.event.findFirst({
+        where: {
+          User_id: user_id.id
+        },
+        select: {
+          city: {name: true},
+          state: {name: true},
+          country: {name: true}
+        }
+      });
+    }*/
+    
     let date_condition = {event_date: {some:{}}};
-
+    let sDate = new Date();
+    let eDate = new Date();
     if (startDate && endDate) {
       date_condition = { event_date: { some: { date: { gte: new Date(startDate), lte: new Date(endDate) } } } };
+      sDate = new Date(startDate);
+      eDate = new Date(endDate);
     } else if (startDate) {
       date_condition = { event_date: { some: { date: { gte: new Date(startDate) } } } };
+      sDate = new Date(startDate);
     } else if (endDate) {
       date_condition = { event_date: { some: { date: { lte: new Date(endDate) } } } };
+      eDate = new Date(endDate);
+    }
+    else{
+      date_condition = {event_date: {some:{date: {gte: new Date()}}}};
     }
 
     let free_condition = {ticket_cost: {gte: "0"}};
     if(free === "true"){
       free_condition = {ticket_cost: {equals: "0"}};
     }
-
     let tags_condition = [];
     if (tags) {
       const all_tags = tags.split(",");
@@ -366,7 +422,6 @@ router.get('/events/filter',async(req,res)=>{
       tags_condition = [{ tags: { contains: '' } }];
     }
 
-    console.log("free_condition",free_condition);
     const search_events = await prisma.event.findMany({
       where: {
       name: { contains: search || undefined },
@@ -374,9 +429,7 @@ router.get('/events/filter',async(req,res)=>{
       AND: [
         free_condition,
         date_condition,
-        { country: { name: { contains: country || undefined } } },
-        { state: { name: { contains: state || undefined } } },
-        { city: { name: { contains: city || undefined } } }
+        location_condition
       ]
       },
       select: {
@@ -394,7 +447,8 @@ router.get('/events/filter',async(req,res)=>{
       event_date: {
         select: { date: true },
         orderBy: { date: 'asc' },
-        take: 1
+        take: 1,
+        where: { date: { gte: sDate } }
       }
       }
     });
@@ -452,7 +506,20 @@ router.get('/events/filter',async(req,res)=>{
       return event;
     });
 
-    console.log("filtered_events",filtered_events);
+    filtered_events.reduce((acc, curr) => {
+      if (!Array.isArray(acc)) acc = [];
+      if(sDate > eDate || sDate == eDate){
+        if(curr.event_date[0].date >= sDate){
+          acc.push(curr);
+        }
+      }
+      if(sDate < eDate){
+        if(curr.event_date[0].date >= sDate && curr.event_date[0].date <= eDate){
+          acc.push(curr);
+        }
+      }
+      return acc;
+    }, {});
 
     res.status(200).json(filtered_events);  
   }catch(error){

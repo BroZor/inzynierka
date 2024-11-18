@@ -276,9 +276,9 @@ const EventDetail = () => {
                 precision={0.5}
                 readOnly
               />
-                
-              <p className='event-detail-comment-content'>{opinion.description}</p>
-              
+              {opinion.description !== '' && 
+                <p className='event-detail-comment-content'>{opinion.description}</p>
+              }
             <hr/>
             </div>
           ))}

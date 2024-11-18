@@ -33,7 +33,7 @@ const EventList = () => {
     //console.log(_data)
     try{
       console.log(_data)
-      const res = await axios.get("/events/filter",{
+      const res = await axiosPrivate.get("/events/filter",{
         params: _data
       })
       setEvents(res.data)
@@ -96,10 +96,22 @@ const EventList = () => {
     }
   }
 
+  const setLocation = async () =>{
+    try{
+      const res = await axiosPrivate.get("/location")
+      setSelectedCountry(res.data.country)
+      setSelectedState(res.data.state)
+      setSelectedCity(res.data.city)
+    }catch(error){
+      console.log(error)
+    }
+  }
+
   useEffect(()=>{
     getEvents([{search: ""}])
     getCategories();
     getTopics();
+    setLocation();
   },[])
   useEffect(() => {
     if (!did && events.length > 0) { // Check if events array is not empty
@@ -364,7 +376,8 @@ const EventList = () => {
               <span> to </span>
               <input 
                 type="date" 
-                value={endDate} 
+                value={endDate}
+                min={startDate}
                 onChange={handleEndDateChange} 
                 id="end-date" 
                 className="filter-date" 
@@ -480,27 +493,32 @@ const EventList = () => {
                 <span key={index} className="event-tag">{tag}</span>
               ))}
             </div>
-            <p className="event-date">{new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
-            <p className="event-city">City: {event.city.name}</p>
-            <p className="event-country">Country: {event.country.name}</p>
-            <p className="event-state">State: {event.state.name}</p>
-            <p className="event-cost">
-              Tickets Cost : {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
-            </p>
-  
-            <div className='event-actions'>
-              <button
-                className={`event-button ${interested.find((e)=> e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
-                {interested.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status == "Interested" ?'Not Interested' : 'Interested'}
-              </button>
-  
-              <button
-                className={`event-button ${attending.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
-                {attending.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'Not Attending' : 'Attending'}
-              </button>
-            </div>
+            {event.status.toUpperCase() === "CANCELLED" ? (
+              <p className="event-status">Cancelled</p>
+            ) : (
+              <>
+                <p className="event-date">{new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
+                <p className="event-city">City: {event.city.name}</p>
+                <p className="event-country">Country: {event.country.name}</p>
+                <p className="event-state">State: {event.state.name}</p>
+                <p className="event-cost">
+                  Tickets Cost : {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
+                </p>
+                <div className='event-actions'>
+                  <button
+                    className={`event-button ${interested.find((e)=> e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
+                    {interested.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status == "Interested" ?'Not Interested' : 'Interested'}
+                  </button>
+      
+                  <button
+                    className={`event-button ${attending.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
+                    {attending.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'Not Attending' : 'Attending'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </div>
