@@ -33,7 +33,8 @@ const handleLogin = async (req, res) => {
             },
             select: {
                 admin: true, // pobierz pole admin
-                status:true
+                status:true,
+                id:true
             }
         });
         
@@ -59,7 +60,7 @@ const handleLogin = async (req, res) => {
                 { expiresIn: '30s' }
             );
             const refreshToken = jwt.sign( //czas zalogowania
-                { "username": foundCredentials.login }, //username w tokenie to login z credentials
+                { "username": foundCredentials.login, "id":foundUser.id }, //username w tokenie to login z credentials
                 process.env.REFRESH_TOKEN_SECRET,
                 { expiresIn: '5d' }
             );
