@@ -11,19 +11,20 @@ const MyEvents = () => {
   const navigate = useNavigate(); 
   const axiosPrivate = useAxiosPrivate();
   const [events, setEvents] = useState([]);
-  const [savedEvents, setSavedEvents] = useState({});
   const [attending, setAttendance] = useState({});
   const [interested, setInterested] = useState({});
-  const [filter, setFilter] = useState('all');
-  const [editMode, setEditMode] = useState(null);
-  const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
   const [view, setView] = useState('list'); 
   const [promoteEventId, setPromoteEventId] = useState(null);
+  const [viewEvents, setViewEvents] = useState([]);
+  const [viewMode, setViewMode] = useState('all');
+
   useEffect(() => {
     getEvents();
   }, []);
   useEffect(() => {
     console.log(events);
+    console.log(attending);
+    console.log(interested);
   }, [events]);
 
   const getEvents = async () => {
@@ -31,6 +32,7 @@ const MyEvents = () => {
       const res = axiosPrivate.get('http://localhost:3000/myevents').then((res) => {
         console.log(res.data);
         setEvents(res.data.user_events);
+        setViewEvents(res.data.user_events);
         setAttendance(res.data.attendance);
         setInterested(res.data.interested);
       });
@@ -42,16 +44,6 @@ const MyEvents = () => {
   const handleViewChange = (view) => {
     setView(view);
   }
-  const handleEdit = (event) => {
-    setEditMode(event.id);
-    setFormData({
-      title: event.title,
-      date: event.date,
-      city: event.city,
-      cost: event.cost,
-      tags: event.tags,
-    });
-  }
   const handleDelete = async (id) => {
     try {
       await axiosPrivate.delete(`/events/${id}`);
@@ -61,7 +53,7 @@ const MyEvents = () => {
     }
   }
   const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
-    const date = events.find((e)=>e.id === id).event_date[0]?.date;
+    const date = events.find((e)=>e.event_date?.Event_id === id).event_date.date;
     console.log("data tego gonwa: ", date)
     if(date != undefined){
       const res = await axiosPrivate.patch("/event/update/"+whatToUpdate,{
@@ -70,20 +62,23 @@ const MyEvents = () => {
         eventId: id,
         eventDate: date
       });
-      //console.log(res)
+      console.log("statusNew: ",_statusNew)
+      console.log("statusPrev: ",_statusPrev)
+      console.log("eventId: ",id)
+      console.log("eventDate: ",date)
     }
     else alert("event nie posiada Daty!")
   };
 
   const handleInterested = async (eventId) => {
-    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
-    console.log("interested1: ",interested)
+    console.log("eventID: ",eventId)
+    const eventDate = events.find((e)=>e.event_date?.Event_id === eventId).event_date.date;
+    console.log("eventDate: ",eventDate)
     if(interested.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
       update("Interested","Not Interested",eventId,"interested");
       setInterested([...interested,{event_date: {date: eventDate, Event_id: eventId}, status: "Interested"}]);
       return;
     }
-    console.log("interested2: ",interested)
     const statusPrev = interested.find((e)=>e.event_date.Event_id=== eventId)?.status;
     const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
     const newInterested = interested.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
@@ -92,7 +87,7 @@ const MyEvents = () => {
   };
 
   const handleAttending = async (eventId) => {
-    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
+    const eventDate = events.find((e)=>e.event_date?.Event_id === eventId).event_date.date;
     if(attending.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
       update("Attending","Not Attending",eventId,"attending");
       setAttendance([...attending,{event_date: {date: eventDate, Event_id: eventId}, status: "Attending"}]);
@@ -112,6 +107,27 @@ const MyEvents = () => {
   const handleClosePromotion = () => {
     setPromoteEventId(null);
   };
+
+  useEffect(() => {
+    if(viewMode === 'all') {
+      setViewEvents(events);
+    } else if(viewMode === 'interested') {
+      setViewEvents(events.filter((event)=>event.event_date?.date !== undefined && 
+      interested.find((int) => int.event_date.date === event.event_date?.date && 
+      int.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested"));
+    } else if(viewMode === 'attending') {
+      setViewEvents(events.filter((event)=>event.event_date?.date !== undefined && 
+      attending.find((att) => att.event_date.date === event.event_date?.date && 
+      att.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending"));
+    } else if(viewMode === 'past') {
+      setViewEvents(events.filter((event) => new Date(event.event_date?.date) < new Date() || (event.event_date[0]?.date !== undefined && event.event_date?.some((e)=>new Date(e.date) < new Date()))));
+    } else if(viewMode === 'upcoming') {
+      setViewEvents(events.filter((event) => new Date(event.event_date?.date) > new Date() || (event.event_date[0]?.date !== undefined && event.event_date?.some((e)=>new Date(e.date) > new Date()))));
+    } else if(viewMode === 'organizing') {
+      setViewEvents(events.filter((event) => event.id !== undefined));
+    }
+    console.log(viewEvents);
+  }, [viewMode]);
   
 
   return (
@@ -131,11 +147,67 @@ const MyEvents = () => {
           }}
         />
       </div>
-
-     
+      <div className="view-buttons">
+        <button 
+          id="view-button-all" 
+          className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
+          onClick={() => setViewMode('all')}
+        >
+          All Events
+        </button>
+        <button 
+          id="view-button-organizing" 
+          className={`view-button ${viewMode === 'organizing' ? 'active' : ''}`} 
+          onClick={() => setViewMode('organizing')}
+        >
+          Organizing
+        </button>
+        <button 
+          id="view-button-past" 
+          className={`view-button ${viewMode === 'past' ? 'active' : ''}`} 
+          onClick={() => setViewMode('past')}
+        >
+          Past
+        </button>
+        <button 
+          id="view-button-upcoming" 
+          className={`view-button ${viewMode === 'upcoming' ? 'active' : ''}`} 
+          onClick={() => setViewMode('upcoming')}
+        >
+          Upcoming
+        </button>
+        <button 
+          id="view-button-attending" 
+          className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} 
+          onClick={() => setViewMode('attending')}
+        >
+          Attending
+        </button>
+        <button 
+          id="view-button-interested" 
+          className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} 
+          onClick={() => setViewMode('interested')}
+        >
+          Interested
+        </button>
+     </div>
+      <div className="view-buttons">
+        <button 
+          className={`view-button ${view === 'grid' ? 'active' : ''}`} 
+          onClick={() => handleViewChange('grid')}
+        >
+          Grid View
+        </button>
+        <button 
+          className={`view-button ${view === 'list' ? 'active' : ''}`} 
+          onClick={() => handleViewChange('list')}
+        >
+          List View
+        </button>
+      </div>
       <div className="filtered-events">
-        {events && events.length > 0 ? (
-          events.map((event) => (
+        {viewEvents && viewEvents.length > 0 ? (
+          viewEvents.map((event) => (
             event.event_date?.date !== undefined && event.event_date?.event.status.toUpperCase() !== "HIDDEN" ? (
              <>
              <div key={event.event_date.event.id} className="event-item" onClick={() => window.location.href = `/event/${event.event_date.event.id}`}>
@@ -162,17 +234,34 @@ const MyEvents = () => {
                   <span key={index} className="event-tag">{tag}</span>
                 ))}
               </div>
+              <div className='event-actions'>
+
+                  <button
+                    className={`event-button ${interested.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested" ? 'active' : ''}`}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.event_date?.Event_id); }}
+                  > 
+                  
+                    {interested.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested" ? 
+                      <i className="fas fa-heart"></i> : 
+                      <i className="far fa-heart"></i>
+                    }
+                  </button>
+
+                  <button
+                    className={`event-button ${attending.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending" ? 'active' : ''}`}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.event_date?.Event_id); }}
+                  >
+                    {attending.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending" ? 
+                      <i className="fas fa-user-check"></i> : 
+                      <i className="far fa-user"></i>
+                    }
+                  </button>
+                </div>
             </div>
              </>
             ) : 
             <div key={event.id} className="event-item" onClick={() => window.location.href = `/edit-event/${event.id}`}>
-              <button 
-  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }} 
-  className="promote-button"
->
-  Promote Event
-</button>
-
+              <button onClick={(e)=>{ e.preventDefault(); e.stopPropagation(); handlePromotion(event.event_date.Event_id);}}>Promote Event</button>
               <Link to={`/event/${event.id}`}>
                 <img 
                   src={event.event_image && event.event_image[0]?.image_path 

@@ -21,9 +21,10 @@ const EventList = () => {
   const [viewMode, setViewMode] = useState('all');
   const navigate = useNavigate(); // Deklarujemy nawigację
   const [events, setEvents] = useState([]);
-  const [uniqueCities, setUniqueCities] = useState([]);
-  const [uniqueStates, setUniqueStates] = useState([]);
-  const [uniqueCountries, setUniqueCountries] = useState([]);
+  const [viewEvents, setViewEvents] = useState([]);
+  const [uniqueCities,setUniqueCities] = useState([]);
+  const [uniqueStates,setUniqueStates] = useState([]);
+  const [uniqueCountries,setUniqueCountries] = useState([]);
   const [did, setDid] = useState(0);
   const [categories, setCategories] = useState([]);
   const [topics, setTopics] = useState([]);
@@ -38,6 +39,7 @@ const EventList = () => {
         params: _data
       })
       setEvents(res.data)
+      setViewEvents(res.data)
       console.log(res.data)
     }
     catch (error) {
@@ -97,26 +99,14 @@ const EventList = () => {
       console.log(error)
     }
   }
-  /*
-    const setLocation = async () =>{
-      try{
-        const res = await axiosPrivate.get("/location")
-        setSelectedCountry(res.data.country)
-        setSelectedState(res.data.state)
-        setSelectedCity(res.data.city)
-      }catch(error){
-        console.log(error)
-      }
-    }*/
 
   useEffect(() => {
     getEvents([{ search: "" }])
     getCategories();
     getTopics();
-    //setLocation();
-  }, [])
+  },[])
   useEffect(() => {
-    if (!did && events.length > 0) { // Check if events array is not empty
+    if (!did && events.length > 0) {
       setUniques();
       setDid(1)
     }
@@ -124,18 +114,13 @@ const EventList = () => {
   useEffect(() => {
     getAttendance(new Date());
     getInterested(new Date());
-  }, []);
-
-  //let yup = events.map(event => event.country?.name)//.filter((val,ind,self)=> self.indexOf(val) === ind)
-  //console.log(yup)
+  },[]);
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
 
-
-
-  const update = async (_statusNew, _statusPrev, id, whatToUpdate) => {
-    const date = events.find((e) => e.id === id).event_date[0]?.date;
+  const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
+    const date = events.find((e)=>e.id === id).event_date[0]?.date;
     console.log("data tego gonwa: ", date)
     if (date != undefined) {
       const res = await axiosPrivate.patch("/event/update/" + whatToUpdate, {
@@ -144,21 +129,18 @@ const EventList = () => {
         eventId: id,
         eventDate: date
       });
-      //console.log(res)
     }
     else alert("event nie posiada Daty!")
   };
 
   const handleInterested = async (eventId) => {
-    const eventDate = events.find((e) => e.id === eventId).event_date[0]?.date;
-    console.log("interested1: ", interested)
-    if (interested.find((e) => e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined) {
-      update("Interested", "Not Interested", eventId, "interested");
-      setInterested([...interested, { event_date: { date: eventDate, Event_id: eventId }, status: "Interested" }]);
+    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
+    if(interested.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
+      update("Interested","Not Interested",eventId,"interested");
+      setInterested([...interested,{event_date: {date: eventDate, Event_id: eventId}, status: "Interested"}]);
       return;
     }
-    console.log("interested2: ", interested)
-    const statusPrev = interested.find((e) => e.event_date.Event_id === eventId)?.status;
+    const statusPrev = interested.find((e)=>e.event_date.Event_id=== eventId)?.status;
     const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
     const newInterested = interested.map((e) => e.event_date.Event_id === eventId ? { ...e, status: statusNew } : e);
     setInterested(newInterested);
@@ -304,6 +286,16 @@ const EventList = () => {
     setEndDate(e.target.value);
   }
 
+  useEffect(() => {
+    if (viewMode === 'interested') {
+      setViewEvents(events.filter((event) => interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested"));
+    } else if (viewMode === 'attending') {
+      setViewEvents(events.filter((event) => attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending"));
+    } else {
+      setViewEvents(events);
+    }
+  }, [viewMode]);
+  
   return (
     <div className="event-list">
       <div className="filter-container">
@@ -474,7 +466,7 @@ const EventList = () => {
       </div>
 
       <div className="filtered-events">
-        {events.map((event) => (
+        {viewEvents.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
             <CreateReport eventId={event.id} whatToReport="Event" />
             <Link to={`/event/${event.id}`}>
