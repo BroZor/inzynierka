@@ -1,13 +1,40 @@
 
-.search-input {
+#search-input {
   padding: 10px;
   font-size: 18px;
   width: 60%;
   border-radius: 10px;
-  border: 1px solid #444; /* Ciemne obramowanie */
+  border: 1px solid #444; /* Dark border */
   background-color: #333; /* Szare tło */
-  color: #000000; /* Jasny tekst */
+  color: #e0e0e0; /* Jasny tekst */
   transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+#search-input:hover,
+#search-input:focus {
+  border-color: #ff80ab;
+  background-color: #333;
+  color: #e0e0e0;
+  outline: none;
+}
+#select-country,#select-state,#select-city {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  font-size: 16px;
+  border: 2px solid #444;
+  border-radius: 8px;
+  background-color: #333;
+  color: #e0e0e0;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+  appearance: none;
+}
+
+#select-country:hover,#select-state:hover,#select-city:hover, 
+#select-country:focus,#select-state:focus,#select-city:focus {
+  border-color: #ff80ab;
+  background-color: #333;
+  outline: none;
 }
 .checkbox-container {
   display: flex;

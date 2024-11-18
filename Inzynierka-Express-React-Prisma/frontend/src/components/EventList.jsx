@@ -296,39 +296,62 @@ const EventList = () => {
           value={search}
           onChange={handleSearchChange}
           placeholder="Search events by name..."
-          className="search-input"
+          id="search-input"
         />
         
         <div className="filter-row">
   
-        <select value={selectedCountry} onChange={handleChangeCountry} className="filter-select">
-          <option value="">Select Country</option>
-          {uniqueCountries.map((country, index) => (
-            <option key={index} value={country}>{country}</option>
-          ))}
-        </select>
-  
-        <select value={selectedState} onChange={handleChangeState} className="filter-select">
-          <option value="">Select State/Region</option>
-          {selectedCountry === ""
-            ? uniqueStates.map((state, index) => (
-                <option key={index} value={state[0]}>{state[0]}</option>
-              ))
-            : uniqueStates.filter(state => state[1] === selectedCountry).map((state, index) => (
-                <option key={index} value={state[0]}>{state[0]}</option>
-              ))}
-        </select>
-  
-        <select value={selectedCity} onChange={handleChangeCity} className="filter-select">
-          <option value="">Select City</option>
-          {selectedState === ""
-            ? uniqueCities.map((city, index) => (
-                <option key={index} value={city[0]}>{city[0]}</option>
-              ))
-            : uniqueCities.filter(city => city[1] === selectedState).map((city, index) => (
-                <option key={index} value={city[0]}>{city[0]}</option>
-              ))}
-        </select>
+                      <select 
+                id="select-country" 
+                value={selectedCountry} 
+                onChange={handleChangeCountry} 
+                className="filter-select"
+              >
+                <option value="">Select Country</option>
+                {uniqueCountries.map((country, index) => (
+                  <option key={index} value={country}>{country}</option>
+                ))}
+              </select>
+
+            <select 
+              id="select-state" 
+              value={selectedState} 
+              onChange={handleChangeState} 
+              className="filter-select"
+            >
+              <option value="">Select State/Region</option>
+              {selectedCountry === ""
+                ? uniqueStates.map((state, index) => (
+                    <option key={index} value={state[0]}>{state[0]}</option>
+                  ))
+                : uniqueStates
+                    .filter(state => state[1] === selectedCountry)
+                    .map((state, index) => (
+                      <option key={index} value={state[0]}>{state[0]}</option>
+                    ))
+              }
+            </select>
+
+          <select 
+            id="select-city" 
+            value={selectedCity} 
+            onChange={handleChangeCity} 
+            className="filter-select"
+          >
+            <option value="">Select City</option>
+            {selectedState === ""
+              ? uniqueCities.map((city, index) => (
+                  <option key={index} value={city[0]}>{city[0]}</option>
+                ))
+              : uniqueCities
+                  .filter(city => city[1] === selectedState)
+                  .map((city, index) => (
+                    <option key={index} value={city[0]}>{city[0]}</option>
+                  ))
+            }
+          </select>
+
+
         <input 
             type="date" 
             value={startDate} 
