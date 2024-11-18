@@ -18,6 +18,7 @@ const path = require('path');
 const multer = require('multer');
 const verifyRole = require('../middleware/verifyRole');
 const { verify } = require('crypto');
+const e = require('express');
 
 
 const imagesDir = path.join(__dirname, 'uploads', 'images');
@@ -121,6 +122,84 @@ router.get('/admin', verifyJWT, verifyRole('admin'), (req, res) => {
 router.get('/user', verifyJWT, verifyRole('user'), (req, res) => {
   res.json({ message: `Witaj, user ${req.username}` });
 })
+
+
+router.get('/myevents', verifyJWT, async (req, res) => {
+  try {
+    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const saved_events = await prisma.saved_event.findMany({
+      where: { User_id: user_id.id, status: { in: ['Attending', 'Interested'] } },
+      select: {
+        event_date: {
+          select: { date: true, Event_id: true }
+        },
+        status: true
+      },
+      orderBy: { event_date: { date: 'desc' } }
+    });
+    console.log(saved_events);
+    const all_events = await prisma.event.findMany({
+      select: {
+        id: true,
+        User_id: true,
+        name: true,
+        description: true,
+        city: { select: { name: true } },
+        state: { select: { name: true } },
+        country: { select: { name: true } },
+        ticket_cost: true,
+        status: true,
+        event_image: { select: { image_path: true } },
+        event_date: {
+          select: { date: true },
+          orderBy: { date: 'asc' }
+        }
+      }
+    });
+    const user_events = all_events.filter(event => event.User_id === user_id.id);
+    const user_saved_events = saved_events.reduce((acc, curr) => {
+      const event = all_events.find(e => e.id === curr.event_date.Event_id);
+      if (event) {
+        existingEvent = acc.find(e => e.id === event.id);
+        if (!existingEvent) {
+          event.event_date.status = curr.status;
+          acc.push(event);
+        }
+      }
+      return acc;
+    }, []);
+
+
+    const attendance = saved_events.reduce((acc, curr) => {
+      const status = curr.status;
+      if(status === "Attending"){
+        const existingId = acc.find(e => e.event_id === curr.event_date.Event_id);
+        if(!existingId){
+          acc.push({event_id: curr.event_date.Event_id, status: status});
+        }
+      }
+      return acc;
+    }, []);
+    console.log(attendance)
+
+    const interested = saved_events.reduce((acc, curr) => {
+      const status = curr.status;
+      if(status === "Interested"){
+        const existingId = acc.find(e => e.event_id === curr.event_date.Event_id);
+        if(!existingId){
+          acc.push({event_id: curr.event_date.Event_id, status: status});
+        }
+      }
+      return acc;
+    }, []);
+    console.log(interested);
+    data = { user_events, user_saved_events, attendance, interested };
+    res.status(200).json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 
 router.post('/event/save', async (req, res) => {
   try {
