@@ -71,15 +71,24 @@
     transform: scale(1.05);
 }
 
-@media (max-width: 768px) {
-    .register-form {
-        padding: 20px;
-        width: 90%;
-        max-width: 100%;
-    }
-}
 
 form {
     display: flex;
     flex-direction: column;
+}
+@media (max-width: 768px) {
+    .reset-password-container h1 {
+        font-size: 24px;
+    }
+
+    .reset-password-container form {
+        padding: 10px; 
+        max-width: 350px; 
+    }
+
+    .reset-password-container input,
+    .reset-password-container button {
+        padding: 12px;
+        font-size: 16px; 
+    }
 }

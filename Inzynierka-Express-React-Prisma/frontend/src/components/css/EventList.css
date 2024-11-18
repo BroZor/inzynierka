@@ -1,6 +1,5 @@
 body {
-  
-  /* overflow-y: hidden;   */
+  /* overflow-y: hidden; */
 }
 
 .filter-container {
@@ -9,11 +8,7 @@ body {
   gap: 15px;
   padding: 10px;
   background-color: #121212;
-  
   max-height: 150vh;
-  
-  
-
 }
 
 .search-input {
@@ -21,57 +16,35 @@ body {
   font-size: 18px;
   width: 60%;
   border-radius: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid #444; /* Dark border */
 }
 
 .filter-row {
   display: flex;
-  flex-wrap: wrap; /* Umożliwia zawijanie */
+  flex-wrap: wrap;
   gap: 15px;
   align-items: center;
 }
 
 .filter-select,
 .filter-multi-select {
-  flex: 1 1 200px; /* Umożliwia elastyczność */
+  flex: 1 1 200px;
   padding: 8px;
   font-size: 16px;
   border-radius: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid #444; /* Dark border */
 }
 
 .filter-date {
   padding: 8px;
   font-size: 16px;
+  border: 1px solid #444; /* Dark border */
 }
 
 .multi-select {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.view-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.view-button {
-  padding: 10px 15px;
-  border: none;
-  background-color: #370665;
-  color: white;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.view-button.active {
-  background-color: #84147c;
-}
-
-.view-button:hover {
-  background-color: #218838;
 }
 
 .checkbox-free {
@@ -82,21 +55,42 @@ body {
   padding-left: 15px;
 }
 
-
-/* Stylizacja dla aktywnych filtrów */
 .active-filters {
   padding: 10px;
-  background-color: #1f1f1f; /* Tło dla sekcji aktywnych filtrów */
-  border-radius: 10px; /* Zaokrąglenie krawędzi */
-  color: #ffffff; /* Kolor tekstu */
-  margin-top: 15px; /* Odstęp od góry */
+  background-color: #1f1f1f;
+  border-radius: 10px;
+  color: #ffffff;
+  margin-top: 15px;
   display: flex;
   flex-direction: column;
-  gap: 5px; 
+  gap: 5px;
+  border: 1px solid #444; /* Dark border around active filters */
 }
 
 .active-filters h4 {
-  margin: 0; 
+  margin: 0;
 }
 
+@media (max-width: 480px) {
+  .filter-container {
+    padding: 10px 5px;
+  }
 
+  .search-input {
+    width: 100%;
+  }
+
+  .filter-row {
+    flex-direction: column;
+  }
+
+  .filter-select,
+  .filter-multi-select,
+  .filter-date {
+    width: 100%;
+  }
+
+  .checkbox-free {
+    font-size: 14px; /* Slightly smaller font size for mobile */
+  }
+}
