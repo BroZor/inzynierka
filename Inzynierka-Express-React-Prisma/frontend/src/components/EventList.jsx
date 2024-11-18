@@ -202,7 +202,7 @@ const EventList = () => {
   }
 
 
-  //To wszystko github copilot...
+  
   const handleChangeCountry = (e) => {
     const newCountry = e.target.value;
     setSelectedCountry(newCountry);
@@ -317,7 +317,7 @@ const EventList = () => {
         
         <div className="filter-row">
   
-                      <select 
+                <select 
                 id="select-country" 
                 value={selectedCountry} 
                 onChange={handleChangeCountry} 
@@ -467,8 +467,6 @@ const EventList = () => {
       Attending
     </button>
      </div>
-
-
         
       </div>
   
