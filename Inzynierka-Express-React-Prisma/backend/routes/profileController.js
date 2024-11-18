@@ -13,7 +13,7 @@ const returnProfileInfo = async (req, res) => {
             },
         });
         if (!foundCredentials) {
-            return res.status(404).json({ message: 'Credentials not found' });
+            return res.status(404).json({ message: 'Credentials not found'});
         }
         const foundUser = await prisma.user.findFirst({
             where: {
