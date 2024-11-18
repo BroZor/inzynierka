@@ -43,6 +43,16 @@
   border-radius: 50%; /* Zaokrąglony kształt - piłeczka */
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
+.checkbox-free {
+  display: flex;
+  align-items: center;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
 
 #checkboxFree:checked {
   background-color: #ff80ab; /* Kolor różowy, gdy zaznaczone */

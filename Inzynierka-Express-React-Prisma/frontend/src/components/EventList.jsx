@@ -429,15 +429,16 @@ const EventList = () => {
         </div>
 
         <div className="checkbox-free">
-          <label>
-            <input 
-              type="checkbox" 
-              id="checkboxFree"
-              checked={isFree} 
-              onChange={(e) => setIsFree(e.target.checked)} 
-            />Free events only
-          </label>
-        </div>
+            <label className="checkbox-label">
+              <input 
+                type="checkbox" 
+                id="checkboxFree"
+                checked={isFree} 
+                onChange={(e) => setIsFree(e.target.checked)} 
+              />
+              Free events only
+            </label>
+          </div>
 
         <input
           type='button'
