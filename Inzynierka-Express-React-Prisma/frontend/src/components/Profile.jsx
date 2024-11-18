@@ -30,15 +30,14 @@ const [isConfirmingDeactivation, setIsConfirmingDeactivation] = useState(false);
 const [confirmationLogin, setConfirmationLogin] = useState('');
 const [deactivationMsg, setDeactivationMsg] = useState('');
 
+
 const availablePictures = [
   '/public/profile-picture-1.png',
   '/public/profile-picture-2.png',
   '/public/profile-picture-3.png',
   '/public/profile-picture-4.png',
 ];
-const handlePictureSelect = (picture) => {
-  setSelectedPicture(picture);
-};
+
   const [profile, setProfile] = useState({
     name: '',
     email: '',
