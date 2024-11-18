@@ -15,6 +15,7 @@ const EventDetail = () => {
   const [attending, setAttending] = useState([]);
   const [event, setEvent] = useState(null);
   const [opinions, setOpinions] = useState([]);
+  const [userOpinion, setUserOpinion] = useState(null);
   const [rating, setRating] = useState(5);
   
 
@@ -110,7 +111,8 @@ const EventDetail = () => {
     try{
       const res = await axiosPrivate.get("/event/opinionsForEvent",
       {params: {eventId: id}});
-      setOpinions(res.data)
+      setOpinions(res.data.opinions)
+      setUserOpinion(res.data.userOpinion);
     }
     catch(error){
       console.log(error)
@@ -126,6 +128,15 @@ const EventDetail = () => {
       console.error("Couldn't get event: ", error);
     }
   };
+  const handleDeleteComment = async () => {
+    try {
+      console.log("id",userOpinion.id)
+      await axiosPrivate.delete("/event/deleteOpinion", {data: {opinionId: userOpinion.id}});
+      getOpinions();
+    } catch (error) {
+      console.error("Couldn't delete comment: ", error);
+    }
+  };
 
   useEffect(() => {
     getEvent();
@@ -135,7 +146,6 @@ const EventDetail = () => {
     getInterested();
     getOpinions();
   },[event]);
-  
 
   const handleAddComment = async (e) => {
     e.preventDefault();
@@ -234,7 +244,8 @@ const EventDetail = () => {
       <button className="back-button" onClick={() => navigate('/events')}>
         Back to Events List
       </button>
-      <div className='event-detail-addComment'>
+      {attending.find((e)=>e.status === "Attending")?.status === "Attending" ? (
+        <div className='event-detail-addComment'>
         <h3>Reviews:</h3>
         <form className='event-detail-comment-form' onSubmit={handleAddComment}>
           <label className='event-detail-comment-label' htmlFor='rating'>Rating:</label>
@@ -243,14 +254,31 @@ const EventDetail = () => {
             value={rating}
             precision={0.5}
             color='white'
-            onChange={(event, newValue) => 
+            onChange={(newValue) => 
               setRating(newValue)
             } 
           />
           <textarea className='event-detail-comment-input' placeholder='Write your comment here...' />
           <button className='event-detail-comment-button' type="submit">Add Comment</button>
         </form>
-      </div>
+      </div> ) : (
+        <p>You must attend in event to comment</p>
+      )}
+      {userOpinion && (
+        <div className='event-detail-user-comment'>
+          <h3>Your Review:</h3>
+          <button className="event-detail-delete-comment" onClick={handleDeleteComment}>Delete Comment</button>
+          <Rating
+            name='half-rating-read' 
+            value={userOpinion.rating}
+            precision={0.5}
+            readOnly
+          />
+          {userOpinion.description !== '' && 
+            <p className='event-detail-comment-content'>{userOpinion.description}</p>
+          }
+        </div>
+      )}
       <div className='event-detail-comments'>
         <div className='event-detail-comments-wrapper'>
           {opinions.map((opinion) => (

@@ -53,9 +53,12 @@ const EventList = () => {
     setUniqueCities(yup);
   }
 
-  const getAttendance = async () => {
+  const getAttendance = async (date) => {
     try{
-      const res = await axiosPrivate.get("/event/attendance")
+      const res = await axiosPrivate.get("/event/attendance",{
+        params: {date: date}
+      }
+      )
       setAttending(res.data)
     }
     catch(err){
@@ -63,9 +66,11 @@ const EventList = () => {
     }
   }
 
-  const getInterested = async () =>{
+  const getInterested = async (date) =>{
     try{
-      const res = await axiosPrivate.get("/event/interested")
+      const res = await axiosPrivate.get("/event/interested",{
+        params: {date: date}
+      })
       setInterested(res.data)
     }
     catch(error){
@@ -117,8 +122,8 @@ const EventList = () => {
     }
   }, [events]);
   useEffect(()=>{
-    getAttendance();
-    getInterested();
+    getAttendance(new Date());
+    getInterested(new Date());
   },[]);
 
   //let yup = events.map(event => event.country?.name)//.filter((val,ind,self)=> self.indexOf(val) === ind)
@@ -147,29 +152,29 @@ const EventList = () => {
   const handleInterested = async (eventId) => {
     const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
     console.log("interested1: ",interested)
-    if(interested.find((e)=>e.event_date.date === eventDate) === undefined){
+    if(interested.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
       update("Interested","Not Interested",eventId,"interested");
-      setInterested([...interested,{event_date: {date: eventDate}, status: "Interested"}]);
+      setInterested([...interested,{event_date: {date: eventDate, Event_id: eventId}, status: "Interested"}]);
       return;
     }
     console.log("interested2: ",interested)
-    const statusPrev = interested.find((e)=>e.event_date.date === eventDate)?.status;
+    const statusPrev = interested.find((e)=>e.event_date.Event_id=== eventId)?.status;
     const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
-    const newInterested = interested.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
+    const newInterested = interested.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
     setInterested(newInterested);
     update(statusNew,statusPrev,eventId,"interested");
   };
 
   const handleAttending = async (eventId) => {
     const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
-    if(attending.find((e)=>e.event_date.date === eventDate) === undefined){
+    if(attending.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
       update("Attending","Not Attending",eventId,"attending");
-      setAttending([...attending,{event_date: {date: eventDate}, status: "Attending"}]);
+      setAttending([...attending,{event_date: {date: eventDate, Event_id: eventId}, status: "Attending"}]);
       return;
     }
-    const statusPrev = attending.find((e)=>e.event_date.date === eventDate)?.status;
+    const statusPrev = attending.find((e)=>e.event_date.Event_id === eventId)?.status;
     const statusNew = statusPrev === "Attending" ? "Not Attending" : "Attending";
-    const newAttending = attending.map((e)=>e.event_date.date === eventDate ? {...e,status: statusNew} : e);
+    const newAttending = attending.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
     setAttending(newAttending);
     update(statusNew,statusPrev,eventId,"attending");
   };

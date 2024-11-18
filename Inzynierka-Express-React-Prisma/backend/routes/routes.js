@@ -658,29 +658,58 @@ router.get('/event/interestedForEvent', verifyJWT, async(req,res)=>{
 
 router.get('/event/opinionsForEvent', verifyJWT, async(req,res)=>{
   try{
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const user = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const event_id = Number(req.query.eventId);
+    data = {};
     const opinions = await prisma.opinion.findMany({
-      where: { Event_id: event_id },
+      where: { Event_id: event_id, User_id: {not: user.id} },
       select: { id: true, user: { select: { name: true, picture: true } }, description: true, rating: true, created_at: true },
       orderBy: { created_at: 'desc' }
     });
-
-    console.log(opinions);
-  
-    res.status(200).json(opinions);
+    const userOpinion = await prisma.opinion.findFirst({
+      where: { Event_id: event_id, User_id: user.id }
+    });
+    if(userOpinion){
+      data.userOpinion = userOpinion;
+    }
+    data.opinions = opinions;
+    res.status(200).json(data);
   }catch(error){
     console.log(error);
-    res.status(500).json({error: "Something went wrong!"});
+    res.status(500).json({error: error.message});
+  }
+});
+
+router.delete('/event/deleteOpinion', verifyJWT, async(req,res)=>{
+  try{
+    const opinion_id = Number(req.body.opinionId);
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
+    const user = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
+    const opinion = await prisma.opinion.findFirstOrThrow({
+      where: { id: opinion_id, User_id: user.id }
+    });
+    const deletedOpinion = await prisma.opinion.delete({
+      where: { id: opinion_id }
+    });
+    res.status(200).json(deletedOpinion);
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: error.message});
   }
 });
 
 router.get('/event/attendance', verifyJWT, async(req,res)=>{
   try{
-    
+    const date = req.params.date;
     const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
     const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const attending = await prisma.saved_event.findMany({
-      where:{User_id: userlogin.id, status: "attending"},
+      where:{
+        User_id: userlogin.id, 
+        status: "attending",
+        event_date:{date: {gte: date}}
+      },
       select:{event_date:{select:{date:true,Event_id:true}},status:true}
     })
     res.status(200).send(attending)
@@ -692,11 +721,15 @@ router.get('/event/attendance', verifyJWT, async(req,res)=>{
 
 router.get('/event/interested', verifyJWT, async(req,res)=>{
   try{
-    
+    const date = req.params.date;
     const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username}, select: {id: true}});
     const userlogin = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id}, select: {id: true}});
     const interested = await prisma.saved_event.findMany({
-      where:{User_id: userlogin.id, status: "interested"},
+      where:{
+        User_id: userlogin.id,
+        status: "interested",
+        event_date:{date: {gte: date}}
+      },
       select:{ event_date:{select:{date:true,Event_id:true}},status:true}
     })
     res.status(200).send(interested)
