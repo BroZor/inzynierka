@@ -458,6 +458,7 @@ const EventList = () => {
       <div className="filtered-events">
         {events.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
+             <CreateReport eventId={event.id} whatToReport="Event"/>
             <Link to={`/event/${event.id}`}>
               <img 
                 src={event.event_image && event.event_image[0]?.image_path 
@@ -467,7 +468,7 @@ const EventList = () => {
                 className="event-image" 
               />
             </Link>
-            <CreateReport eventId={event.id} whatToReport="Event"/>
+            
             <h3 className="event-title">{event.name}</h3>
             <Rating
               name='half-rating-read' 
