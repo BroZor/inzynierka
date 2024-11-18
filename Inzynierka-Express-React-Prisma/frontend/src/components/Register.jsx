@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import './css/Register.css';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../api/axios';
 import Joi from 'joi';
 
 const Register = () => {
@@ -151,13 +151,13 @@ const Register = () => {
       );
       console.log(JSON.stringify(response?.data));
 
-      // Ustawienie wiadomości sukcesu
+      
       setSuccessMsg('Registration successful! Redirecting to login page...');
       
-      // Przekierowanie po 3 sekundach na stronę logowania
+      
       setTimeout(() => {
         navigate('/login');
-      }, 3000);
+      }, 1000);
 
     } catch (err) {
       if (!err?.response) {
@@ -171,7 +171,7 @@ const Register = () => {
       } else {
         setErrMsg('Registration failed');
       }
-      errRef.current.focus();
+      
     }
   };
 

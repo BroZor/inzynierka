@@ -3,6 +3,7 @@ import axios from '../api/axios';
 import { useParams } from 'react-router-dom';
 import Joi from 'joi';
 import './css/ResetPassword.css';
+import { useNavigate } from 'react-router-dom';
 
 const ResetPassword = () => {
   const { token } = useParams();
@@ -10,6 +11,7 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   const passwordSchema = Joi.string()
   .min(8)
@@ -44,8 +46,12 @@ const ResetPassword = () => {
       const response = await axios.post(`/reset-password/${token}`, { password });
       setMessage('Password has been reset successfully.');
       setError('');
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
+
     } catch (err) {
-      setError('Failed to reset password. Please try again.');
+      setError('Failed to reset password. Please try again later.');
       setMessage('');
     }
   };
@@ -62,8 +68,6 @@ const ResetPassword = () => {
           onChange={(e) => setPassword(e.target.value)}
         />
          
-       
-        
         <label htmlFor="confirmPassword">Confirm New Password:</label>
         <input
           type="password"
@@ -72,7 +76,15 @@ const ResetPassword = () => {
           onChange={(e) => setConfirmPassword(e.target.value)}
         />
         {error && <p className="error">{error}</p>}
-      {message && <p className="message">{message}</p>}
+        {message && (
+          <p
+            style={{
+              color: message === 'Password has been reset successfully.' ? 'green' : 'red',
+            }}
+          >
+            {message}
+          </p>
+        )}
         <button type="submit">Reset Password</button>
       </form>
       

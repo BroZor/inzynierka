@@ -3,6 +3,8 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+const sendMail = require('./sendMail');
+
 require('dotenv').config();
 
 const returnProfileInfo = async (req, res) => {
@@ -185,13 +187,7 @@ const TOKEN_EXPIRATION = '1h';
 //forgot and reset password
 
 //which email will send reset links. 
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-    },
-  });
+
 
 const forgotPassword = async (req, res) => {
     const { email } = req.body;
@@ -200,25 +196,23 @@ const forgotPassword = async (req, res) => {
                 email: email
         },
         select: {
-            id: true
+            id: true,
+            email:true
         }
     });
-
   
     if (!foundCredentials) {
       return res.status(404).json({ message: 'User not found' });
     }
   
     const resetToken = jwt.sign({ credentialsId: foundCredentials.id }, process.env.JWT_SECRET, { expiresIn: TOKEN_EXPIRATION });
-  
+
+    console.log('Email recipient:', foundCredentials.email);
+
     const resetLink = `http://localhost:5173/reset-password/${resetToken}`;
-  //settings of sent email with reset link
- /*   await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: foundCredentials.email,
-      subject: 'Reset Password - Happening Platform',
-      text: `Click on the link to reset your password: ${resetLink}`,
-    });*/
+
+    sendMail(foundCredentials, resetLink, 'Reset Password - Happening Platform', `Click on the link to reset your password: ${resetLink}`);
+
     console.log(`Reset Token: ${resetToken}`);
     console.log(`Reset Link: ${resetLink}`);
   
@@ -254,5 +248,5 @@ const resetPassword = async (req, res) => {
       res.status(400).json({ message: 'Invalid or expired token' });
     }
   };
-
+  
 module.exports = { returnProfileInfo, updateProfileInfo, updatePassword,deactivateAccount,resetPassword, forgotPassword};
