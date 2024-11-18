@@ -16,6 +16,39 @@
   color: #e0e0e0;
   outline: none;
 }
+#filterButton {
+  background-color: #e46f92; /* Kolor tła */
+  color: #fff; /* Kolor tekstu */
+  border: none; /* Usuń ramkę */
+  padding: 10px 20px; /* Odstępy wewnętrzne */
+  border-radius: 5px; /* Zaokrąglone rogi */
+  cursor: pointer; /* Zmiana kursora */
+  font-size: 16px; /* Rozmiar czcionki */
+  transition: background-color 0.3s ease; /* Animacja zmiany koloru */
+}
+#filterButton:hover {
+  background-color: #8b4c5f; /* Kolor przy najechaniu */
+}
+
+#filterButton:active {
+  background-color: #6b4f58; /* Kolor po kliknięciu */
+}
+#checkboxFree {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  appearance: none; /* Usunięcie domyślnego stylu checkboxa */
+  background-color: #111111; /* Kolor tła, gdy niezaznaczone */
+  border: 2px solid #555; /* Szary border */
+  border-radius: 50%; /* Zaokrąglony kształt - piłeczka */
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+#checkboxFree:checked {
+  background-color: #ff80ab; /* Kolor różowy, gdy zaznaczone */
+  border-color: #ff80ab;
+}
+
 #select-country,#select-state,#select-city {
   width: 100%;
   padding: 10px;

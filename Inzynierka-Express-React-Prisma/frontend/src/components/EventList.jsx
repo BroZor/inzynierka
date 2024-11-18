@@ -390,6 +390,7 @@ const EventList = () => {
         </div>
 
            <div className="filter-wrapper">
+
           <fieldset className="filter-box">
             <legend>Categories</legend>
             <div className="checkbox-container">
@@ -431,15 +432,16 @@ const EventList = () => {
           <label>
             <input 
               type="checkbox" 
+              id="checkboxFree"
               checked={isFree} 
               onChange={(e) => setIsFree(e.target.checked)} 
-            />
-            Free events only
+            />Free events only
           </label>
         </div>
 
         <input
           type='button'
+           id='filterButton'
           onClick={handleFilterClick}
           value='Filter'
         />
