@@ -82,7 +82,7 @@ const AdminUsers = () => {
         <ul className="user-list">
           {filteredUsers.map(user => (
             <li key={user.id} className="user-item">
-              <span>{user.name}</span> - <span>{user.status}</span>
+              <span>{user.name}</span>  <span>{user.status}</span>
               <button
                 onClick={() => handleToggleBan(user.id, user.status)}
                 className={`toggle-button ${user.status === 'active' ? 'ban' : 'unban'}`}
