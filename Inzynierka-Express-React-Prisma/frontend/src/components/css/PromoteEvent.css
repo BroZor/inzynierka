@@ -1,0 +1,115 @@
+
+.promote-dialog,
+.promote-duration-dialog {
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.promote-dialog-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  background-color: #f2f2f2;
+  padding: 20px;
+  text-align: center;
+  border-radius: 8px 8px 0 0;
+}
+
+.promote-dialog-content {
+  font-size: 16px;
+  color: #555;
+  padding: 20px;
+}
+
+.promote-dialog-content h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.promotion-button {
+  background-color: #f06292;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  width: 100%;
+  transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+
+.promotion-button:hover {
+  background-color: #ff80ab; 
+  border: 2px solid #ffcc00; 
+  box-shadow: 0 4px 12px rgba(255, 204, 0, 0.3); 
+}
+
+.promotion-button:active {
+  background-color: #e43f5f; 
+  border: 2px solid #ffcc00; 
+  box-shadow: none; 
+}
+
+.duration-input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease;
+}
+
+.duration-input:hover,
+.duration-input:focus {
+  border-color: #ffcc00; 
+}
+
+
+.promote-dialog-actions {
+  padding: 20px;
+  text-align: center;
+}
+
+.cancel-button {
+  background-color: #ccc;
+  color: #333;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.cancel-button:hover {
+  background-color: #bbb;
+}
+
+.proceed-button {
+  background-color: #f06292; 
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-left: 10px;
+  transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+
+.proceed-button:hover {
+  background-color: #ff80ab; 
+  border: 2px solid #ffcc00; 
+  box-shadow: 0 4px 12px rgba(255, 204, 0, 0.3); 
+}
+
+.proceed-button:active {
+  background-color: #e43f5f; 
+  border: 2px solid #ffcc00; 
+  box-shadow: none; 
+}

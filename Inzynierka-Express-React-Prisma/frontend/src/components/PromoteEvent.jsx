@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import Payment from './Payment';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
+import './css/PromoteEvent.css'
 
 const PromoteEvent = ({ eventId, onClose }) => {
     const axiosPrivate = useAxiosPrivate();
@@ -59,36 +60,49 @@ const PromoteEvent = ({ eventId, onClose }) => {
                 open={open}
                 onClose={handleClose}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                className="promote-dialog"
             >
-                <DialogTitle>Promote Event</DialogTitle>
-                <DialogContent>
-                    <h2>Promote Event</h2>
+                <DialogTitle className="promote-dialog-title">Promote Event</DialogTitle>
+                <DialogContent className="promote-dialog-content">
+                    <h2>Choose Promotion</h2>
                     {promotions.map((promotion) => (
-                        <button key={promotion.id} onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotionClick(promotion); }}>
+                        <button
+                            key={promotion.id}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotionClick(promotion); }}
+                            className="promotion-button"
+                        >
                             {promotion.name} - ${promotion.cost}
                         </button>
                     ))}
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleClose(); }}>Cancel</Button>
+                <DialogActions className="promote-dialog-actions">
+                    <Button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleClose(); }} className="cancel-button">Cancel</Button>
                 </DialogActions>
             </Dialog>
+
             <Dialog
                 open={openDuration}
                 onClose={handleCancel}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                className="promote-duration-dialog"
             >   
-                <DialogTitle>Confirm Promotion</DialogTitle>
-                <DialogContent>
+                <DialogTitle className="promote-dialog-title">Confirm Promotion</DialogTitle>
+                <DialogContent className="promote-dialog-content">
                     <p>{selectedPromotion?.description}</p>
                     <label>
                         Promotion Duration (days):
-                        <input type="number" value={promotionDays} onChange={(e) => setPromotionDays(e.target.value)} min="1" />
+                        <input
+                            type="number"
+                            value={promotionDays}
+                            onChange={(e) => setPromotionDays(e.target.value)}
+                            min="1"
+                            className="duration-input"
+                        />
                     </label>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleCancel(); }}>Cancel</Button>
-                    <Button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSubmit(); }}>Proceed to Payment</Button>
+                <DialogActions className="promote-dialog-actions">
+                    <Button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleCancel(); }} className="cancel-button">Cancel</Button>
+                    <Button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSubmit(); }} className="proceed-button">Proceed to Payment</Button>
                 </DialogActions>
             </Dialog>
         </>

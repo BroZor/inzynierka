@@ -132,20 +132,7 @@ const MyEvents = () => {
         />
       </div>
 
-      <div className="view-buttons">
-        <button 
-          className={`view-button ${view === 'grid' ? 'active' : ''}`} 
-          onClick={() => handleViewChange('grid')}
-        >
-          Grid View
-        </button>
-        <button 
-          className={`view-button ${view === 'list' ? 'active' : ''}`} 
-          onClick={() => handleViewChange('list')}
-        >
-          List View
-        </button>
-      </div>
+     
       <div className="filtered-events">
         {events && events.length > 0 ? (
           events.map((event) => (
@@ -179,7 +166,13 @@ const MyEvents = () => {
              </>
             ) : 
             <div key={event.id} className="event-item" onClick={() => window.location.href = `/edit-event/${event.id}`}>
-              <button onClick={(e)=>{ e.preventDefault(); e.stopPropagation(); handlePromotion(event.id);}}>Promote Event</button>
+              <button 
+  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }} 
+  className="promote-button"
+>
+  Promote Event
+</button>
+
               <Link to={`/event/${event.id}`}>
                 <img 
                   src={event.event_image && event.event_image[0]?.image_path 
