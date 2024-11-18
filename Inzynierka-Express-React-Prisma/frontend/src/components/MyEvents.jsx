@@ -1,67 +1,36 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import './css/MyEvents.css';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import CreateReport from './CreateReport';
+import { Rating } from '@mui/material';
+import PromoteEvent from './PromoteEvent';
 
 const MyEvents = () => {
   const navigate = useNavigate(); 
   const axiosPrivate = useAxiosPrivate();
-  const [events, setEvents] = useState({});
+  const [events, setEvents] = useState([]);
   const [savedEvents, setSavedEvents] = useState({});
-  const [attendance, setAttendance] = useState({});
+  const [attending, setAttendance] = useState({});
   const [interested, setInterested] = useState({});
   const [filter, setFilter] = useState('all');
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
   const [view, setView] = useState('list'); 
-  
-  /*const filteredEvents = events.filter(event => {
-    if (filter === 'upcoming') return new Date(event.date) >= new Date();
-    if (filter === 'past') return new Date(event.date) < new Date();
-    return true;
-  });*/
+  const [promoteEventId, setPromoteEventId] = useState(null);
   useEffect(() => {
     getEvents();
   }, []);
   useEffect(() => {
     console.log(events);
-    console.log(savedEvents);
   }, [events]);
-  
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value,
-    }));
-  };
-
-  const handleEdit = (event) => {
-    setEditMode(event.id);
-    setFormData({ ...event });
-    navigate(`/edit-event/${event.id}`);
-  };
-
-  const handleSave = () => {
-    setEvents(prevEvents =>
-      prevEvents.map(event =>
-        event.id === editMode ? { ...event, ...formData } : event
-      )
-    );
-    setEditMode(null);
-  };
-
-  const handleViewChange = (newView) => {
-    setView(newView);
-  };
 
   const getEvents = async () => {
     try {
       const res = axiosPrivate.get('http://localhost:3000/myevents').then((res) => {
         console.log(res.data);
         setEvents(res.data.user_events);
-        setSavedEvents(res.data.user_saved_events);
         setAttendance(res.data.attendance);
         setInterested(res.data.interested);
       });
@@ -70,7 +39,79 @@ const MyEvents = () => {
       console.error('Error fetching events:', error);
     }
   }
+  const handleViewChange = (view) => {
+    setView(view);
+  }
+  const handleEdit = (event) => {
+    setEditMode(event.id);
+    setFormData({
+      title: event.title,
+      date: event.date,
+      city: event.city,
+      cost: event.cost,
+      tags: event.tags,
+    });
+  }
+  const handleDelete = async (id) => {
+    try {
+      await axiosPrivate.delete(`/events/${id}`);
+      getEvents();
+    } catch (error) {
+      console.error('Error deleting event:', error);
+    }
+  }
+  const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
+    const date = events.find((e)=>e.id === id).event_date[0]?.date;
+    console.log("data tego gonwa: ", date)
+    if(date != undefined){
+      const res = await axiosPrivate.patch("/event/update/"+whatToUpdate,{
+        statusNew: _statusNew,
+        statusPrev: _statusPrev,
+        eventId: id,
+        eventDate: date
+      });
+      //console.log(res)
+    }
+    else alert("event nie posiada Daty!")
+  };
 
+  const handleInterested = async (eventId) => {
+    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
+    console.log("interested1: ",interested)
+    if(interested.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
+      update("Interested","Not Interested",eventId,"interested");
+      setInterested([...interested,{event_date: {date: eventDate, Event_id: eventId}, status: "Interested"}]);
+      return;
+    }
+    console.log("interested2: ",interested)
+    const statusPrev = interested.find((e)=>e.event_date.Event_id=== eventId)?.status;
+    const statusNew = statusPrev === "Interested" ? "Not Interested" : "Interested";
+    const newInterested = interested.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
+    setInterested(newInterested);
+    update(statusNew,statusPrev,eventId,"interested");
+  };
+
+  const handleAttending = async (eventId) => {
+    const eventDate = events.find((e)=>e.id === eventId).event_date[0]?.date;
+    if(attending.find((e)=>e.event_date.date === eventDate && e.event_date.Event_id === eventId) === undefined){
+      update("Attending","Not Attending",eventId,"attending");
+      setAttendance([...attending,{event_date: {date: eventDate, Event_id: eventId}, status: "Attending"}]);
+      return;
+    }
+    const statusPrev = attending.find((e)=>e.event_date.Event_id === eventId)?.status;
+    const statusNew = statusPrev === "Attending" ? "Not Attending" : "Attending";
+    const newAttending = attending.map((e)=>e.event_date.Event_id === eventId ? {...e,status: statusNew} : e);
+    setAttendance(newAttending);
+    update(statusNew,statusPrev,eventId,"attending");
+  };
+
+  const handlePromotion = async (eventId) => {
+    setPromoteEventId(eventId);
+  };
+
+  const handleClosePromotion = () => {
+    setPromoteEventId(null);
+  };
   
 
   return (
@@ -89,14 +130,6 @@ const MyEvents = () => {
             setEvents(filtered);
           }}
         />
-        <select className="filter-select" onChange={(e) => setFilter(e.target.value)}>
-          <option value="all">All Events</option>
-          <option value="upcoming">Upcoming</option>
-          <option value="past">Past</option>
-          <option value="organizing">Organizing</option>
-          <option value="interested">Interested</option>
-          <option value="attending">Attending</option>
-        </select>
       </div>
 
       <div className="view-buttons">
@@ -114,57 +147,70 @@ const MyEvents = () => {
         </button>
       </div>
       <div className="filtered-events">
-        {events.length > 0 ? (
-          events.map(event => (
-            <div className="event" key={event.id}>
-              <img src={event.event_image[0]?.event_path} alt={event.title} />
-              <div className="event-details">
-                <h2>{event.name}</h2>
-                <p>{event.event_date[0]?.date}</p>
-                <p>{event.city.name}</p>
-                <p>{event.ticket_cost}</p>
-                <p>{event.tags?.join(', ')}</p>
-                <div className="event-actions">
-                  <button onClick={() => handleEdit(event)}>Edit</button>
-                  <button onClick={() => handleDelete(event.id)}>Delete</button>
-                </div>
+        {events && events.length > 0 ? (
+          events.map((event) => (
+            event.event_date?.date !== undefined && event.event_date?.event.status.toUpperCase() !== "HIDDEN" ? (
+             <>
+             <div key={event.event_date.event.id} className="event-item" onClick={() => window.location.href = `/event/${event.event_date.event.id}`}>
+              <CreateReport eventId={event.event_date.event.id} whatToReport="Event"/>
+              <Link to={`/event/${event.event_date.event.id}`}>
+                <img 
+                  src={event.event_date.event.event_image && event.event_date.event.event_image[0]?.image_path 
+                    ? "http://localhost:3000" + event.event_date.event.event_image[0]?.image_path 
+                    : '/event-default.png'} 
+                  alt={event.event_date.event.name} 
+                  className="event-image" 
+                />
+              </Link>
+              <h3 className="event-title">{event.event_date.event.name}</h3>
+              <p className="event-date">{new Date(event.event_date?.date).toLocaleDateString()}</p>
+                <p className="event-city">City: {event.event_date.event.city.name}</p>
+                <p className="event-country">Country: {event.event_date.event.country.name}</p>
+                <p className="event-state">State: {event.event_date.event.state.name}</p>
+                <p className="event-cost">
+                  Tickets Cost : {event.event_date.event.ticket_cost <= 0 ? 'Free' : `${event.event_date.event.ticket_cost}`}
+                </p>
+              <div>
+                {event.event_date.event.tags?.split(',').map((tag, index) => (
+                  <span key={index} className="event-tag">{tag}</span>
+                ))}
               </div>
+            </div>
+             </>
+            ) : 
+            <div key={event.id} className="event-item" onClick={() => window.location.href = `/edit-event/${event.id}`}>
+              <button onClick={(e)=>{ e.preventDefault(); e.stopPropagation(); handlePromotion(event.id);}}>Promote Event</button>
+              <Link to={`/event/${event.id}`}>
+                <img 
+                  src={event.event_image && event.event_image[0]?.image_path 
+                    ? "http://localhost:3000" + event.event_image[0]?.image_path 
+                    : '/event-default.png'} 
+                  alt={event.name} 
+                  className="event-image" 
+                />
+              </Link>
+              <h3 className="event-title">{event.name}</h3>
+              <p className="event-date">{event.event_date[0]?.date ?
+              new Date(event.event_date[0]?.date).toLocaleDateString() : 'No Date'}</p>
+                <p className="event-city">City: {event.city.name}</p>
+                <p className="event-country">Country: {event.country.name}</p>
+                <p className="event-state">State: {event.state.name}</p>
+                <p className="event-cost">
+                  Tickets Cost : {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
+                </p>
+                <p className='event-status'>{event.status}</p>
+              <div>
+                {event.tags?.split(',').map((tag, index) => (
+                  <span key={index} className="event-tag">{tag}</span>
+                ))}
+              </div>
+              {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion}/> : null}
             </div>
           ))
         ) : (
-          <h2>No events found</h2>
-        )}
-      </div>
-      <div className="saved-events">
-        <h2>Saved Events</h2>
-        {savedEvents.length > 0 ? (
-          savedEvents.map(event => (
-            <div className="event" key={event.id}>
-              <img src={event.event_image[0]?.event_path} alt={event.title} />
-              <div className="event-details">
-                <h2>{event.name}</h2>
-                <p>{event.event_date[0]?.date}</p>
-                <p>{event.city.name}</p>
-                <p>{event.ticket_cost}</p>
-                <p>{event.tags?.join(', ')}</p>
-              </div>
-              <div className='event-actions'>
-                <button
-                  className={`event-button ${interested.find((e)=> e.event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
-                  {interested.find((e)=> e.event_id === event.id)?.status == "Interested" ?'Not Interested' : 'Interested'}
-                </button>
-    
-                <button
-                  className={`event-button ${attendance.find((e)=>e.event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
-                  {attendance.find((e)=>e.event_id === event.id)?.status === "Attending" ? 'Not Attending' : 'Attending'}
-                </button>
-              </div>
-            </div>
-          ))
-        ) : (
-          <h2>No saved events</h2>
+          <>
+            <p>No Events found</p>
+          </>
         )}
       </div>
     </div>
