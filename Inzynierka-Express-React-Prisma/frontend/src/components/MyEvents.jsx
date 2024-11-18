@@ -11,12 +11,27 @@ const MyEvents = () => {
   const [savedEvents, setSavedEvents] = useState({});
   const [attendance, setAttendance] = useState({});
   const [interested, setInterested] = useState({});
+>>>>>>>>> Temporary merge branch 2
   const [filter, setFilter] = useState('all');
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
   const [view, setView] = useState('list'); 
 
 
+<<<<<<<<< Temporary merge branch 1
+  const filteredEvents = events.filter(event => {
+  
+    const participants = event.participants || { attending: [], interested: [], organizing: [] };
+
+    if (filter === 'upcoming') return new Date(event.date) >= new Date();
+    if (filter === 'past') return new Date(event.date) < new Date();
+    if (filter === 'organizing') return participants.organizing.includes(currentUser.id);
+    if (filter === 'interested') return participants.interested.includes(currentUser.id);
+    if (filter === 'attending') return participants.attending.includes(currentUser.id);
+    return true; 
+  });
+
+=========
   /*const filteredEvents = events.filter(event => {
     if (filter === 'upcoming') return new Date(event.date) >= new Date();
     if (filter === 'past') return new Date(event.date) < new Date();
@@ -29,6 +44,7 @@ const MyEvents = () => {
     console.log(events);
     console.log(savedEvents);
   }, [events]);
+>>>>>>>>> Temporary merge branch 2
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prevState => ({
