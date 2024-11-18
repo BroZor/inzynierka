@@ -1,39 +1,66 @@
 .image-preview-container {
-  position: relative; 
+  position: relative;
   display: inline-block;
-  margin: 10px; 
+  margin: 10px;
 }
 
+.checkbox-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: left;
+}
+
+.checkbox-container label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.checkbox-container input[type="checkbox"] {
+  width: auto;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #555;
+}
+
+.checkbox-container input[type="checkbox"]:checked {
+  background-color: #ff80ab;
+  border-color: #ff80ab;
+}
 .image-preview {
-  width: 150px; 
+  width: 150px;
   height: auto;
-  border-radius: 8px; 
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .remove-image-btn {
-  position: absolute; 
-  top: 5px; 
-  right: 5px; 
-  background-color: rgba(255, 0, 0, 0.8); 
-  border: none; 
-  color: white; 
-  font-size: 16px; 
-  font-weight: bold; 
-  border-radius: 50%; 
-  width: 24px; 
-  height: 24px; 
-  cursor: pointer; 
-  display: flex; 
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background-color: rgba(255, 0, 0, 0.8);
+  border: none;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0; 
+  padding: 0;
 }
 
 .remove-image-btn:hover {
   background-color: rgba(255, 0, 0, 1);
 }
-
 
 .create-event-container {
   margin-top: 10px;
@@ -126,35 +153,12 @@
   min-height: 120px;
 }
 
-@media (max-width: 768px) {
-  .create-event-form {
-    padding: 20px;
-    width: 90%;
-    max-width: 100%;
-  }
-}
-
-.checkbox-container {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.checkbox-container label {
-  display: flex;
-  width: 100px; 
-  white-space: nowrap;
-}
-
-.checkbox-container input {
-  margin-right: 1px;
-}
-
 
 
 .react-datepicker {
   font-family: 'Arial', sans-serif;
-  width: auto; 
-  max-width: 300px; 
+  width: auto;
+  max-width: 300px;
   background-color: white;
   border: 1px solid #ccc;
   border-radius: 5px;
@@ -163,68 +167,61 @@
 }
 
 .react-datepicker__month {
-  width: 100%; 
-  padding: 0; 
+  width: 100%;
+  padding: 0;
 }
 
 .react-datepicker__header {
-  padding: 0; 
+  padding: 0;
 }
 
 .react-datepicker__day {
-  margin: 0; 
-  padding: 5px; 
+  margin: 0;
+  padding: 5px;
 }
-
-
-
 
 .datepicker-navigation {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
-  max-width: 300px; 
+  max-width: 300px;
   margin: 0 auto;
 }
 
 .datepicker-navigation button {
-  background-color: #007bff; 
+  background-color: #007bff;
   color: white;
   border: none;
   border-radius: 4px;
   padding: 5px 10px;
   cursor: pointer;
   width: 45%;
-  font-size: 14px; 
+  font-size: 14px;
 }
 
 .datepicker-navigation button:hover {
-  background-color: #0056b3; 
+  background-color: #0056b3;
 }
 
 .datepicker-navigation span {
-  font-size: 1.2em; 
+  font-size: 1.2em;
   text-align: center;
   flex-grow: 1;
 }
+
 .react-datepicker__navigation {
-  display: none; 
+  display: none;
 }
 
 .react-datepicker__day--highlighted {
-  background-color: #ff80ab; 
-  color: #fff; 
+  background-color: #ff80ab;
+  color: #fff;
 }
 
 .react-datepicker__day--highlighted:hover {
-  background-color: #ff4081; 
+  background-color: #ff4081;
 }
-
-
-
-
-
 
 .react-datepicker__day--highlighted-existing {
   background-color: #ff80ab;
@@ -244,43 +241,34 @@
   background-color: #40c4ff;
 }
 
-
-
-
-
-
-
 [id^="remove-button-"] {
   position: absolute;
-  top: 5px; 
-  right: 5px; 
-  background-color: transparent; 
-  border: none; 
-  color: rgb(255, 255, 255); 
-  font-size: 20px; 
-  padding: 0; 
+  top: 5px;
+  right: 5px;
+  background-color: transparent;
+  border: none;
+  color: rgb(255, 255, 255);
+  font-size: 20px;
+  padding: 0;
   cursor: pointer;
-  z-index: 10; 
-  line-height: 1; 
+  z-index: 10;
+  line-height: 1;
   width: auto;
   height: auto;
   display: inline;
 }
 
-
 [id^="remove-button-"]:hover {
   color: darkred;
 }
-
 
 .image-preview {
   position: relative;
   display: inline-block;
   margin-right: 10px;
-  max-width: 200px; 
-  overflow: hidden; 
+  max-width: 200px;
+  overflow: hidden;
 }
-
 
 .image-preview img {
   width: 100%;
@@ -288,9 +276,8 @@
   display: block;
 }
 
-
 .image-preview button {
-  all: unset; 
+  all: unset;
   position: absolute;
   top: 5px;
   right: 5px;
@@ -300,8 +287,125 @@
   line-height: 1;
 }
 
-
 .image-preview button:hover {
   color: darkred;
 }
 
+/* Cancel Event Button */
+#cancel-button {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 10px 10px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 20px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #b10219ab, #4b1618);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  width: 50%;
+  max-width: 200px;
+}
+
+#cancel-button:hover:not(:disabled) {
+  background-color: darkred;
+  transform: scale(1.05);
+}
+
+#cancel-button:disabled {
+  background-color: grey;
+  cursor: not-allowed;
+}
+
+#go-back-button {
+  background-color: green;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #0b7426, #154f13);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#go-back-button:hover {
+  background-color: darkgreen;
+}
+
+#confirm-button {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #b10219ab, #4b1618);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#confirm-button:hover:not(:disabled) {
+  background-color: darkred;
+}
+
+#confirm-button:disabled {
+  background-color: grey;
+  cursor: not-allowed;
+}
+
+.profile-action-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+
+
+@media (max-width: 768px) {
+  .create-event-form {
+    padding: 20px;
+    width: 90%;
+    max-width: 100%;
+  }
+
+  .create-event-container {
+    padding: 10px 5px;
+    height: auto;
+  }
+
+  .create-event-form h1 {
+    font-size: 2rem;
+  }
+
+  .create-event-form label,
+  .create-event-form input,
+  .create-event-form textarea {
+    font-size: 1rem;
+  }
+
+  .create-event-form button {
+    font-size: 16px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-event-form {
+    padding: 15px;
+  }
+
+  .create-event-form h1 {
+    font-size: 1.8rem;
+  }
+
+  .create-event-form input,
+  .create-event-form textarea {
+    padding: 12px;
+  }
+
+  .create-event-form button {
+    font-size: 14px;
+    padding: 12px;
+  }
+}

@@ -33,7 +33,7 @@ const EventList = () => {
     //console.log(_data)
     try{
       console.log(_data)
-      const res = await axios.get("http://localhost:3000/events/filter",{
+      const res = await axios.get("/events/filter",{
         params: _data
       })
       setEvents(res.data)
@@ -54,7 +54,7 @@ const EventList = () => {
 
   const getAttendance = async () => {
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/attendance")
+      const res = await axiosPrivate.get("/event/attendance")
       setAttending(res.data)
 
       console.log("attending: ",attending);
@@ -66,7 +66,7 @@ const EventList = () => {
 
   const getInterested = async () =>{
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/interested")
+      const res = await axiosPrivate.get("/event/interested")
       setInterested(res.data)
 
       console.log("interested: ",interested);
@@ -78,7 +78,7 @@ const EventList = () => {
 
   const getCategories = async () =>{
     try{
-      const res = await axios.get("http://localhost:3000/categories")
+      const res = await axios.get("/categories")
       setCategories(res.data)
     }
     catch(error){
@@ -88,7 +88,7 @@ const EventList = () => {
 
   const getTopics = async () =>{
     try{
-      const res = await axios.get("http://localhost:3000/topics")
+      const res = await axios.get("/topics")
       setTopics(res.data)
     }
     catch(error){
@@ -124,7 +124,7 @@ const EventList = () => {
     const date = events.find((e)=>e.id === id).event_date[0]?.date;
     console.log("data tego gonwa: ", date)
     if(date != undefined){
-      const res = await axiosPrivate.patch("http://localhost:3000/event/update/"+whatToUpdate,{
+      const res = await axiosPrivate.patch("/event/update/"+whatToUpdate,{
         statusNew: _statusNew,
         statusPrev: _statusPrev,
         eventId: id,
@@ -296,96 +296,118 @@ const EventList = () => {
           value={search}
           onChange={handleSearchChange}
           placeholder="Search events by name..."
-          className="search-input"
+          id="search-input"
         />
         
         <div className="filter-row">
   
-        <select value={selectedCountry} onChange={handleChangeCountry} className="filter-select">
-          <option value="">Select Country</option>
-          {uniqueCountries.map((country, index) => (
-            <option key={index} value={country}>{country}</option>
-          ))}
-        </select>
-  
-        <select value={selectedState} onChange={handleChangeState} className="filter-select">
-          <option value="">Select State/Region</option>
-          {selectedCountry === ""
-            ? uniqueStates.map((state, index) => (
-                <option key={index} value={state[0]}>{state[0]}</option>
-              ))
-            : uniqueStates.filter(state => state[1] === selectedCountry).map((state, index) => (
-                <option key={index} value={state[0]}>{state[0]}</option>
-              ))}
-        </select>
-  
-        <select value={selectedCity} onChange={handleChangeCity} className="filter-select">
-          <option value="">Select City</option>
-          {selectedState === ""
-            ? uniqueCities.map((city, index) => (
-                <option key={index} value={city[0]}>{city[0]}</option>
-              ))
-            : uniqueCities.filter(city => city[1] === selectedState).map((city, index) => (
-                <option key={index} value={city[0]}>{city[0]}</option>
-              ))}
-        </select>
-        <input 
-            type="date" 
-            value={startDate} 
-            onChange={handleStartDateChange} 
-            className="filter-date" 
-            placeholder="Start Date"
-          />
-          <input 
-            type="date" 
-            value={endDate} 
-            onChange={handleEndDateChange} 
-            className="filter-date" 
-            placeholder="End Date"
-          />
+                      <select 
+                id="select-country" 
+                value={selectedCountry} 
+                onChange={handleChangeCountry} 
+                className="filter-select"
+              >
+                <option value="">Select Country</option>
+                {uniqueCountries.map((country, index) => (
+                  <option key={index} value={country}>{country}</option>
+                ))}
+              </select>
+
+            <select 
+              id="select-state" 
+              value={selectedState} 
+              onChange={handleChangeState} 
+              className="filter-select"
+            >
+              <option value="">Select State/Region</option>
+              {selectedCountry === ""
+                ? uniqueStates.map((state, index) => (
+                    <option key={index} value={state[0]}>{state[0]}</option>
+                  ))
+                : uniqueStates
+                    .filter(state => state[1] === selectedCountry)
+                    .map((state, index) => (
+                      <option key={index} value={state[0]}>{state[0]}</option>
+                    ))
+              }
+            </select>
+
+          <select 
+            id="select-city" 
+            value={selectedCity} 
+            onChange={handleChangeCity} 
+            className="filter-select"
+          >
+            <option value="">Select City</option>
+            {selectedState === ""
+              ? uniqueCities.map((city, index) => (
+                  <option key={index} value={city[0]}>{city[0]}</option>
+                ))
+              : uniqueCities
+                  .filter(city => city[1] === selectedState)
+                  .map((city, index) => (
+                    <option key={index} value={city[0]}>{city[0]}</option>
+                  ))
+            }
+          </select>
+
+            
+          <div className="date-range-container">
+              <span>From </span>
+              <input 
+                type="date" 
+                value={startDate} 
+                onChange={handleStartDateChange} 
+                id="start-date" 
+                className="filter-date" 
+              />
+              <span> to </span>
+              <input 
+                type="date" 
+                value={endDate} 
+                onChange={handleEndDateChange} 
+                id="end-date" 
+                className="filter-date" 
+              />
+            </div>
         </div>
 
-        <div className="filter-categories">
-          <label>Categories:</label>
-          {categories.map((category, index) => (
-            <div key={index}>
-              <input onChange={handleCategoryChange} type="checkbox" id={category.id} name={category.name} value={category.id} />
-              <label htmlFor={category.id}>{category.name}</label>
+           <div className="filter-wrapper">
+          <fieldset className="filter-box">
+            <legend>Categories</legend>
+            <div className="checkbox-container">
+              {categories.map((category, index) => (
+                <label key={index} htmlFor={category.id}>
+                  <input
+                    onChange={handleCategoryChange}
+                    type="checkbox"
+                    id={category.id}
+                    name={category.name}
+                    value={category.id}
+                  />
+                  {category.name}
+                </label>
+              ))}
             </div>
-          ))}
-          <label>Topics:</label>
-          {topics.map((topic, index) => (
-            <div key={index}>
-              <input onChange={handleTopicChange} type="checkbox" id={topic.id} name={topic.name} value={topic.id} />
-              <label htmlFor={topic.id}>{topic.name}</label>
+          </fieldset>
+
+          <fieldset className="filter-box">
+            <legend>Topics</legend>
+            <div className="checkbox-container">
+              {topics.map((topic, index) => (
+                <label key={index} htmlFor={topic.id}>
+                  <input
+                    onChange={handleTopicChange}
+                    type="checkbox"
+                    id={topic.id}
+                    name={topic.name}
+                    value={topic.id}
+                  />
+                  {topic.name}
+                </label>
+              ))}
             </div>
-          ))}
-        </div>
-        <input
-          type='button'
-          onClick={handleFilterClick}
-          value='Filter'
-        />
-  
-        <div className="view-buttons">
-          <button 
-            className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
-            onClick={() => setViewMode('all')}
-          >
-            All Events
-          </button>
-          <button 
-            className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} 
-            onClick={() => setViewMode('interested')}
-          >
-            Interested
-          </button>
-          <button 
-            className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} 
-            onClick={() => setViewMode('attending')}
-          >
-            Attending
-          </button>
+          </fieldset>
         </div>
 
         <div className="checkbox-free">
@@ -399,18 +421,38 @@ const EventList = () => {
           </label>
         </div>
 
-        {/* Display selected filters */}
-        <div className="active-filters">
-          <h4>Active Filters:</h4>
-          {selectedCountry && <span>Country: <strong>{selectedCountry}</strong></span>}
-          {selectedState && <span>State: <strong>{selectedState}</strong></span>}
-          {selectedCity && <span>City: <strong>{selectedCity}</strong></span>}
-          {startDate && <span>Start Date: <strong>{startDate}</strong></span>}
-          {endDate && <span>End Date: <strong>{endDate}</strong></span>}
-          {selectedCategory.length > 0 && <span>Categories: <strong>{selectedCategory.map((cat) => categories.find((category) => category.id == cat).name).join(', ')}</strong></span>}
-          {selectedTopic.length > 0 && <span>Topics: <strong>{selectedTopic.map((top) => topics.find((topic) => topic.id == top).name).join(', ')}</strong></span>}
-          {isFree && <span>Filter: <strong>Free events only</strong></span>}
-        </div>
+        <input
+          type='button'
+          onClick={handleFilterClick}
+          value='Filter'
+        />
+  
+    <div className="view-buttons">
+    <button 
+      id="view-button-all" 
+      className={`view-button ${viewMode === 'all' ? 'active' : ''}`} 
+      onClick={() => setViewMode('all')}
+    >
+      All Events
+    </button>
+    <button 
+      id="view-button-interested" 
+      className={`view-button ${viewMode === 'interested' ? 'active' : ''}`} 
+      onClick={() => setViewMode('interested')}
+    >
+      Interested
+    </button>
+    <button 
+      id="view-button-attending" 
+      className={`view-button ${viewMode === 'attending' ? 'active' : ''}`} 
+      onClick={() => setViewMode('attending')}
+    >
+      Attending
+    </button>
+     </div>
+
+
+        
       </div>
   
       <div className="filtered-events">

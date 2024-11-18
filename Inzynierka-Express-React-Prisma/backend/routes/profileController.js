@@ -3,6 +3,8 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+const sendMail = require('./sendMail');
+
 require('dotenv').config();
 
 const returnProfileInfo = async (req, res) => {
@@ -13,7 +15,7 @@ const returnProfileInfo = async (req, res) => {
             },
         });
         if (!foundCredentials) {
-            return res.status(404).json({ message: 'Credentials not found' });
+            return res.status(404).json({ message: 'Credentials not found'});
         }
         const foundUser = await prisma.user.findFirst({
             where: {
@@ -76,6 +78,7 @@ const returnProfileInfo = async (req, res) => {
             countryId : foundUser.Country_id,
             cityId : foundUser.City_id,
             stateId : foundUser.State_id,
+            picture : foundUser.picture
         });
 
     } catch (err) {
@@ -87,9 +90,9 @@ const returnProfileInfo = async (req, res) => {
 
 const updateProfileInfo = async (req, res) => {
     try {
-        const { name, firstname, surname, birthdate, countryId, stateId, cityId } = req.body;
+        const { firstname, surname, birthdate, countryId, stateId, cityId,picture } = req.body;
         const formattedBirthdate = birthdate ? new Date(birthdate).toISOString() : null;
-         const foundCredentials = await prisma.credentials.findUnique({
+         const foundCredentials = await prisma.credentials.findFirst({
               where: {login: req.username,},
           }); 
           if (!foundCredentials) {return res.status(404).json(
@@ -106,13 +109,13 @@ const updateProfileInfo = async (req, res) => {
                   id: foundUser.id
               },
             data: {
-                name,
                 firstname,
                 surname,
                 birthdate:formattedBirthdate,
                 Country_id: parsedCountryId || null,
                 State_id: parsedStateId || null,
                 City_id: parsedCityId || null,
+                picture:picture || null
             },
         });
 
@@ -128,7 +131,6 @@ const updateProfileInfo = async (req, res) => {
 };
 const updatePassword = async (req, res) => {
     try {
-        
         const { oldPassword, newPassword } = req.body;
         const foundCredentials = await prisma.credentials.findFirst({
             where: { login: req.username },
@@ -141,7 +143,6 @@ const updatePassword = async (req, res) => {
             return res.status(403).json({ message: 'Old password is incorrect' });
         }
         const hashedNewPassword = await bcrypt.hash(newPassword, 10);
-
         const updatedCredentials = await prisma.credentials.update({
             where: { id: foundCredentials.id },
             data: { password: hashedNewPassword },
@@ -149,7 +150,6 @@ const updatePassword = async (req, res) => {
         return res.status(200).json({
             message: 'Password updated successfully',
         });
-
     } catch (err) {
         console.error(err);
         res.sendStatus(500);
@@ -171,7 +171,7 @@ const deactivateAccount = async (req, res) => {
 
         const updatedUser = await prisma.user.update({
             where: { id: foundUser.id },
-            data: { status: "deactivated" },
+            data: { status: "DEACTIVATED" },
         });
         return res.status(200).json({
             message: 'Account has been deactivated',
@@ -187,13 +187,7 @@ const TOKEN_EXPIRATION = '1h';
 //forgot and reset password
 
 //which email will send reset links. 
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-    },
-  });
+
 
 const forgotPassword = async (req, res) => {
     const { email } = req.body;
@@ -202,25 +196,23 @@ const forgotPassword = async (req, res) => {
                 email: email
         },
         select: {
-            id: true
+            id: true,
+            email:true
         }
     });
-
   
     if (!foundCredentials) {
       return res.status(404).json({ message: 'User not found' });
     }
   
     const resetToken = jwt.sign({ credentialsId: foundCredentials.id }, process.env.JWT_SECRET, { expiresIn: TOKEN_EXPIRATION });
-  
+
+    console.log('Email recipient:', foundCredentials.email);
+
     const resetLink = `http://localhost:5173/reset-password/${resetToken}`;
-  //settings of sent email with reset link
- /*   await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: foundCredentials.email,
-      subject: 'Reset Password - Happening Platform',
-      text: `Click on the link to reset your password: ${resetLink}`,
-    });*/
+
+    sendMail(foundCredentials, resetLink, 'Reset Password - Happening Platform', `Click on the link to reset your password: ${resetLink}`);
+
     console.log(`Reset Token: ${resetToken}`);
     console.log(`Reset Link: ${resetLink}`);
   
@@ -256,5 +248,5 @@ const resetPassword = async (req, res) => {
       res.status(400).json({ message: 'Invalid or expired token' });
     }
   };
-
+  
 module.exports = { returnProfileInfo, updateProfileInfo, updatePassword,deactivateAccount,resetPassword, forgotPassword};

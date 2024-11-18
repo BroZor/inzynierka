@@ -1,6 +1,74 @@
-body {
-  
-  /* overflow-y: hidden;   */
+
+#search-input {
+  padding: 10px;
+  font-size: 18px;
+  width: 60%;
+  border-radius: 10px;
+  border: 1px solid #444; /* Dark border */
+  background-color: #333; /* Szare tło */
+  color: #e0e0e0; /* Jasny tekst */
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+#search-input:hover,
+#search-input:focus {
+  border-color: #ff80ab;
+  background-color: #333;
+  color: #e0e0e0;
+  outline: none;
+}
+#select-country,#select-state,#select-city {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  font-size: 16px;
+  border: 2px solid #444;
+  border-radius: 8px;
+  background-color: #333;
+  color: #e0e0e0;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+  appearance: none;
+}
+
+#select-country:hover,#select-state:hover,#select-city:hover, 
+#select-country:focus,#select-state:focus,#select-city:focus {
+  border-color: #ff80ab;
+  background-color: #333;
+  outline: none;
+}
+.checkbox-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.checkbox-container label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.checkbox-container input[type="checkbox"] {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #555;
+  border-radius: 8px; /* Zaokrąglone rogi */
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.checkbox-container input[type="checkbox"]:hover {
+  border-color: #ff80ab;
+}
+
+.checkbox-container input[type="checkbox"]:checked {
+  background-color: #ff80ab;
+  border-color: #ff80ab;
 }
 
 .filter-container {
@@ -9,69 +77,93 @@ body {
   gap: 15px;
   padding: 10px;
   background-color: #121212;
-  
   max-height: 150vh;
-  
-  
-
 }
 
-.search-input {
-  padding: 10px;
-  font-size: 18px;
-  width: 60%;
-  border-radius: 10px;
-  border: 1px solid #ccc;
-}
 
 .filter-row {
   display: flex;
-  flex-wrap: wrap; /* Umożliwia zawijanie */
+  flex-wrap: wrap;
   gap: 15px;
   align-items: center;
+}.filter-select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: 2px solid #444;
+  border-radius: 8px;
+  background-color: #333; /* Szare tło */
+  color: #e0e0e0; /* Jasny tekst */
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+  appearance: none;
 }
 
-.filter-select,
-.filter-multi-select {
-  flex: 1 1 200px; /* Umożliwia elastyczność */
-  padding: 8px;
-  font-size: 16px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
+.filter-select:hover {
+  border-color: #ff80ab;
 }
 
+.filter-select:focus {
+  outline: none;
+  border-color: #ff80ab;
+  background-color: #333; /* Utrzymanie ciemnego tła po aktywacji */
+}
+
+.filter-select option {
+  background-color: #333; /* Szare tło dla opcji */
+  color: #e0e0e0; /* Jasny tekst */
+}
+
+.filter-select option:checked {
+  background-color: #444; /* Ciemniejsze tło dla wybranej opcji */
+}
+
+.filter-select option:hover {
+  background-color: #555; /* Ciemniejsze tło przy najechaniu na opcję */
+  color: #ffffff;
+}
+
+#view-button-all,
+#view-button-interested,
+#view-button-attending {
+  padding: 10px 20px;
+  border-radius: 20px; /* Zaokrąglone rogi */
+  border: 2px solid #ff80ab; /* Różowa obramówka */
+  background-color: #333; /* Szare tło */
+  color: #e0e0e0; /* Jasny tekst */
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+#view-button-all:hover,
+#view-button-interested:hover,
+#view-button-attending:hover {
+  background-color: #444; /* Ciemniejsze tło po najechaniu */
+}
+
+#view-button-all.active,
+#view-button-interested.active,
+#view-button-attending.active {
+  background-color: #ff80ab; /* Różowe wypełnienie po aktywacji */
+  color: #fff; /* Biały tekst, gdy przycisk jest aktywny */
+}
 .filter-date {
-  padding: 8px;
+  width: 30%;
+  padding: 10px;
   font-size: 16px;
+  margin: 10px 0;
+  border: 2px solid #444; /* Ciemne obramowanie */
+  border-radius: 8px; /* Zaokrąglone rogi */
+  background-color: #333; /* Szare tło */
+  color: #e0e0e0; /* Jasny tekst */
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+  appearance: none;
 }
 
 .multi-select {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.view-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.view-button {
-  padding: 10px 15px;
-  border: none;
-  background-color: #370665;
-  color: white;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.view-button.active {
-  background-color: #84147c;
-}
-
-.view-button:hover {
-  background-color: #218838;
 }
 
 .checkbox-free {
@@ -83,20 +175,27 @@ body {
 }
 
 
-/* Stylizacja dla aktywnych filtrów */
-.active-filters {
-  padding: 10px;
-  background-color: #1f1f1f; /* Tło dla sekcji aktywnych filtrów */
-  border-radius: 10px; /* Zaokrąglenie krawędzi */
-  color: #ffffff; /* Kolor tekstu */
-  margin-top: 15px; /* Odstęp od góry */
-  display: flex;
-  flex-direction: column;
-  gap: 5px; /* Odstępy między filtrami */
+
+@media (max-width: 480px) {
+  .filter-container {
+    padding: 10px 5px;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .filter-row {
+    flex-direction: column;
+  }
+
+  .filter-select,
+  .filter-multi-select,
+  .filter-date {
+    width: 100%;
+  }
+
+  .checkbox-free {
+    font-size: 14px; /* Slightly smaller font size for mobile */
+  }
 }
-
-.active-filters h4 {
-  margin: 0; /* Usunięcie marginesu domyślnego dla nagłówka */
-}
-
-

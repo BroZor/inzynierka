@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
+import './css/CreateReport.css'
 
 const CreateReport = ({eventId, whatToReport}) => {
     const [showForm, setShowForm] = useState(false);
@@ -32,21 +33,30 @@ const CreateReport = ({eventId, whatToReport}) => {
         }
     };
     return (
-        <div>
-            <button onClick={(e) => {e.preventDefault(); e.stopPropagation(); handleShowForm(e)}}>Create Report</button>
-            {showForm && (
-                <div>
-                    <textarea
-                        value={description}
-                        onClick={(e) => {e.preventDefault(); e.stopPropagation()}}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Enter report description"
-                    />
-                    <button onClick={(e)=> {e.preventDefault(); e.stopPropagation(); handleCancel(e)}}>Cancel</button>
-                    <button onClick={(e)=> {e.preventDefault(); e.stopPropagation(); handleSend(e)}}>Send</button>
-                </div>
-            )}
+        <div className="create-report-wrapper">
+          <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleShowForm(e); }} className="create-report-button">
+            Create Report
+          </button>
+          {showForm && (
+            <div>
+              <textarea
+                className="create-report-description" 
+                value={description}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Enter report description"
+              />
+              <div className="create-report-buttons">
+                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleCancel(e); }} className="create-report-cancel">
+                  Cancel
+                </button>
+                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSend(e); }} className="create-report-send">
+                  Send
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-    );
+      );
 };
 export default CreateReport;

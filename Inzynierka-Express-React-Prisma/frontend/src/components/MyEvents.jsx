@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -12,9 +11,12 @@ const MyEvents = () => {
   const [savedEvents, setSavedEvents] = useState({});
   const [attendance, setAttendance] = useState({});
   const [interested, setInterested] = useState({});
+const MyEvents = ({ currentUser }) => {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({ title: '', date: '', city: '', cost: '', tags: [] });
+  const [view, setView] = useState('list'); 
 
   /*const filteredEvents = events.filter(event => {
     if (filter === 'upcoming') return new Date(event.date) >= new Date();
@@ -28,6 +30,18 @@ const MyEvents = () => {
     console.log(events);
     console.log(savedEvents);
   }, [events]);
+  const filteredEvents = events.filter(event => {
+  
+    const participants = event.participants || { attending: [], interested: [], organizing: [] };
+
+    if (filter === 'upcoming') return new Date(event.date) >= new Date();
+    if (filter === 'past') return new Date(event.date) < new Date();
+    if (filter === 'organizing') return participants.organizing.includes(currentUser.id);
+    if (filter === 'interested') return participants.interested.includes(currentUser.id);
+    if (filter === 'attending') return participants.attending.includes(currentUser.id);
+    return true; 
+  });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prevState => ({
@@ -39,7 +53,7 @@ const MyEvents = () => {
   const handleEdit = (event) => {
     setEditMode(event.id);
     setFormData({ ...event });
-    navigate(`/edit-event/${event.id}`); // Przekierowanie do strony edycji
+    navigate(`/edit-event/${event.id}`);
   };
 
   const handleSave = () => {
@@ -51,8 +65,8 @@ const MyEvents = () => {
     setEditMode(null);
   };
 
-  const handleDelete = (id) => {
-    setEvents(prevEvents => prevEvents.filter(event => event.id !== id));
+  const handleViewChange = (newView) => {
+    setView(newView);
   };
 
   const getEvents = async () => {
@@ -92,11 +106,25 @@ const MyEvents = () => {
           <option value="all">All Events</option>
           <option value="upcoming">Upcoming</option>
           <option value="past">Past</option>
+          <option value="organizing">Organizing</option>
+          <option value="interested">Interested</option>
+          <option value="attending">Attending</option>
         </select>
       </div>
+
       <div className="view-buttons">
-        <button className="view-button">Grid View</button>
-        <button className="view-button active">List View</button>
+        <button 
+          className={`view-button ${view === 'grid' ? 'active' : ''}`} 
+          onClick={() => handleViewChange('grid')}
+        >
+          Grid View
+        </button>
+        <button 
+          className={`view-button ${view === 'list' ? 'active' : ''}`} 
+          onClick={() => handleViewChange('list')}
+        >
+          List View
+        </button>
       </div>
       <div className="filtered-events">
         {events.length > 0 ? (

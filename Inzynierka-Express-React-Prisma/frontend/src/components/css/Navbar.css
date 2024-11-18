@@ -19,22 +19,22 @@
 
 .navbar-right {
     display: flex;
+    align-items: center;
+    margin-right: 30px;
 }
 
-
 .navbar-link {
-    color: #d0d0d0; 
+    color: #d0d0d0;
     text-decoration: none;
     margin-left: 15px;
     font-size: 18px;
-    cursor: pointer; 
+    cursor: pointer;
 }
 
 .navbar-link:hover {
-    color: #d3a4e4; 
+    color: #d3a4e4;
 }
 
-/* Stylizacja dla Log out */
 .logout-link {
     color: #d0d0d0;
     font-size: 18px;
@@ -43,5 +43,37 @@
 }
 
 .logout-link:hover {
-    color: #ff4c4c; 
+    color: #ff4c4c;
 }
+
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .navbar-left,
+    .navbar-right {
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 10px; 
+    }
+
+    .navbar-left .navbar-brand {
+        font-size: 20px; 
+    }
+
+    .navbar-link,
+    .logout-link {
+        font-size: 16px; 
+        margin-left: 0; 
+        margin-bottom: 8px; 
+    }
+
+   
+    .navbar-right {
+        flex-direction: column; 
+    }
+}
+

@@ -31,6 +31,13 @@ const [confirmationLogin, setConfirmationLogin] = useState('');
 const [deactivationMsg, setDeactivationMsg] = useState('');
 
 
+const availablePictures = [
+  '/profile-picture-1.png',
+  '/profile-picture-2.png',
+  '/profile-picture-3.png',
+  '/profile-picture-4.png',
+];
+
   const [profile, setProfile] = useState({
     name: '',
     email: '',
@@ -44,7 +51,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
     cityId:'',
     countryId:'',
     stateId:'',
-    profilePicture: '',
+    picture:'',
   });
   const [isEditing, setIsEditing] = useState(false);
   useEffect(() => {
@@ -98,7 +105,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
   useEffect(() => {
     const getProfile = async () => {
       try {
-        const response = await axiosPrivate.post('/profile-data');
+        const response = await axiosPrivate.get('/profile-data');
         const userProfile = response.data;
         setProfile(userProfile); 
         setSelectedCountry(userProfile.countryId);
@@ -178,6 +185,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
       countryId: selectedCountry,
       stateId: selectedState,
       cityId: selectedCity,
+      picture: profile.picture,
     };
 
     try {
@@ -200,6 +208,25 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
           <h2>Personal Information</h2>
           {isEditing ? (
             <div className="profile-edit">
+
+               {/* Wybór obrazka */}
+               <div className="profile-picture-selection">
+  <h4>You can select your profile picture:</h4>
+  <div className="pictures-grid">
+    {availablePictures.map((picture, index) => (
+      <img
+        key={index}
+        src={picture}
+        alt={`Profile option ${index + 1}`}
+        className={`profile-option ${
+          profile.picture === picture ? 'selected' : ''
+        }`}
+        onClick={() => setProfile({ ...profile, picture })}
+      />
+    ))}
+  </div>
+</div>
+
               <label>
                 <strong>First Name:</strong>
                 <input
@@ -282,7 +309,7 @@ const [deactivationMsg, setDeactivationMsg] = useState('');
           ) : (
             <div className="profile-view">
               <img 
-                src="profile-picture-2.png" 
+                src={profile.picture || "/profile-picture-2.png"} 
                 alt="Profile" 
                 className="profile-picture" 
               />

@@ -32,23 +32,14 @@ model country {
   user  user[]
 }
 
-model credentials {
-  id           Int     @id @default(autoincrement())
-  login        String  @unique(map: "login_UNIQUE") @db.VarChar(35)
-  password     String  @db.VarChar(255)
-  email        String  @unique(map: "email_UNIQUE") @db.VarChar(155)
-  refreshToken String? @db.VarChar(255)
-  user         user[]
-}
-
 model event {
   id              Int               @id @default(autoincrement())
   User_id         Int
   name            String            @db.VarChar(120)
   description     String?           @db.Text
-  status          String            @db.VarChar(30)
+  status          String?           @db.VarChar(20)
   tags            String?           @db.VarChar(255)
-  website         String?           @db.VarChar(120)
+  website         String?           @db.VarChar(255)
   ticket_cost     String            @db.VarChar(8)
   Country_id      Int
   State_id        Int
@@ -131,7 +122,7 @@ model opinion {
   description    String?          @db.VarChar(255)
   Event_id       Int
   User_id        Int
-  status         String           @db.VarChar(45)
+  status         String?          @db.VarChar(20)
   created_at     DateTime?        @db.DateTime(0)
   event          event            @relation(fields: [Event_id], references: [id], onDelete: NoAction, map: "fk_Opinion_Event1")
   user           user             @relation(fields: [User_id], references: [id], onDelete: NoAction, map: "fk_Opinion_User1")
@@ -154,7 +145,7 @@ model report_event {
   Event_id                         Int
   User_id                          Int
   description                      String  @db.VarChar(255)
-  status                           String? @db.VarChar(45)
+  status                           String? @db.VarChar(20)
   Admin_id                         Int?
   event                            event   @relation(fields: [Event_id], references: [id], onDelete: NoAction, map: "fk_Report_Event_Event1")
   user_report_event_User_idTouser  user    @relation("report_event_User_idTouser", fields: [User_id], references: [id], onDelete: NoAction, map: "fk_Report_Event_User1")
@@ -169,7 +160,7 @@ model report_opinion {
   id                                 Int     @id @default(autoincrement())
   User_id                            Int
   Opinion_id                         Int
-  status                             String  @db.VarChar(45)
+  status                             String? @db.VarChar(20)
   description                        String? @db.VarChar(255)
   Admin_id                           Int?
   opinion                            opinion @relation(fields: [Opinion_id], references: [id], onDelete: NoAction, map: "fk_Report_Opinion1")
@@ -211,9 +202,18 @@ model topic {
   event_topic event_topic[]
 }
 
+model credentials {
+  id           Int     @id @default(autoincrement())
+  login        String? @unique(map: "login_UNIQUE") @db.VarChar(50)
+  password     String  @db.VarChar(255)
+  email        String? @unique(map: "email_UNIQUE") @db.VarChar(255)
+  refreshToken String? @db.VarChar(255)
+  user         user[]
+}
+
 model user {
   id                                           Int              @id @default(autoincrement())
-  name                                         String           @unique(map: "name_UNIQUE") @db.VarChar(25)
+  name                                         String?          @unique(map: "name_UNIQUE") @db.VarChar(50)
   status                                       String           @db.VarChar(20)
   Credentials_id                               Int
   admin                                        Int              @db.TinyInt
@@ -243,3 +243,5 @@ model user {
   @@index([Credentials_id], map: "fk_User_Credentials_idx")
   @@index([State_id], map: "fk_User_State1_idx")
 }
+
+

@@ -9,7 +9,7 @@ const handleRegister = async (req, res) => {
           return res.status(400).send('Missing required fields!');
         }
         try {
-          
+          console.log('dotarlem tutuaj')
           const existingLogin = await prisma.credentials.findUnique({ where: { login } });
           if (existingLogin) {
             return res.status(400).send('Login already exists!');
@@ -40,7 +40,7 @@ const handleRegister = async (req, res) => {
                 email
               },
           })
-    
+          
           
           const userData = {
             name,
@@ -55,7 +55,8 @@ const handleRegister = async (req, res) => {
             surname,
             birthdate: birth,
             created_at: date,
-            status_changed_at: date
+            status_changed_at: date,
+            picture:'/profile-picture-2.png'
           };
       
           if (City_id) {

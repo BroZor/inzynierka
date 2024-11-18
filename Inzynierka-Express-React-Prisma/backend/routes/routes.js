@@ -70,7 +70,7 @@ router.post('/upload', upload.single('image'), (req, res) => {
 
 
 //profileController
-router.post('/profile-data',verifyJWT,returnProfileInfo);
+router.get('/profile-data',verifyJWT,returnProfileInfo);
 router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
 router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
 router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
@@ -95,7 +95,7 @@ router.post('/addevent',verifyJWT,upload.array('images', 5),createEvent);
 router.post('/editevent/:eventId',verifyJWT, upload.array('images', 5),editEvent);//verifyJWT
 router.post('/editevent/:eventId/cancel',verifyJWT, cancelEvent);//verifyJWT
 
-router.get('/editevent/:eventId', getEventForEdit);
+router.get('/editevent/:eventId', verifyJWT,getEventForEdit);
 
 
 
@@ -594,7 +594,7 @@ router.get('/event/opinionsForEvent', verifyJWT, async(req,res)=>{
     const event_id = Number(req.query.eventId);
     const opinions = await prisma.opinion.findMany({
       where: { Event_id: event_id },
-      select: { id: true, user: { select: { name: true } }, description: true, rating: true, created_at: true },
+      select: { id: true, user: { select: { name: true, picture: true } }, description: true, rating: true, created_at: true },
       orderBy: { created_at: 'desc' }
     });
 
@@ -719,7 +719,6 @@ router.patch("/event/update/attending",verifyJWT, async(req,res)=>{
 //Promise.allSettled() zawsze wykona te promises, które może,
 //a dla każdej, która jest błędna wyłapie błąd. 
 //Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
-router.post('/profile-data', verifyJWT, returnProfileInfo);
 
 
 // Trasa do pobierania użytkowników

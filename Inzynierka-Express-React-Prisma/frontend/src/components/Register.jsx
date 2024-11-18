@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import './css/Register.css';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../api/axios';
 import Joi from 'joi';
 
 const Register = () => {
@@ -21,6 +21,12 @@ const Register = () => {
   const [selectedState, setSelectedState] = useState(null);
   const [selectedCity, setSelectedCity] = useState(null);
 
+  const today = new Date();
+  const minBirthdate = new Date(
+  today.getFullYear() - 16,
+  today.getMonth(),
+  today.getDate()
+);
   const [errors, setErrors] = useState({});
   const errRef = useRef();
   const navigate = useNavigate(); // Hook do przekierowania
@@ -72,16 +78,20 @@ const Register = () => {
     getCities();
   }, [selectedState]);
 
+  
   const schema = Joi.object({
     firstname: Joi.string().required().messages({
       'string.empty': 'Firstname is required',
+      'string.max' : 'Firstname must be at most 100 characters long'
     }),
     surname: Joi.string().required().messages({
       'string.empty': 'Surname is required',
+      'string.max' : 'Firstname must be at most 100 characters long'
     }),
     login: Joi.string().min(5).required().messages({
       'string.empty': 'Login is required',
       'string.min': 'Login must be at least 5 characters long',
+      'string.max' : 'Login must be at most 50 characters long'
     }),
     password: Joi.string()
     .min(8)
@@ -90,20 +100,30 @@ const Register = () => {
     .messages({
       'string.empty': 'Password is required',
       'string.min': 'Password must be at least 8 characters long',
-      'string.pattern.base': 'Password must contain at least one special character'
+      'string.pattern.base': 'Password must contain at least one special character',
+      'string.max' : 'Password must be at most 30 characters long'
     }),
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
       'string.empty': 'Email is required',
       'string.email': 'Email must be valid',
+      'string.max' : 'Email must be at most 255 characters long'
     }),
     name: Joi.string().required().messages({
       'string.empty': 'Name (Username) is required',
+      'string.max' : 'Name (Username) must be at most 50 characters long'
     }),
+    birthdate: Joi.date()
+    .max(minBirthdate)
+    .required()
+    .messages({
+      'date.max': 'You must be at least 16 years old',
+      'date.base': 'Birthdate is required',
+    })
   });
 
   const validate = () => {
     const result = schema.validate(
-      { firstname, surname, login, password, email, name },
+      { firstname, surname, login, password, email, name,birthdate },
       { abortEarly: false }
     );
     if (!result.error) return null;
@@ -125,8 +145,7 @@ const Register = () => {
     if (errors) return;
 
     try {
-      const response = await axios.post(
-        'http://localhost:3000/register',
+      const response = await axios.post('/register',
         JSON.stringify({
           firstname,
           surname,
@@ -146,13 +165,13 @@ const Register = () => {
       );
       console.log(JSON.stringify(response?.data));
 
-      // Ustawienie wiadomości sukcesu
+      
       setSuccessMsg('Registration successful! Redirecting to login page...');
       
-      // Przekierowanie po 3 sekundach na stronę logowania
+      
       setTimeout(() => {
         navigate('/login');
-      }, 3000);
+      }, 1000);
 
     } catch (err) {
       if (!err?.response) {
@@ -166,7 +185,7 @@ const Register = () => {
       } else {
         setErrMsg('Registration failed');
       }
-      errRef.current.focus();
+      
     }
   };
 
@@ -243,8 +262,9 @@ const Register = () => {
             id="birthdate"
             name="birthdate"
             onChange={(e) => setBirthdate(e.target.value)}
-            required
+            
           />
+           {errors.birthdate && <p className="error">{errors.birthdate}</p>}
 
           <label htmlFor="country">Country</label>
           <select

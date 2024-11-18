@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from '../api/axios';
+
 import DatePicker from 'react-datepicker';
 import { useParams } from 'react-router-dom';
 import "react-datepicker/dist/react-datepicker.css";
@@ -49,7 +50,7 @@ const EditEvent = () => {
     const fetchEventData = async () => {
         console.log("Fetching event data for eventId:", eventId); 
         try {
-            const response = await axios.get(`http://localhost:3000/editevent/${eventId}`);
+            const response = await axiosPrivate.get(`editevent/${eventId}`);
             const eventData = response.data;
     
             console.log('Fetched event data:', eventData); 
@@ -65,7 +66,7 @@ const EditEvent = () => {
                 state: eventData.State_id,
                 city: eventData.City_id,
                 categories: eventData.event_category ? eventData.event_category.map(cat => cat.Category_id) : [],
-                topics: eventData.event_topic ? eventData.event_topic.map(top => top.id) : [],
+                topics: eventData.event_topic ? eventData.event_topic.map(top => top.Topic_id) : [],
                 image: eventData.event_image ? eventData.event_image.map(img => img.id) : [],
             });
 
@@ -80,8 +81,14 @@ const EditEvent = () => {
             );
         } catch (error) {
             console.error('Failed to fetch event data', error);
-            setErrMsg('Failed to fetch event data');
-        }
+            
+            // Sprawdź, czy jest to błąd 404
+            if (error.response && error.response.status === 404) {
+              navigate('/events'); // Przekierowanie na /events
+            } else {
+              setErrMsg('Failed to fetch event data');
+            }
+          }
     };
     
     useEffect(() => {
@@ -109,19 +116,22 @@ const EditEvent = () => {
         });
     };
     const validateForm = () => {
-        let formErrors = {};
-
-        // Validate each field
+        let formErrors = {};   
         if (!eventDetails.name || eventDetails.name.length < 5) {
             formErrors.name = "Event name must be at least 5 characters long.";
+        }
+        if (eventDetails.name.length > 80) {
+            formErrors.name = "Event name must be less than 80 characters long.";
         }
 
         if (!eventDetails.description || eventDetails.description.length < 20) {
             formErrors.description = "Description must be at least 20 characters long.";
         }
-
+        if (eventDetails.description.length > 4000) {
+            formErrors.description = "Description must be less than 4000 characters long.";
+        }
         if (!eventDetails.ticketCost || isNaN(eventDetails.ticketCost) || eventDetails.ticketCost < 0) {
-            formErrors.ticketCost = "Ticket cost must be 0 (for free event) or more (for ticketed event)";
+            formErrors.ticketCost = "Ticket cost must equal 0 (for free event) or more for ticketed event";
         }
 
         if (eventDetails.website) {
@@ -141,11 +151,10 @@ const EditEvent = () => {
         if (!eventDetails.city) {
             formErrors.city = "Please select a city.";
         }
-        
-        if (existingEventDates.length === 0 && newEventDates.length === 0) {
+
+        if (eventDates.length === 0) {
             formErrors.eventDates = "Please select at least one event date.";
         }
-/*
         const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
         if (eventDetails.image.length > 0) {
             eventDetails.image.forEach(file => {
@@ -156,7 +165,7 @@ const EditEvent = () => {
                     formErrors.image = "Each image must be less than 5MB.";
                 }
             });
-        }*/
+        }
         return formErrors;
     };
     const handleCheckboxChange = (e) => {
@@ -255,7 +264,7 @@ const EditEvent = () => {
     useEffect(() => {
         const getCountries = async () => {
             try {
-                const res = await axios.get('http://localhost:3000/countries');
+                const res = await axios.get('/countries');
                 setCountries(res.data);
             } catch (error) {
                 console.error("Couldn't get countries: ", error);
@@ -269,7 +278,7 @@ const EditEvent = () => {
         if (eventDetails.country) {
             const getStates = async () => {
                 try {
-                    const res = await axios.get('http://localhost:3000/states', {
+                    const res = await axios.get('/states', {
                         params: { country: eventDetails.country }
                     });
                     setStates(res.data);
@@ -286,7 +295,7 @@ const EditEvent = () => {
         if (eventDetails.state) {
             const getCities = async () => {
                 try {
-                    const res = await axios.get('http://localhost:3000/cities', {
+                    const res = await axios.get('/cities', {
                         params: { state: eventDetails.state }
                     });
                     setCities(res.data);
@@ -472,7 +481,7 @@ const EditEvent = () => {
                     name="topics"
                     value={topic.id}
                     onChange={handleCheckboxChange}
-                    defaultChecked={eventDetails.topics.includes(topic.id)} // Użycie defaultChecked zamiast checked
+                    checked={eventDetails.topics.includes(topic.id)} 
                 />
                 {topic.name}
             </label>
@@ -639,7 +648,7 @@ const EditEvent = () => {
     {!isCancelling ? (
         <button 
             type="button"
-            className="cancel-event-button"
+            id="cancel-button"
             onClick={() => setIsCancelling(true)}
             disabled={eventDetails.status === 'Cancelled'}
         >
@@ -660,22 +669,23 @@ const EditEvent = () => {
                 />
             </label>
             <div className="profile-action-buttons">
-                <button 
-                    type="button" 
-                    onClick={handleCancelEvent} 
-                    disabled={cancelConfirmation.toLowerCase() !== 'cancel'}
-                >
-                    Confirm
-                </button>
-                <button 
-                    type="button" 
-                    onClick={() => {
-                        setIsCancelling(false);
-                        setCancelConfirmation('');
-                    }}
-                >
-                    Cancel
-                </button>
+                            <button id="cancel-button"
+                                type="button" 
+                                onClick={handleCancelEvent} 
+                                disabled={cancelConfirmation.toLowerCase() !== 'cancel'}
+                            >
+                                Confirm
+                            </button>
+                            <button 
+                                type="button" 
+                                id="go-back-button"
+                                onClick={() => {
+                                    setIsCancelling(false);
+                                    setCancelConfirmation('');
+                                }}
+                            >
+                                Go back
+                            </button>
             </div>
         </div>
     )}
