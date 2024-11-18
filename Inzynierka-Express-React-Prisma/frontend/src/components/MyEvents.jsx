@@ -123,6 +123,8 @@ const MyEvents = () => {
       setViewEvents(events.filter((event) => new Date(event.event_date?.date) < new Date() || (event.event_date[0]?.date !== undefined && event.event_date?.some((e)=>new Date(e.date) < new Date()))));
     } else if(viewMode === 'upcoming') {
       setViewEvents(events.filter((event) => new Date(event.event_date?.date) > new Date() || (event.event_date[0]?.date !== undefined && event.event_date?.some((e)=>new Date(e.date) > new Date()))));
+    } else if(viewMode === 'organizing') {
+      setViewEvents(events.filter((event) => event.id !== undefined));
     }
     console.log(viewEvents);
   }, [viewMode]);
@@ -152,6 +154,13 @@ const MyEvents = () => {
           onClick={() => setViewMode('all')}
         >
           All Events
+        </button>
+        <button 
+          id="view-button-organizing" 
+          className={`view-button ${viewMode === 'organizing' ? 'active' : ''}`} 
+          onClick={() => setViewMode('organizing')}
+        >
+          Organizing
         </button>
         <button 
           id="view-button-past" 
