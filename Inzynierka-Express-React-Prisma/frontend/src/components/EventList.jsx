@@ -108,7 +108,7 @@ const EventList = () => {
     getEvents([{search: ""}])
     getCategories();
     getTopics();
-    setLocation();
+    //setLocation();
   },[])
   useEffect(() => {
     if (!did && events.length > 0) { // Check if events array is not empty
