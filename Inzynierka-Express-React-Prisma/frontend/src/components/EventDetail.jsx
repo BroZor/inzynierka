@@ -20,7 +20,7 @@ const EventDetail = () => {
 
   const update = async (_statusNew,_statusPrev,id,whatToUpdate,date) =>{
     if(date != undefined){
-      const res = await axiosPrivate.patch("http://localhost:3000/event/update/"+whatToUpdate,{
+      const res = await axiosPrivate.patch("/event/update/"+whatToUpdate,{
         statusNew: _statusNew,
         statusPrev: _statusPrev,
         eventId: id,
@@ -86,7 +86,7 @@ const EventDetail = () => {
 
   const getAttendance = async () => {
     try{
-      const res = await axiosPrivate.get("http://localhost:3000/event/attendanceForEvent",
+      const res = await axiosPrivate.get("/event/attendanceForEvent",
       {params: {eventId: id, eventDate: event.event_date.map(item => item.date)}});
       setAttending(res.data)
     }

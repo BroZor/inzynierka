@@ -5,6 +5,7 @@ import axios from '../api/axios';
 import Rating from '@mui/material/Rating';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import CreateReport from './CreateReport';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const EventList = () => {
   const axiosPrivate = useAxiosPrivate(); 
@@ -490,18 +491,29 @@ const EventList = () => {
             </p>
   
             <div className='event-actions'>
-              <button
-                className={`event-button ${interested.find((e)=> e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}>
-                {interested.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status == "Interested" ?'Not Interested' : 'Interested'}
-              </button>
-  
-              <button
-                className={`event-button ${attending.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}>
-                {attending.find((e)=>e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'Not Attending' : 'Attending'}
-              </button>
-            </div>
+
+          <button
+            className={`event-button ${interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 'active' : ''}`}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.id); }}
+          > 
+          
+            {interested.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Interested" ? 
+              <i className="fas fa-heart"></i> : 
+              <i className="far fa-heart"></i>
+            }
+          </button>
+
+          <button
+            className={`event-button ${attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 'active' : ''}`}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.id); }}
+          >
+            {attending.find((e) => e.event_date.date === event.event_date[0].date && e.event_date.Event_id === event.id)?.status === "Attending" ? 
+              <i className="fas fa-user-check"></i> : 
+              <i className="far fa-user"></i>
+            }
+          </button>
+        </div>
+
           </div>
         ))}
       </div>
