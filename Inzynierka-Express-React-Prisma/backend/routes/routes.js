@@ -19,6 +19,7 @@ const multer = require('multer');
 const verifyRole = require('../middleware/verifyRole');
 const { verify } = require('crypto');
 const e = require('express');
+const { time } = require('console');
 
 
 const imagesDir = path.join(__dirname, 'uploads', 'images');
@@ -133,6 +134,47 @@ router.get('/location',verifyJWT, async (req, res) => {
     res.status(500).json({error: error.message});
   }
 })*/
+router.get('/promotions',verifyJWT, async(req,res)=>{
+  try{
+    const user_id = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const promotions = await prisma.promotion.findMany();
+    res.status(200).json(promotions);
+  }catch(error){
+    res.status(500).json({error: error.message});
+  }
+});
+router.post('/event/promote',verifyJWT, async(req,res)=>{
+  try{
+    const event_id = Number(req.body.eventId);
+    const timespan = Number(req.body.timespan);
+    const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
+    const user_id = await prisma.user.findFirstOrThrow({where: {Credentials_id: credentials.id},select:{id:true}});
+    const event = await prisma.event.findFirstOrThrow({where: {id: event_id}});
+    if(event.User_id !== user_id.id){
+      return res.status(401).json({error: "You are not the owner of this event!"});
+    }
+    const is_promoted = await prisma.event_promotion.findFirst({
+      where: {id: event_id}
+    });
+    if(is_promoted && is_promoted.time_end > new Date()){
+      return res.status(400).json({error: "This event is already promoted!"});
+    }else if(is_promoted && is_promoted.time_end < new Date()){
+      const updated = await prisma.event_promotion.update({
+        where: {id: event_id},
+        data: {time_start: new Date(), time_end: new Date(new Date().getTime() + timespan)}
+      });
+      return res.status(200).json(updated);
+    }
+    const promoted = await prisma.event_promotion.create({
+      where: {id: event_id},
+      data: {promoted: true}
+    });
+    res.status(200).json(promoted);
+  }catch(error){
+    res.status(500).json({error: error.message});
+  }
+});
+
 router.get('/myevents', verifyJWT, async (req, res) => {
   try {
     const credentials = await prisma.credentials.findFirstOrThrow({where: {login: req.username},select:{id:true}});
@@ -141,14 +183,32 @@ router.get('/myevents', verifyJWT, async (req, res) => {
       where: { User_id: user_id.id, status: { in: ['Attending', 'Interested'] } },
       select: {
         event_date: {
-          select: { date: true, Event_id: true }
+          select: {
+            date: true,
+            Event_id: true,
+            event: {
+              select: {
+                id: true,
+                name: true,
+                description: true,
+                city: { select: { name: true } },
+                state: { select: { name: true } },
+                country: { select: { name: true } },
+                ticket_cost: true,
+                event_image: { select: { image_path: true } },
+                tags: true,
+                ticket_cost: true,
+                status: true
+              }
+            }
+          }
         },
         status: true
       },
       orderBy: { event_date: { date: 'desc' } }
     });
-    console.log(saved_events);
-    const all_events = await prisma.event.findMany({
+    const all_events_user = await prisma.event.findMany({
+      where: { User_id: user_id.id },
       select: {
         id: true,
         User_id: true,
@@ -166,19 +226,8 @@ router.get('/myevents', verifyJWT, async (req, res) => {
         }
       }
     });
-    const user_events = all_events.filter(event => event.User_id === user_id.id);
-    const user_saved_events = saved_events.reduce((acc, curr) => {
-      const event = all_events.find(e => e.id === curr.event_date.Event_id);
-      if (event) {
-        existingEvent = acc.find(e => e.id === event.id);
-        if (!existingEvent) {
-          event.event_date.status = curr.status;
-          acc.push(event);
-        }
-      }
-      return acc;
-    }, []);
 
+    const user_events = all_events_user.concat(saved_events);
 
     const attendance = saved_events.reduce((acc, curr) => {
       const status = curr.status;
@@ -203,7 +252,7 @@ router.get('/myevents', verifyJWT, async (req, res) => {
       return acc;
     }, []);
     console.log(interested);
-    data = { user_events, user_saved_events, attendance, interested };
+    data = { user_events, attendance, interested };
     res.status(200).json(data);
   } catch (error) {
     res.status(500).json({ error: error.message });
