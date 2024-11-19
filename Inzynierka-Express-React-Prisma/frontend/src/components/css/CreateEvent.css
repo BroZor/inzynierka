@@ -153,8 +153,6 @@
   min-height: 120px;
 }
 
-
-
 .react-datepicker {
   font-family: 'Arial', sans-serif;
   width: auto;
@@ -179,6 +177,8 @@
   margin: 0;
   padding: 5px;
 }
+
+
 
 .datepicker-navigation {
   display: flex;

@@ -230,14 +230,14 @@ const parsedCityId = isNaN(parseInt(City_id)) ? null : parseInt(City_id);
         const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim(), 10)) : (typeof topics === 'string' ? topics.split(',').map(id => parseInt(id.trim(), 10)) : []);
         const parsedEventDates = Array.isArray(eventDates) ? 
 
-eventDates.map(date => {
-  const parsedDate = new Date(date); // Spróbuj przekonwertować datę
-  if (isNaN(parsedDate)) {
-      console.error(`Invalid date value: ${date}`);
-      return null; // Jeśli data jest niepoprawna, zwrócimy null
-  }
-  return parsedDate.toISOString(); // Konwertujemy poprawną datę na ISO
-}).filter(date => date !== null) : []; // Usuwamy null (niepoprawne daty)
+        eventDates.map(date => {
+          const parsedDate = new Date(date); // Spróbuj przekonwertować datę
+          if (isNaN(parsedDate)) {
+              console.error(`Invalid date value: ${date}`);
+              return null; // Jeśli data jest niepoprawna, zwrócimy null
+          }
+          return parsedDate.toISOString(); // Konwertujemy poprawną datę na ISO
+        }).filter(date => date !== null) : []; // Usuwamy null (niepoprawne daty)
 
         // Aktualizacja podstawowych informacji o wydarzeniu
         const updatedEvent = await prisma.event.update({
@@ -279,17 +279,16 @@ eventDates.map(date => {
             await Promise.allSettled(topicPromises);
         }
 
-        // Aktualizacja dat wydarzenia
-     /*   if (parsedEventDates && parsedEventDates.length > 0) {
-            await prisma.event_date.deleteMany({ where: { Event_id: parseInt(eventId) } });
-
+        // dodanie dat
+        if (parsedEventDates && parsedEventDates.length > 0) {
+          
             const datePromises = parsedEventDates.map(async (date) => {
                 await prisma.event_date.create({
                     data: { date: new Date(date), Event_id: parseInt(eventId) }
                 });
             });
             await Promise.allSettled(datePromises);
-        }*/
+        }
 
         // Usunięcie wybranych zdjęć
         if (imagesToDelete && imagesToDelete.length > 0) {

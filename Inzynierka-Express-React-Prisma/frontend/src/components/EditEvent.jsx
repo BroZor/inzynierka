@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axios from '../api/axios';
 
 import DatePicker from 'react-datepicker';
@@ -93,7 +93,7 @@ const EditEvent = () => {
     
     useEffect(() => {
         fetchEventData();
-    }, [eventId]);
+    }, []);
     
       
     const handleChange = (e) => {
@@ -107,14 +107,7 @@ const EditEvent = () => {
             [name]: '',  
         });
     };
-    const handleBlur = (e) => {
-        const { name, value } = e.target;
-        const formErrors = validateField(name, value);
-        setErrors({
-            ...errors,
-            ...formErrors,
-        });
-    };
+    
     const validateForm = () => {
         let formErrors = {};   
         if (!eventDetails.name || eventDetails.name.length < 5) {
@@ -152,7 +145,8 @@ const EditEvent = () => {
             formErrors.city = "Please select a city.";
         }
 
-        if (newEventDates.length === 0) {
+        if (newEventDates.length === 0 & (existingEventDates.length - datesToDelete.length === 0) ) {
+            
             formErrors.eventDates = "Please select at least one event date.";
         }
         const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg'];
@@ -450,7 +444,7 @@ const EditEvent = () => {
                     name="name"
                     value={eventDetails.name}
                     onChange={handleChange}
-                    onBlur={handleBlur} 
+                    
                 />
                 {errors.name && <p className="error-message">{errors.name}</p>}
 <fieldset>
@@ -496,7 +490,7 @@ const EditEvent = () => {
                     name="description"
                     value={eventDetails.description}
                     onChange={handleChange}
-                    onBlur={handleBlur} 
+                    
                 />
                 {errors.description && <p className="error-message">{errors.description}</p>}
 
@@ -516,7 +510,7 @@ const EditEvent = () => {
                     name="website"
                     value={eventDetails.website}
                     onChange={handleChange}
-                    onBlur={handleBlur} 
+                    
                 />
                 {errors.website && <p className="error-message">{errors.website}</p>}
 
@@ -527,7 +521,7 @@ const EditEvent = () => {
                     name="ticketCost"
                     value={eventDetails.ticketCost}
                     onChange={handleChange}
-                    onBlur={handleBlur} 
+                   
                 />
                 {errors.ticketCost && <p className="error-message">{errors.ticketCost}</p>}
 
