@@ -251,7 +251,8 @@ const MyEvents = () => {
             </div>
              </>
             ) : 
-            <div key={event.id} className="event-item" onClick={() => window.location.href = `/edit-event/${event.id}`}>
+            <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
+
                 <button
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}
                   className="promote-button"
