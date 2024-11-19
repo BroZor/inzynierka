@@ -303,9 +303,15 @@ const MyEvents = () => {
             </div>
           ))
         ) : (
-          <>
-            <p>No Events found</p>
-          </>
+          <div className="no-events-container">
+          <p>No Events found</p>
+          <button 
+            className="create-event-button"
+            onClick={() => navigate('/events')}
+          >
+            Create Event
+          </button>
+        </div>
         )}
       </div>
     </div>
