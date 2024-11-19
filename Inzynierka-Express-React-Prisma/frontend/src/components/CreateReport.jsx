@@ -68,8 +68,6 @@ const CreateReport = ({eventId, whatToReport}) => {
         </div>
       )}
     </div>
-    
-    
-      );
+    );
 };
 export default CreateReport;

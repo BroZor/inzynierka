@@ -154,11 +154,7 @@ const EventDetail = () => {
     const content = e.target.querySelector('textarea').value;
     e.target.querySelector('textarea').value = '';
     try {
-      await axiosPrivate.post("/event/addOpinion", {
-        eventId: id,
-        rating: rating,
-        description: content
-      });
+      await axiosPrivate.post("/event/addOpinion", { eventId: id, rating: rating, description: content });
       getOpinions();
     } catch (error) {
       console.error("Couldn't add comment: ", error);
