@@ -280,7 +280,7 @@ eventDates.map(date => {
         }
 
         // Aktualizacja dat wydarzenia
-        if (parsedEventDates && parsedEventDates.length > 0) {
+     /*   if (parsedEventDates && parsedEventDates.length > 0) {
             await prisma.event_date.deleteMany({ where: { Event_id: parseInt(eventId) } });
 
             const datePromises = parsedEventDates.map(async (date) => {
@@ -289,7 +289,7 @@ eventDates.map(date => {
                 });
             });
             await Promise.allSettled(datePromises);
-        }
+        }*/
 
         // Usunięcie wybranych zdjęć
         if (imagesToDelete && imagesToDelete.length > 0) {
