@@ -136,7 +136,7 @@ const MyEvents = () => {
 
   return (
     <div className="my-events">
-      <h1>My Events</h1>
+
       <div className="filter-container">
         <input
           type="text"
