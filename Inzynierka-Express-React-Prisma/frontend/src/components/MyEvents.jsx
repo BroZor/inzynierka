@@ -195,20 +195,7 @@ const MyEvents = () => {
           Interested
         </button>
      </div>
-      <div className="view-buttons">
-        <button 
-          className={`view-button ${view === 'grid' ? 'active' : ''}`} 
-          onClick={() => handleViewChange('grid')}
-        >
-          Grid View
-        </button>
-        <button 
-          className={`view-button ${view === 'list' ? 'active' : ''}`} 
-          onClick={() => handleViewChange('list')}
-        >
-          List View
-        </button>
-      </div>
+      
       <div className="filtered-events">
         {viewEvents && viewEvents.length > 0 ? (
           viewEvents.map((event) => (
@@ -265,7 +252,12 @@ const MyEvents = () => {
              </>
             ) : 
             <div key={event.id} className="event-item" onClick={() => window.location.href = `/edit-event/${event.id}`}>
-              <button onClick={(e)=>{ e.preventDefault(); e.stopPropagation(); handlePromotion(event.id);}}>Promote Event</button>
+                <button
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}
+                  className="promote-button"
+                >
+                  Promote Event
+                </button>
               <Link to={`/event/${event.id}`}>
                 <img 
                   src={event.event_image && event.event_image[0]?.image_path 
@@ -291,7 +283,7 @@ const MyEvents = () => {
                 ))}
               </div>
               {event.event_promotion[0]?.promotion ? (
-                <div>
+               <div className="promotion-container">
                   <p>Promotion: {event.event_promotion[0]?.promotion.name}</p>
                   <p>Cost: ${event.event_promotion[0]?.promotion.cost}</p>
                   <p>Time End: {new Date(event.event_promotion[0]?.time_end).toLocaleDateString()}</p>
