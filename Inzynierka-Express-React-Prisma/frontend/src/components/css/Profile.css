@@ -153,7 +153,32 @@
 .profile-option.selected {
   border-color: #ff4081;
 }
+.profile-edit select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #444;
+  border-radius: 4px;
+  font-size: 14px;
+  background: #555;
+  color: #f0f0f0;
+  transition: background-color 0.3s, transform 0.3s;
+}
 
+
+
+
+.profile-edit select option {
+  background: #333;
+  color: #f0f0f0;
+}
+
+
+
+.profile-edit select:disabled {
+  background: #333;
+  cursor: not-allowed;
+}
 
 @media (max-width: 480px) {
   .profile-container {
