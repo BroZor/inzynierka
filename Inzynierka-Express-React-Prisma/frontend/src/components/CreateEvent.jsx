@@ -286,7 +286,11 @@ const CreateEvent = () => {
                 formData.append('images', file);
             });
         }
-
+        console.log("=== FormData przed wysłaniem ===");
+        for (const [key, value] of formData.entries()) {
+            console.log(`${key}:`, value);
+        }
+        console.log("=== Koniec FormData ===");
         try {
             const response = await axiosPrivate.post('/addevent', formData, {
                 headers: {
