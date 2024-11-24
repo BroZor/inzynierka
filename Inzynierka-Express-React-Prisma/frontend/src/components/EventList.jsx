@@ -185,7 +185,6 @@ const EventList = () => {
   }
 
 
-  //To wszystko github copilot...
   const handleChangeCountry = (e) => {
     const newCountry = e.target.value;
     setSelectedCountry(newCountry);
@@ -391,7 +390,7 @@ const EventList = () => {
                   <input
                     onChange={handleCategoryChange}
                     type="checkbox"
-                    id={category.id}
+                    id={`category-${category.id}`}
                     name={category.name}
                     value={category.id}
                   />
@@ -409,7 +408,7 @@ const EventList = () => {
                   <input
                     onChange={handleTopicChange}
                     type="checkbox"
-                    id={topic.id}
+                    id={`topic-${topic.id}`}
                     name={topic.name}
                     value={topic.id}
                   />
