@@ -23,7 +23,19 @@
   border-radius: 12px;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
-
+#event-detail-delete-comment {
+    margin-left: auto; 
+    border-radius: 8px;
+    background: none;
+    margin-bottom: 10px;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    font-size: 14px;
+    color: #ffffff;
+    background-color: #8f0349f1;
+    transition: color 0.3s ease;
+  }
 .event-detail-image {
   width: 100%;
   height: auto;

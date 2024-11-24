@@ -336,9 +336,10 @@ const EventDetail = () => {
         <p>Attend in event to write a review!</p>
       )}
       {userOpinion && (
-        <div className='event-detail-user-comment'>
+        <div className='event-detail-comments-wrapper'>
+          <div className='event-detail-comment'>
           <h3>Your Review:</h3>
-          <button className="event-detail-delete-comment" onClick={handleDeleteComment}>Delete Comment</button>
+          
           <Rating
             name='half-rating-read'
             value={userOpinion.rating}
@@ -348,6 +349,8 @@ const EventDetail = () => {
           {userOpinion.description !== '' &&
             <p className='event-detail-comment-content'>{userOpinion.description}</p>
           }
+          <button id="event-detail-delete-comment" onClick={handleDeleteComment}>Delete</button>
+        </div>
         </div>
       )}
       <div className='event-detail-comments'>
