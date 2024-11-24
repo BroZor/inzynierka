@@ -73,7 +73,7 @@ const EditEvent = () => {
             setExistingEventDates(
                 eventData.event_date.map(date => ({
                     id: date.id,
-                    date: toLocalDate(new Date(date.date))
+                    date: new Date(date.date)
                 }))
             );
             setImagePreviews(
