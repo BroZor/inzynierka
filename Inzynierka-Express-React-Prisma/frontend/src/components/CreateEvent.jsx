@@ -180,7 +180,7 @@ const CreateEvent = () => {
     useEffect(() => {
         const getCountries = async () => {
             try {
-                const res = await axios.get('http://localhost:3000/countries');
+                const res = await axios.get('/countries');
                 setCountries(res.data);
             } catch (error) {
                 console.error("Couldn't get countries: ", error);
@@ -194,7 +194,7 @@ const CreateEvent = () => {
         if (eventDetails.country) {
             const getStates = async () => {
                 try {
-                    const res = await axios.get('http://localhost:3000/states', {
+                    const res = await axios.get('/states', {
                         params: { country: eventDetails.country }
                     });
                     setStates(res.data);
@@ -211,7 +211,7 @@ const CreateEvent = () => {
         if (eventDetails.state) {
             const getCities = async () => {
                 try {
-                    const res = await axios.get('http://localhost:3000/cities', {
+                    const res = await axios.get('/cities', {
                         params: { state: eventDetails.state }
                     });
                     setCities(res.data);
