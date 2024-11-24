@@ -20,7 +20,7 @@ async function sendMail(foundCredentials, subject, text) {
     from: process.env.EMAIL_USER,
     to: foundCredentials.email,
     subject: subject || 'Default Subject',
-    text: text || `Click on the link to reset your password: ${resetLink}`,
+    text: text || `Default text for email`,
   };
   try {
     console.log(`Sending email to: ${foundCredentials.email}`);
