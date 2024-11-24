@@ -173,6 +173,8 @@ const deactivateAccount = async (req, res) => {
             where: { id: foundUser.id },
             data: { status: "Deactivated" },
         });
+        sendMail(foundCredentials, 'Deactivated account - Happening Platform', `Your account has been deactivated. If you did not request this, please contact support.`);
+
         return res.status(200).json({
             message: 'Account has been deactivated',
         });
@@ -211,7 +213,7 @@ const forgotPassword = async (req, res) => {
 
     const resetLink = `http://localhost:5173/reset-password/${resetToken}`;
 
-    sendMail(foundCredentials, resetLink, 'Reset Password - Happening Platform', `Click on the link to reset your password: ${resetLink}`);
+    sendMail(foundCredentials, 'Reset Password - Happening Platform', `Click on the link to reset your password: ${resetLink}`);
 
     console.log(`Reset Token: ${resetToken}`);
     console.log(`Reset Link: ${resetLink}`);

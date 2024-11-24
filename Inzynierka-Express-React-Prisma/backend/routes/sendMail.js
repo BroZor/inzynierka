@@ -1,6 +1,6 @@
 const nodemailer = require('nodemailer');
 
-async function sendMail(foundCredentials, resetLink, subject, text) {
+async function sendMail(foundCredentials, subject, text) {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     console.error('Email credentials are not set. Skipping email sending.');
     return;
