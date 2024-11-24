@@ -45,7 +45,7 @@ const handleLogin = async (req, res) => {
         const match = await bcrypt.compare(pwd, foundCredentials.password);
 
         if (foundUser.status === "deactivated") {return res.status(403).json({ message: 'This account has been deactivated' }); }
-
+        if (foundUser.status === "blocked") {return res.status(403).json({ message: 'This account has been blocked. Please contact support' }); }
         if (match) {
             console.log("hasla takie same");
             //start JWT utworzenie Json Web Token na backendzie

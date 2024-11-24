@@ -23,27 +23,26 @@ const { time } = require('console');
 
 
 const imagesDir = path.join(__dirname, 'uploads', 'images');
-// Tworzenie folderu, jeśli nie istnieje
 if (!fs.existsSync(imagesDir)) {
   fs.mkdirSync(imagesDir, { recursive: true });
 }
 
-// Konfiguracja Multera
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, imagesDir);  // Zapisujemy pliki w folderze uploads/images
+    cb(null, imagesDir);  
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const extension = path.extname(file.originalname);  // Zwraca np. .jpg
-    cb(null, uniqueSuffix + extension);  // Generowanie unikalnej nazwy pliku
+    const extension = path.extname(file.originalname);  
+    cb(null, uniqueSuffix + extension);  
   }
 });
 
 // Middleware do uploadu
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 },  // Limit pliku: 5MB
+  limits: { fileSize: 5 * 1024 * 1024 }, 
   fileFilter: (req, file, cb) => {
     const allowedFileTypes = /jpeg|jpg|png|gif/;
     const extname = allowedFileTypes.test(path.extname(file.originalname).toLowerCase());
@@ -62,10 +61,9 @@ router.post('/upload', upload.single('image'), (req, res) => {
       return res.status(400).send('No file uploaded');
   }
 
-  // Sprawdzamy, czy plik został zapisany
+
   console.log('Uploaded file:', req.file);
 
-  // Jeśli plik jest zapisany, odpowiedź serwera
   res.send(`File uploaded successfully: ${req.file.filename}`);
 });
 
@@ -103,7 +101,7 @@ router.get('/editevent/:eventId', verifyJWT,getEventForEdit);
 router.get('/categories', getCategories);
 router.get('/topics', getTopics);
 
-
+/*
 router.get('/users',verifyJWT, async (req, res) => { 
     try {
       const users = await prisma.user.findMany();
@@ -111,7 +109,7 @@ router.get('/users',verifyJWT, async (req, res) => {
     } catch (error) {
       res.status(500).json({ error: 'Could not fetch users' });
     }
-});
+});*/
 
 
 
@@ -231,7 +229,7 @@ router.get('/myevents', verifyJWT, async (req, res) => {
 });
 
 
-router.post('/event/save', async (req, res) => {
+router.post('/event/save',verifyJWT, async (req, res) => {
   try {
     const event_id = Number(req.body.event_id);
     const user_id = Number(req.body.user_id);
@@ -357,24 +355,6 @@ router.get('/event/interested', verifyJWT, getUserInterested);
 router.patch("/event/update/interested",verifyJWT, updateInterested);
 
 router.patch("/event/update/attending",verifyJWT, updateAttending);
-
-
-
-
-
-
-//UWAGA UWAGA
-//Promise.all() jest dobre gdy potrzebujemy wszystkich promises spełnionych! (Wszystko albo nic)
-
-//ale Promise.all() jest ryzykowne!!!! (realizacja wielu Promises po kolei np. w pętli) 
-//<-- jeżeli któraś promise wywali błąd,
-//to wszystkie następne zostaną całkowicie pominięte i niezarejestrowane!!
-//brak results oraz możliwości dostosowania kodu do wyłapania reszty promises
-
-//
-//Promise.allSettled() zawsze wykona te promises, które może,
-//a dla każdej, która jest błędna wyłapie błąd. 
-//Czyli nie pociągnie za sobą reszty promises, jeśli jedna będzie błędna. Wykona je.
 
 
 // Trasa do pobierania użytkowników
