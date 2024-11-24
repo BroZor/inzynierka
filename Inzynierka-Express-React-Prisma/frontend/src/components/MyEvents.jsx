@@ -136,21 +136,7 @@ const MyEvents = () => {
 
   return (
     <div className="my-events">
-
-      <div className="filter-container">
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Search events..."
-          onChange={(e) => {
-            const searchValue = e.target.value.toLowerCase();
-            const filtered = events.filter(event => 
-              event.title.toLowerCase().includes(searchValue)
-            );
-            setEvents(filtered);
-          }}
-        />
-      </div>
+      
       <div className="view-buttons">
         <button 
           id="view-button-all" 
