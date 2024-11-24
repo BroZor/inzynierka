@@ -108,10 +108,12 @@ const createEvent = async (req, res) => {
     */  
       const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
       const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
+
       const parsedEventDates = Array.isArray(eventDates) 
   ? eventDates.map(date => new Date(date)) 
   : eventDates ? [new Date(eventDates)] : []; 
     console.log("Parsed dates",parsedEventDates);
+
       const status = "active";
       const newEvent = await prisma.event.create({
         data: {
@@ -231,16 +233,11 @@ const parsedCityId = isNaN(parseInt(City_id)) ? null : parseInt(City_id);
        // Poprawka dla parsedCategories i parsedTopics
         const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id.trim(), 10)) : (typeof categories === 'string' ? categories.split(',').map(id => parseInt(id.trim(), 10)) : []);
         const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id.trim(), 10)) : (typeof topics === 'string' ? topics.split(',').map(id => parseInt(id.trim(), 10)) : []);
-        const parsedEventDates = Array.isArray(eventDates) ? 
-
-        eventDates.map(date => {
-          const parsedDate = new Date(date); // Spróbuj przekonwertować datę
-          if (isNaN(parsedDate)) {
-              console.error(`Invalid date value: ${date}`);
-              return null; // Jeśli data jest niepoprawna, zwrócimy null
-          }
-          return parsedDate.toISOString(); // Konwertujemy poprawną datę na ISO
-        }).filter(date => date !== null) : []; // Usuwamy null (niepoprawne daty)
+        
+        const parsedEventDates = Array.isArray(eventDates) 
+        ? eventDates.map(date => new Date(date)) 
+        : eventDates ? [new Date(eventDates)] : []; 
+          console.log("Parsed dates",parsedEventDates);
 
         // Aktualizacja podstawowych informacji o wydarzeniu
         const updatedEvent = await prisma.event.update({
