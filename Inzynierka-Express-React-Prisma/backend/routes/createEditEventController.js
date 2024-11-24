@@ -108,9 +108,10 @@ const createEvent = async (req, res) => {
     */  
       const parsedCategories = Array.isArray(categories) ? categories.map(id => parseInt(id, 10)) : [];
       const parsedTopics = Array.isArray(topics) ? topics.map(id => parseInt(id, 10)) : [];
-      const parsedEventDates = Array.isArray(eventDates) ? eventDates.map(date => new Date(date)) : [];
-
-      
+      const parsedEventDates = Array.isArray(eventDates) 
+  ? eventDates.map(date => new Date(date)) 
+  : eventDates ? [new Date(eventDates)] : []; 
+    console.log("Parsed dates",parsedEventDates);
       const status = "active";
       const newEvent = await prisma.event.create({
         data: {
