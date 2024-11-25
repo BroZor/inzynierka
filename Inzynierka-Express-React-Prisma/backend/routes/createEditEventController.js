@@ -730,7 +730,8 @@ const filterEvents = async (req, res) => {
         free_condition,
         date_condition,
         location_condition
-      ]
+      ],
+      status: { }
       },
       select: {
       id: true,
@@ -751,9 +752,10 @@ const filterEvents = async (req, res) => {
     
     let filtered_events = [];
     let topic_events = []
+    let category_events = []
     let category_topic_events = []
     if(categoryId[0]){
-      category_topic_events = await prisma.event_category.findMany({
+      category_events = await prisma.event_category.findMany({
         where:{ Category_id: {in: categoryId} },
         select:{ Event_id: true }
       })
@@ -763,15 +765,10 @@ const filterEvents = async (req, res) => {
         where:{ Topic_id: {in:topicId} },
         select:{ Event_id:true }
       })
-      if(category_topic_events.length > 0 || (categoryId || topicId)){
-        const topic_events_ids = topic_events.map(element=>element.Event_id);
-        category_topic_events = category_topic_events.filter(element=>topic_events_ids.includes(element.Event_id))
-      }
-      else {
-        category_topic_events = topic_events;
-      }
     }
-    if(category_topic_events.length > 0 || (categoryId[0] || topicId[0])){
+    
+    if(category_events[0] || topic_events[0]){
+      category_topic_events = category_events.concat(topic_events);
       category_topic_events = category_topic_events.map(element=>element.Event_id);
       filtered_events = search_events.filter(element=>category_topic_events.includes(element.id));
     }

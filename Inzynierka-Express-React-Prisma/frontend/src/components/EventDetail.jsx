@@ -182,11 +182,13 @@ const EventDetail = () => {
               <>
                 <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}>Promote Event</button>
                 {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion} /> : null}
+                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/edit-event/${event.id}`}}>Edit</button>
               </>
               ) : <><p>Promotion Ends: {new Date(event.event_promotion[0].time_end).toLocaleDateString()}</p></>
             ) : <>
                   <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}>Promote Event</button>
                   {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion} /> : null}
+                  <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/edit-event/${event.id}`}}>Edit</button>
                 </>
           ) : 
           <CreateReport eventId={event.id} whatToReport="Event" />
@@ -202,6 +204,11 @@ const EventDetail = () => {
           <p className="event-detail-city">City: {event.city?.name}</p>
           <p className="event-detail-description">{event.description}</p>
         </div>
+        {event.status.toUpperCase() !=="ACTIVE" ? (
+          <div className="event-detail-right">
+            <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p>
+          </div>
+        ) : (<>
         <div className="event-detail-right">
           {/* <p className="event-detail-status">Status: <span className={`event-status ${event.status.toLowerCase()}`}>{event.status}</span></p> */}
           <p className="event-detail-tags">Tags: {event.tags}</p>
@@ -237,7 +244,10 @@ const EventDetail = () => {
             /></p>
           </div>
         </div>
+        </>)}
+        
       </div>
+      
       <div className='event-detail-dates'>
         {/* <h3>Event Dates:</h3> */}
         {event.event_date.map((eventDate) => (

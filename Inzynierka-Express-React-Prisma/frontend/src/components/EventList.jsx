@@ -488,12 +488,14 @@ const EventList = () => {
               precision={0.5}
               readOnly
             />
-            <div>
-              {event.tags?.split(',').map((tag, index) => (
-                <span key={index} className="event-tag">{tag}</span>
-              ))}
-            </div>
-            {event.status.toUpperCase() === "cancelled" ? (
+            {event.tags !== "" && (
+              <div>
+                {event.tags?.split(',').map((tag, index) => (
+                  <span key={index} className="event-tag">{tag}</span>
+                ))}
+              </div>
+            )}
+            {event.status.toUpperCase() === "CANCELLED" ? (
               <p className="event-status">Cancelled</p>
             ) : (
               <>

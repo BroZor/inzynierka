@@ -211,29 +211,38 @@ const MyEvents = () => {
                   <span key={index} className="event-tag">{tag}</span>
                 ))}
               </div>
-              <div className='event-actions'>
+              {event.event_date.event.status.toUpperCase() === "ACTIVE" ? (
+                <>
+                <div className='event-actions'>
 
-                  <button
-                    className={`event-button ${interested.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested" ? 'active' : ''}`}
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.event_date?.Event_id); }}
-                  > 
-                  
-                    {interested.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested" ? 
-                      <i className="fas fa-heart"></i> : 
-                      <i className="far fa-heart"></i>
-                    }
-                  </button>
+                <button
+                  className={`event-button ${interested.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested" ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInterested(event.event_date?.Event_id); }}
+                > 
 
-                  <button
-                    className={`event-button ${attending.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending" ? 'active' : ''}`}
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.event_date?.Event_id); }}
-                  >
-                    {attending.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending" ? 
-                      <i className="fas fa-user-check"></i> : 
-                      <i className="far fa-user"></i>
-                    }
-                  </button>
+                  {interested.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Interested" ? 
+                    <i className="fas fa-heart"></i> : 
+                    <i className="far fa-heart"></i>
+                  }
+                </button>
+
+                <button
+                  className={`event-button ${attending.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending" ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAttending(event.event_date?.Event_id); }}
+                >
+                  {attending.find((e) => e.event_date.date === event.event_date?.date && e.event_date.Event_id === event.event_date?.Event_id)?.status === "Attending" ? 
+                    <i className="fas fa-user-check"></i> : 
+                    <i className="far fa-user"></i>
+                  }
+                </button>
                 </div>
+                </>
+                ):(
+                <>
+                  <p className='event-status'>{event.event_date.event.status}</p>
+                </>
+              )}
+              
             </div>
              </>
             ) : 
