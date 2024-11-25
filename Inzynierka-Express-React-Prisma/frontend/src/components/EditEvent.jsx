@@ -340,7 +340,7 @@ const EditEvent = () => {
     
             setEventDetails(prevDetails => ({
                 ...prevDetails,
-                status: 'Cancelled'
+                status: 'cancelled'
             }));
     
             alert('Event has been cancelled successfully.');

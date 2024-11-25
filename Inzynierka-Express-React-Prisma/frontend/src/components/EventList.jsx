@@ -47,6 +47,8 @@ const EventList = () => {
     }
   };
 
+  
+
   const setUniques = () => {
     let yup = [...new Map(events.map(event => [event.city?.name, event.city?.state?.name]).map(item => [item[0], item])).values()];
     let yup2 = [...new Map(events.map(event => [event.state?.name, event.state?.country?.name]).map(item => [item[0], item])).values()];
@@ -121,7 +123,7 @@ const EventList = () => {
 
   const update = async (_statusNew,_statusPrev,id,whatToUpdate) =>{
     const date = events.find((e)=>e.id === id).event_date[0]?.date;
-    console.log("data tego gonwa: ", date)
+   
     if (date != undefined) {
       const res = await axiosPrivate.patch("/event/update/" + whatToUpdate, {
         statusNew: _statusNew,
@@ -465,7 +467,6 @@ const EventList = () => {
 
 
       </div>
-
       <div className="filtered-events">
         {viewEvents.map((event) => (
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
@@ -492,7 +493,7 @@ const EventList = () => {
                 <span key={index} className="event-tag">{tag}</span>
               ))}
             </div>
-            {event.status.toUpperCase() === "CANCELLED" ? (
+            {event.status.toUpperCase() === "cancelled" ? (
               <p className="event-status">Cancelled</p>
             ) : (
               <>

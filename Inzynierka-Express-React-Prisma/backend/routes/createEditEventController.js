@@ -469,7 +469,7 @@ const cancelEvent = async (req, res) => {
         // 2. Aktualizacja statusu wydarzenia na "Cancelled"
         const updatedEvent = await prisma.event.update({
             where: { id: parseInt(eventId) },
-            data: { status: 'CANCELLED' }
+            data: { status: 'cancelled' }
         });
 
         console.log(`Event with ID ${eventId} has been cancelled by user with ID ${userId}`);
