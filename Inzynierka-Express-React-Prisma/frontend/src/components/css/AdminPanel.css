@@ -68,3 +68,85 @@
   margin: 5px 0; /* Adjusted margin */
   color: #ff80ab;
 }
+/* Styl dla sekcji legendy */
+.admin-legend {
+  background-color: #1e1e1e; /* Ciemne tło, aby pasowało do panelu */
+  padding: 20px; /* Wygodny odstęp wewnętrzny */
+  border-radius: 8px; /* Zaokrąglone rogi */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); /* Delikatny cień */
+  margin: 20px auto; /* Margines, aby oddzielić sekcję od reszty */
+  text-align: left; /* Wyrównanie tekstu do lewej */
+  width: 70%; /* Szerokość sekcji legendy */
+  max-width: 800px; /* Maksymalna szerokość */
+  color: #d3a4e4; /* Jasny kolor tekstu */
+}
+
+.admin-legend h3 {
+  font-size: 1.8rem; /* Wielkość nagłówka */
+  margin-bottom: 15px; /* Odstęp poniżej nagłówka */
+  color: #d3a4e4; /* Kolor nagłówka */
+  text-align: center; /* Wyśrodkowanie nagłówka */
+}
+
+/* Usunięcie kropek w liście */
+.admin-legend ul {
+  color: #ff80ab; 
+  list-style-type: none; /* Usunięcie standardowych kropek listy */
+  padding: 0;
+  margin: 0;
+}
+
+.admin-legend li {
+  display: flex; /* Wyświetlanie w formie elastycznej */
+  align-items: center; /* Wyrównanie elementów w pionie */
+  margin-bottom: 10px; /* Odstęp między elementami listy */
+}
+
+/* Styl przycisków w legendzie */
+.legend-button {
+  padding: 8px 15px; /* Zwiększony padding dla lepszej widoczności */
+  margin-right: 10px; /* Odstęp między przyciskiem a opisem */
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  cursor: default; /* Kursor wskazujący na brak interakcji */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Lekki cień */
+  transition: background-color 0.3s ease;
+}
+
+/* Kolory przycisków */
+.legend-button.resolve {
+  background-color: #4CAF50; /* Zielony kolor dla resolved */
+  color: white;
+}
+
+.legend-button.resolve:hover {
+  background-color: #45a049; /* Mroczniejszy zielony przy hover */
+}
+
+.legend-button.dismiss {
+  background-color: #f44336; /* Czerwony kolor dla dismissed */
+  color: white;
+}
+
+.legend-button.dismiss:hover {
+  background-color: #e53935; /* Mroczniejszy czerwony przy hover */
+}
+
+.legend-button.block {
+  background-color: #4CAF50; /* Zielony kolor dla resolved */
+  color: white;
+}
+
+.legend-button.block:hover {
+  background-color: #45a049; /* Mroczniejszy pomarańczowy przy hover */
+}
+
+.legend-button.unblock {
+  background-color: #f44336; /* Czerwony kolor dla dismissed */
+  color: white;
+}
+
+.legend-button.unblock:hover {
+  background-color: #e53935; /* Mroczniejszy niebieski przy hover */
+}
