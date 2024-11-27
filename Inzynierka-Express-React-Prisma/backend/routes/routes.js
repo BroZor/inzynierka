@@ -461,7 +461,7 @@ router.put('/admin/users/:id/block', verifyJWT, verifyRole('admin'), async (req,
     const user = await prisma.user.update({
       where: { id: Number(id) },
       data: {
-        status: 'BLOCK', 
+        status: 'blocked', 
       },
     });
     return res.json(user);
@@ -479,7 +479,7 @@ router.put('/admin/users/:id/unblock', verifyJWT, verifyRole('admin'), async (re
     const user = await prisma.user.update({
       where: { id: Number(id) },
       data: {
-        status: 'ACTIVE', 
+        status: 'active', 
       },
     });
     return res.json(user);

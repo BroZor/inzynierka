@@ -3,7 +3,7 @@ import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import './css/AdminUsers.css';
 
 const formatStatus = (status) => {
-  return status.toUpperCase();  // Konwertowanie statusu na wielkie litery
+  return status.charAt(0).toUpperCase() + status.slice(1);  
 };
 
 const AdminUsers = () => {
@@ -36,17 +36,17 @@ const AdminUsers = () => {
     setFilteredUsers(results);
   }, [searchQuery, users]);
 
-  // Funkcja zmieniająca status użytkownika (blokuj/odblokuj)
+  // Obsługa blokowania/odblokowania użytkownika
   const handleToggleBan = async (userId, currentStatus) => {
     if (!userId) {
       console.error('Nieprawidłowy identyfikator użytkownika');
       return;
     }
 
-    const action = currentStatus === 'ACTIVE' ? 'block' : 'unblock';  // Upewnienie się, że status jest w formacie wielkimi literami
+    const action = currentStatus === 'active' ? 'block' : 'unblock';  
     if (window.confirm(`Are you sure you want to ${action} this user?`)) {
       try {
-        if (currentStatus === 'ACTIVE') {
+        if (currentStatus === 'active') {
           await axiosPrivate.put(`/admin/users/${userId}/block`);
         } else {
           await axiosPrivate.put(`/admin/users/${userId}/unblock`);
@@ -55,7 +55,7 @@ const AdminUsers = () => {
         // Aktualizacja stanu lokalnego
         const updatedUsers = users.map(user =>
           user.id === userId
-            ? { ...user, status: currentStatus === 'ACTIVE' ? 'BLOCK' : 'ACTIVE' }
+            ? { ...user, status: currentStatus === 'active' ? 'blocked' : 'active' }
             : user
         );
         setUsers(updatedUsers);
@@ -88,10 +88,10 @@ const AdminUsers = () => {
               <span>{user.name}</span>  <span>{formatStatus(user.status)}</span>
               <button
                 onClick={() => handleToggleBan(user.id, user.status)}
-                className={`toggle-button ${user.status === 'ACTIVE' ? 'ban' : 'unban'}`}
-                disabled={user.role === 'admin'} // Zablokuj możliwość edycji dla admina
+                className={`toggle-button ${user.status === 'active' ? 'ban' : 'unban'}`}
+                disabled={user.role === 'admin'}
               >
-                {user.status === 'ACTIVE' ? 'Block' : 'Unblock'}
+                {user.status === 'active' ? 'Block' : 'Unblock'}
               </button>
             </li>
           ))}
@@ -104,4 +104,3 @@ const AdminUsers = () => {
 };
 
 export default AdminUsers;
-
