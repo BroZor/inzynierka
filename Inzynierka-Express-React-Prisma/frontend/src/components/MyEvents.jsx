@@ -8,6 +8,7 @@ import { Rating } from '@mui/material';
 import PromoteEvent from './PromoteEvent';
 
 const MyEvents = () => {
+  const BASE_URL = import.meta.env.VITE_API_URL;
   const navigate = useNavigate(); 
   const axiosPrivate = useAxiosPrivate();
   const [events, setEvents] = useState([]);
@@ -29,7 +30,7 @@ const MyEvents = () => {
 
   const getEvents = async () => {
     try {
-      const res = axiosPrivate.get('http://localhost:3000/myevents').then((res) => {
+      const res = axiosPrivate.get('/myevents').then((res) => {
         console.log(res.data);
         setEvents(res.data.user_events);
         setViewEvents(res.data.user_events);
@@ -192,7 +193,7 @@ const MyEvents = () => {
               <Link to={`/event/${event.event_date.event.id}`}>
                 <img 
                   src={event.event_date.event.event_image && event.event_date.event.event_image[0]?.image_path 
-                    ? "http://localhost:3000" + event.event_date.event.event_image[0]?.image_path 
+                    ? `${BASE_URL}` + event.event_date.event.event_image[0]?.image_path 
                     : '/event-default.png'} 
                   alt={event.event_date.event.name} 
                   className="event-image" 
@@ -257,7 +258,7 @@ const MyEvents = () => {
               <Link to={`/event/${event.id}`}>
                 <img 
                   src={event.event_image && event.event_image[0]?.image_path 
-                    ? "http://localhost:3000" + event.event_image[0]?.image_path 
+                    ? `${BASE_URL}` + event.event_image[0]?.image_path 
                     : '/event-default.png'} 
                   alt={event.name} 
                   className="event-image" 

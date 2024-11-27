@@ -57,7 +57,7 @@ const availablePictures = [
   useEffect(() => {
     const getCountries = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/countries');
+        const res = await axios.get('countries');
         setCountries(res.data);
       } catch (error) {
         console.error("Couldn't get countries: ", error);
@@ -71,7 +71,7 @@ const availablePictures = [
     const getStates = async () => {
       if (selectedCountry) {
         try {
-          const res = await axios.get('http://localhost:3000/states', {
+          const res = await axios.get('/states', {
             params: { country: selectedCountry },
           });
           setStates(res.data);
@@ -88,7 +88,7 @@ const availablePictures = [
     const getCities = async () => {
       if (selectedState) {
         try {
-          const res = await axios.get('http://localhost:3000/cities', {
+          const res = await axios.get('/cities', {
             params: { state: selectedState },
           });
           setCities(res.data);

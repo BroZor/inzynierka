@@ -9,6 +9,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import PromoteEvent from './PromoteEvent';
 
 const EventDetail = () => {
+  const BASE_URL = import.meta.env.VITE_API_URL;
   const { id } = useParams();
   const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
@@ -194,7 +195,7 @@ const EventDetail = () => {
           <CreateReport eventId={event.id} whatToReport="Event" />
           }
           <img src={event.event_image && event.event_image[0]?.image_path
-            ? "http://localhost:3000" + event.event_image[0]?.image_path
+            ? `${BASE_URL}`+ event.event_image[0]?.image_path
             : '/event-default.png'}
             alt={event.name}
             className="event-detail-image"

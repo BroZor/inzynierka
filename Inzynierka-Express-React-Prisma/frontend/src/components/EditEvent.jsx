@@ -8,6 +8,7 @@ import './css/CreateEvent.css';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import { useNavigate } from 'react-router-dom';
 const EditEvent = () => {
+    const BASE_URL = import.meta.env.VITE_API_URL;
     const { eventId } = useParams();
     const [countries, setCountries] = useState([]);
     const [states, setStates] = useState([]);
@@ -77,7 +78,7 @@ const EditEvent = () => {
                 }))
             );
             setImagePreviews(
-                eventData.event_image ? eventData.event_image.map(img => `http://localhost:3000${img.image_path}`) : []
+                eventData.event_image ? eventData.event_image.map(img => `${BASE_URL}${img.image_path}`) : []
             );
         } catch (error) {
             console.error('Failed to fetch event data', error);

@@ -474,7 +474,7 @@ const EventList = () => {
             <Link to={`/event/${event.id}`}>
               <img
                 src={event.event_image && event.event_image[0]?.image_path
-                  ? "http://localhost:3000" + event.event_image[0]?.image_path
+                  ? `${BASE_URL}` + event.event_image[0]?.image_path
                   : '/event-default.png'}
                 alt={event.name}
                 className="event-image"
