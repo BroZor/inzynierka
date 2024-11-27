@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import useAxiosPrivate from '../hooks/useAxiosPrivate'; 
@@ -48,10 +49,26 @@ const AdminPanel = () => {
           <p><strong>Reported Opinions:</strong> {opinionReportCount}</p>
         </div>
         
+        <div className="admin-legend">
+          <h3>Button Legend</h3>
+          <ul>
+            <li>
+              <button className="legend-button resolve">RESOLVE</button> - Mark the report as resolved and block the associated content.
+            </li>
+            <li>
+              <button className="legend-button dismiss">DISMISS</button> - Dismiss the report and keep the content active.
+            </li>
+            <li>
+      <button className="legend-button block">BLOCK</button> - Block the associated event or opinion.
+    </li>
+    <li>
+      <button className="legend-button unblock">UNBLOCK</button> - Unblock the associated event or opinion.
+    </li>
+          </ul>
+        </div>
         <Outlet />
       </main>
     </div>
   );
 };
-
 export default AdminPanel;

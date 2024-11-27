@@ -362,6 +362,77 @@ router.patch("/event/update/interested",verifyJWT, updateInterested);
 router.patch("/event/update/attending",verifyJWT, updateAttending);
 
 
+
+
+
+
+router.get("/admin/getevent/:id",verifyJWT, verifyRole("admin"), async (req, res) => {
+  try{
+    const eventId = Number(req.params.id);
+    console.log(req.params.id)
+
+    const allDates = await prisma.event_date.findMany({
+      where: { Event_id: eventId },
+      select: { id: true }
+    });
+    const event = await prisma.event.findFirst({
+      where: { id: eventId },
+      include: {
+      event_date: {
+        select: { date: true, id: true },
+        orderBy: { date: 'asc' }
+      },
+      event_image: { select: { image_path: true } },
+      city: { select: { name: true } },
+      state: { select: { name: true } },
+      country: { select: { name: true } },
+      event_category: { select :{category: {select: {name: true}}}},
+      event_topic: { select: {topic: {select: {name: true}}}},
+      user: { select: { name: true }}
+      }
+    });
+    const averageRating = await prisma.opinion.aggregate({
+      where: { Event_id: eventId },
+      _avg: { rating: true }
+    });
+    const averageRatingValue = averageRating._avg.rating;
+    event.averageRating = averageRatingValue;
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+    const attendanceForDateCount = await prisma.saved_event.groupBy({
+      by: ['Event_Dates_id', 'status'],
+      where: { Event_Dates_id: { in: allDates.map(date => date.id) } },
+      _count: { status: true }
+    });
+    const attendanceForDate = attendanceForDateCount.map(curr => ({
+      event_dates_id: curr.Event_Dates_id,
+      status: curr.status,
+      _count: curr._count.status
+    }));
+    event.attendanceForDate = attendanceForDate;
+    console.log(attendanceForDate);
+    console.log(attendanceForDateCount);
+    const attendance = await prisma.saved_event.groupBy({
+      by: ['status'],
+      where: { Event_Dates_id: { in: allDates.map(date=>date.id)} },
+      _count: {
+        status: true
+      }
+    });
+    const attendanceSummary = attendance.reduce((acc, curr) => {
+      acc[curr.status] = curr._count.status;
+      return acc;
+    }, {});
+    event.attendance = attendanceSummary;
+
+    res.status(200).json({ event });
+  }catch(error){
+    console.log(error);
+    res.status(500).json({error: "Something went wrong!"});
+  }
+});
+
 // Trasa do pobierania użytkowników
 router.get('/admin/users', verifyJWT, verifyRole("admin"), async (req, res) => {
   try {
@@ -390,7 +461,7 @@ router.put('/admin/users/:id/block', verifyJWT, verifyRole('admin'), async (req,
     const user = await prisma.user.update({
       where: { id: Number(id) },
       data: {
-        status: 'blocked', 
+        status: 'BLOCK', 
       },
     });
     return res.json(user);
@@ -408,7 +479,7 @@ router.put('/admin/users/:id/unblock', verifyJWT, verifyRole('admin'), async (re
     const user = await prisma.user.update({
       where: { id: Number(id) },
       data: {
-        status: 'active', 
+        status: 'ACTIVE', 
       },
     });
     return res.json(user);
@@ -417,11 +488,15 @@ router.put('/admin/users/:id/unblock', verifyJWT, verifyRole('admin'), async (re
     return res.status(500).json({ error: 'Nie udało się odblokować użytkownika' });
   }
 });
-// Pobieranie zgłoszeń wydarzeń
-
+// Pobieranie zgłoszeń wydarzeń z filtrem statusu
 router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, res) => {
+  const { status } = req.query; // Pobieramy opcjonalny parametr status
+
   try {
     const eventReports = await prisma.report_event.findMany({
+      where: {
+        status: status || undefined // Jeśli status jest podany, filtrujemy po statusie
+      },
       select: {
         id: true,
         description: true,
@@ -435,16 +510,16 @@ router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, 
         },
         event: {
           select: {
+            id: true,
             name: true
           }
         }
       }
     });
 
-    // Map event reports to include the event link
     const eventReportsWithLinks = eventReports.map(report => ({
       ...report,
-      eventLink: `/events/${report.event.id}` // Constructing the event link
+      eventLink: report.event ? `/events/${report.event.id}` : null
     }));
 
     return res.json(eventReportsWithLinks);
@@ -454,59 +529,65 @@ router.get('/admin/reports/events', verifyJWT, verifyRole('admin'), async (req, 
   }
 });
 
-// Zakończenie zgłoszenia wydarzenia
+
+// Rozpatrzenie zgłoszenia (resolve) i ukrycie wydarzenia
 router.put('/admin/reports/events/:id/resolve', verifyJWT, verifyRole('admin'), async (req, res) => {
   const { id } = req.params;
 
   try {
-    // First, resolve the report
+    // Rozwiązanie zgłoszenia
     const report = await prisma.report_event.update({
       where: { id: Number(id) },
-      data: { status: 'resolved' }
+      data: { status: 'RESOLVED' }
     });
 
-    // Then, change the status of the associated event
+    // Ukrycie powiązanego wydarzenia
     await prisma.event.update({
-      where: { id: report.Event_id }, // Use the Event_id from the report
-      data: { status: 'blocked' } // Update the status of the event to 'blocked'
+      where: { id: report.Event_id },
+      data: { status: 'HIDDEN' }
     });
 
     return res.json(report);
   } catch (error) {
-    console.error('Błąd podczas rozpatrywania zgłoszenia wydarzenia:', error);
-    return res.status(500).json({ error: 'Nie udało się zaktualizować zgłoszenia wydarzenia.' });
+    console.error('Błąd podczas rozpatrywania zgłoszenia:', error);
+    return res.status(500).json({ error: 'Nie udało się rozwiązać zgłoszenia.' });
   }
 });
 
-// Umorzenie zgłoszenia wydarzenia
+// Umorzenie zgłoszenia (dismiss) i przywrócenie wydarzenia
 router.put('/admin/reports/events/:id/dismiss', verifyJWT, verifyRole('admin'), async (req, res) => {
   const { id } = req.params;
 
   try {
-    // First, dismiss the report
+    // Umorzenie zgłoszenia
     const report = await prisma.report_event.update({
       where: { id: Number(id) },
-      data: { status: 'dismissed' }
+      data: { status: 'DISMISSED' }
     });
 
-    // Then, change the status of the associated event to 'active'
+    // Przywrócenie powiązanego wydarzenia
     await prisma.event.update({
-      where: { id: report.Event_id }, // Use the Event_id from the report
-      data: { status: 'active' } // Update the status of the event to 'active'
+      where: { id: report.Event_id },
+      data: { status: 'ACTIVE' }
     });
 
     return res.json(report);
   } catch (error) {
-    console.error('Błąd podczas umarzania zgłoszenia wydarzenia:', error);
-    return res.status(500).json({ error: 'Nie udało się zaktualizować zgłoszenia wydarzenia.' });
+    console.error('Błąd podczas umarzania zgłoszenia:', error);
+    return res.status(500).json({ error: 'Nie udało się umorzyć zgłoszenia.' });
   }
 });
 
 
-// Pobieranie zgłoszeń opinii
+// Pobieranie zgłoszeń opinii z filtrem statusu
 router.get('/admin/reports/opinions', verifyJWT, verifyRole('admin'), async (req, res) => {
+  const { status } = req.query;
+
   try {
     const opinionReports = await prisma.report_opinion.findMany({
+      where: {
+        status: status || undefined
+      },
       select: {
         id: true,
         description: true,
@@ -538,6 +619,7 @@ router.get('/admin/reports/opinions', verifyJWT, verifyRole('admin'), async (req
     return res.status(500).json({ error: 'Failed to fetch opinion reports.' });
   }
 });
+
 
 router.put('/admin/reports/opinions/:id/resolve', verifyJWT, verifyRole('admin'), async (req, res) => {
   const { id } = req.params;
@@ -587,6 +669,8 @@ router.put('/admin/reports/opinions/:id/dismiss', verifyJWT, verifyRole('admin')
     return res.status(500).json({ error: 'Failed to update opinion report.' });
   }
 });
+
+
 
 
 

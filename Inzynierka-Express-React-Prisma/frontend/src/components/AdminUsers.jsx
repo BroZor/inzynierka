@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import './css/AdminUsers.css';
 
+const formatStatus = (status) => {
+  return status.toUpperCase();  // Konwertowanie statusu na wielkie litery
+};
+
 const AdminUsers = () => {
   const axiosPrivate = useAxiosPrivate();
   const [users, setUsers] = useState([]);
@@ -24,7 +28,7 @@ const AdminUsers = () => {
     fetchUsers();
   }, [axiosPrivate]);
 
-  //filtrowana lista
+  // Filtrowanie listy użytkowników
   useEffect(() => {
     const results = users.filter(user =>
       user.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -34,16 +38,15 @@ const AdminUsers = () => {
 
   // Funkcja zmieniająca status użytkownika (blokuj/odblokuj)
   const handleToggleBan = async (userId, currentStatus) => {
-    console.log('User ID:', userId);
     if (!userId) {
       console.error('Nieprawidłowy identyfikator użytkownika');
       return;
     }
 
-    const action = currentStatus === 'active' ? 'block' : 'unblock';
+    const action = currentStatus === 'ACTIVE' ? 'block' : 'unblock';  // Upewnienie się, że status jest w formacie wielkimi literami
     if (window.confirm(`Are you sure you want to ${action} this user?`)) {
       try {
-        if (currentStatus === 'active') {
+        if (currentStatus === 'ACTIVE') {
           await axiosPrivate.put(`/admin/users/${userId}/block`);
         } else {
           await axiosPrivate.put(`/admin/users/${userId}/unblock`);
@@ -52,7 +55,7 @@ const AdminUsers = () => {
         // Aktualizacja stanu lokalnego
         const updatedUsers = users.map(user =>
           user.id === userId
-            ? { ...user, status: currentStatus === 'active' ? 'blocked' : 'active' }
+            ? { ...user, status: currentStatus === 'ACTIVE' ? 'BLOCK' : 'ACTIVE' }
             : user
         );
         setUsers(updatedUsers);
@@ -82,13 +85,13 @@ const AdminUsers = () => {
         <ul className="user-list">
           {filteredUsers.map(user => (
             <li key={user.id} className="user-item">
-              <span>{user.name}</span> - <span>{user.status}</span>
+              <span>{user.name}</span>  <span>{formatStatus(user.status)}</span>
               <button
                 onClick={() => handleToggleBan(user.id, user.status)}
-                className={`toggle-button ${user.status === 'active' ? 'ban' : 'unban'}`}
+                className={`toggle-button ${user.status === 'ACTIVE' ? 'ban' : 'unban'}`}
                 disabled={user.role === 'admin'} // Zablokuj możliwość edycji dla admina
               >
-                {user.status === 'active' ? 'Block' : 'Unblock'}
+                {user.status === 'ACTIVE' ? 'Block' : 'Unblock'}
               </button>
             </li>
           ))}
@@ -101,3 +104,4 @@ const AdminUsers = () => {
 };
 
 export default AdminUsers;
+
