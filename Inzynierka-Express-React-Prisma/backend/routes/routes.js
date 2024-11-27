@@ -70,9 +70,14 @@ router.post('/upload', upload.single('image'), (req, res) => {
 
 //profileController
 router.get('/profile-data',verifyJWT,returnProfileInfo);
+
+
 router.post('/update-profile-data',verifyJWT,verifyRole("user"),updateProfileInfo);
 router.post('/change-password',verifyJWT,verifyRole("user"),updatePassword);
 router.post('/deactivate-account',verifyJWT,verifyRole("user"),deactivateAccount);
+
+
+
 router.post('/reset-password/:token',resetPassword);
 router.post('/forgot-password',forgotPassword);
 

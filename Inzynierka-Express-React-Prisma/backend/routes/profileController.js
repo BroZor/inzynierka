@@ -171,7 +171,7 @@ const deactivateAccount = async (req, res) => {
 
         const updatedUser = await prisma.user.update({
             where: { id: foundUser.id },
-            data: { status: "Deactivated" },
+            data: { status: "deactivated" },
         });
         sendMail(foundCredentials, 'Deactivated account - Happening Platform', `Your account has been deactivated. If you did not request this, please contact support.`);
 
