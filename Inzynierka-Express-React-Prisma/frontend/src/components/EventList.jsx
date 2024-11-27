@@ -8,6 +8,7 @@ import CreateReport from './CreateReport';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const EventList = () => {
+  const BASE_URL = import.meta.env.VITE_API_URL;
   const axiosPrivate = useAxiosPrivate();
   const [interested, setInterested] = useState([]);
   const [attending, setAttending] = useState([]);

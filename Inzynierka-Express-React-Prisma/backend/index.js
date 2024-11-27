@@ -6,9 +6,10 @@ const router = require('./routes/routes.js');
 const path = require('path');
 const { handleRefreshToken } = require('./routes/refreshTokenController.js');
 const PORT = process.env.PORT || 3000;
+const ORIGIN = process.env.ORIGIN;
 const app = express();
 
-const allowedOrigins = ['http://localhost:5173','http://localhost:5174'];
+const allowedOrigins = [`${ORIGIN}`,'http://localhost:1574','http://localhost:1573'];
 
 app.use(cors({
   origin: allowedOrigins,
