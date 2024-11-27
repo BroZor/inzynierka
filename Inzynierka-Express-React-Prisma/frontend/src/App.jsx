@@ -1,4 +1,3 @@
-// src/App.js
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
@@ -22,9 +21,8 @@ import AdminPanel from './components/AdminPanel';
 import AdminEvents from './components/AdminEvents';
 import AdminOpinions from './components/AdminOpinions';
 import AdminUsers from './components/AdminUsers';
-
-
 import EditEvent from './components/EditEvent';
+import AdminEventDetail from './components/AdminGetEvent';
 
 // Zakazać zalogowanemu użytkownikowi dostęp do /register /login /reset-password
 
@@ -34,44 +32,43 @@ function App() {
       <Navbar />
       <Routes>
         <Route element={<PersistLogin />}>
+          {/* Home route */}
           <Route path="/" element={<Home />} />
 
+          {/* Routes for unauthenticated users */}
           <Route element={<RedirectIfAuthenticated />}>
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} /> 
-            <Route path="/reset-password/:token" element={<ResetPassword />} /> 
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
           </Route>
 
-          <Route element={<RequireAuth allowedRole={'user'} />}> 
+          {/* Routes for regular users */}
+          <Route element={<RequireAuth allowedRole={'user'} />}>
             <Route path="/profile" element={<Profile />} />
             <Route path="/events" element={<EventList />} />
             <Route path="/create-event" element={<CreateEvent />} />
             <Route path="/edit-event/:eventId" element={<EditEvent />} />
-            <Route path="/my-events" element={<MyEvents />} /> 
+            <Route path="/my-events" element={<MyEvents />} />
+            <Route path="/event/:id" element={<EventDetail />} />  
+          </Route>
 
-            <Route path="/event/:id" element={<EventDetail />} />
-
+          {/* Routes for admin */}
+          <Route element={<RequireAuth allowedRole={'admin'} />}>
+            <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/events" element={<AdminEvents />} />
+            <Route path="/admin/opinions" element={<AdminOpinions />} />
+            <Route path="/admin/getevent/:id" element={<AdminEventDetail />} /> 
             
           </Route>
-          <Route element={<RequireAuth allowedRole={'admin'} />}> 
-          <Route path="/admin/*" element={<AdminPanel />}>
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="events" element={<AdminEvents />} />
-            <Route path="opinions" element={<AdminOpinions />} />
-            
-            <Route path="event/:id" element={<EventDetail />} />
 
-            {/* <Route path="/event/:id" element={<EventDetail />} /> */}
-          </Route>
-          </Route>
+          {/* Missing route */}
+          <Route path="*" element={<Missing />} />
         </Route>
-
-        <Route path="*" element={<Missing />} />
       </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
-

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import useAxiosPrivate from '../hooks/useAxiosPrivate'; 
@@ -71,4 +70,7 @@ const AdminPanel = () => {
     </div>
   );
 };
+
 export default AdminPanel;
+
+
