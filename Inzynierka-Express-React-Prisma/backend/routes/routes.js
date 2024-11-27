@@ -538,13 +538,13 @@ router.put('/admin/reports/events/:id/resolve', verifyJWT, verifyRole('admin'), 
     // Rozwiązanie zgłoszenia
     const report = await prisma.report_event.update({
       where: { id: Number(id) },
-      data: { status: 'RESOLVED' }
+      data: { status: 'resolved' }
     });
 
     // Ukrycie powiązanego wydarzenia
     await prisma.event.update({
       where: { id: report.Event_id },
-      data: { status: 'HIDDEN' }
+      data: { status: 'hidden' }
     });
 
     return res.json(report);
@@ -562,13 +562,13 @@ router.put('/admin/reports/events/:id/dismiss', verifyJWT, verifyRole('admin'), 
     // Umorzenie zgłoszenia
     const report = await prisma.report_event.update({
       where: { id: Number(id) },
-      data: { status: 'DISMISSED' }
+      data: { status: 'dismissed' }
     });
 
     // Przywrócenie powiązanego wydarzenia
     await prisma.event.update({
       where: { id: report.Event_id },
-      data: { status: 'ACTIVE' }
+      data: { status: 'active' }
     });
 
     return res.json(report);

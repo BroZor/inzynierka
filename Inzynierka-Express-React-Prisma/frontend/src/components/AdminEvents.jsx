@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
-import { Link } from 'react-router-dom'; // Import Link do nawigacji
+import { Link } from 'react-router-dom';
 import './css/AdminEvents.css';
 
 const AdminEventReports = () => {
@@ -14,7 +14,7 @@ const AdminEventReports = () => {
     const fetchEventReports = async () => {
       try {
         const response = await axiosPrivate.get('/admin/reports/events');
-        console.log('Event Reports from API:', response.data); // Sprawdź, co jest w odpowiedzi
+        console.log('Event Reports from API:', response.data);
         setEventReports(response.data);
       } catch (error) {
         console.error('Błąd podczas pobierania zgłoszeń wydarzeń:', error);
@@ -23,7 +23,6 @@ const AdminEventReports = () => {
     };
     fetchEventReports();
   }, [axiosPrivate]);
-  
 
   const handleResolve = async (reportId, action) => {
     const endpoint = action === 'resolve' ? `/admin/reports/events/${reportId}/resolve` : `/admin/reports/events/${reportId}/dismiss`;
@@ -31,7 +30,6 @@ const AdminEventReports = () => {
       const response = await axiosPrivate.put(endpoint);
       const updatedReport = response.data;
 
-      // Update both report status and associated event status
       setEventReports(eventReports.map(report => {
         if (report.id === reportId) {
           return {
@@ -39,7 +37,7 @@ const AdminEventReports = () => {
             status: action === 'resolve' ? 'resolved' : 'dismissed',
             event: {
               ...report.event,
-              status: action === 'resolve' ? 'blocked' : 'active' // Assuming these statuses for demonstration
+              status: action === 'resolve' ? 'blocked' : 'active'
             }
           };
         }
@@ -51,11 +49,13 @@ const AdminEventReports = () => {
     }
   };
 
+  
   const filteredReports = eventReports.filter(report => {
     const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
     const matchesSearch = report.event?.name?.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesStatus && matchesSearch;
   });
+  
 
   return (
     <div className="admin-event-reports-container">
@@ -98,29 +98,47 @@ const AdminEventReports = () => {
             />
             Dismissed
           </label>
+          <label>
+            <input 
+              type="radio" 
+              value="active" 
+              checked={statusFilter === 'active'} 
+              onChange={() => setStatusFilter('active')} 
+            />
+            Open
+          </label>
         </div>
       </div>
       
       <ul className="event-report-list">
-      {filteredReports.map(report => (
-  <li className="event-report-item" key={report.id}>
-    <strong>Event:</strong>
-    <Link to={`/admin/getevent/${report.event?.id || 'no-event'}`}>{report.event?.name || 'No Event Name'}</Link><br />
-
-    <strong>Report Description:</strong> {report.description}<br />
-    <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name}<br /> 
-    <strong>Status:</strong> {report.status && report.status.toUpperCase()}<br />
-    {console.log('Report Status:', report.status)} {/* Dodaj logowanie */}
-    {report.status.toLowerCase() === 'open' && (
-  <>
-    <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>RESOLVE</button>
-    <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>DISMISS</button>
-  </>
-)}
-  </li>
-))}
-
+  {filteredReports.map(report => (
+    <li className="event-report-item" key={report.id}>
+      <strong>Event:</strong>
+      <Link to={`/admin/getevent/${report.event?.id || 'no-event'}`}>{report.event?.name || 'No Event Name'}</Link><br />
+      <strong>Report Description:</strong> {report.description}<br />
+      <strong>Reported By:</strong> {report.user_report_event_User_idTouser.name}<br /> 
+      <strong>Status:</strong> {report.status && report.status.toUpperCase()}<br />
+      {console.log('Report Status:', report.status)} {/* Dodaj logowanie */}
+      
+      {/* Przycisk RESOLVE i DISMISS dla raportów ze statusem "active" */}
+      {report.status.toLowerCase() === 'active' && (
+        <>
+          <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>RESOLVE</button>
+          <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>DISMISS</button>
+        </>
+      )}
+      
+      {/* Przycisk tylko dla raportów ze statusem "open" */}
+      {report.status.toLowerCase() === 'open' && (
+        <>
+          <button className="toggle-button resolve" onClick={() => handleResolve(report.id, 'resolve')}>RESOLVE</button>
+          <button className="toggle-button dismiss" onClick={() => handleResolve(report.id, 'dismiss')}>DISMISS</button>
+        </>
+      )}
+    </li>
+  ))}
 </ul>
+
     </div>
   );
 };
