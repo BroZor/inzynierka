@@ -211,7 +211,7 @@ const forgotPassword = async (req, res) => {
 
     console.log('Email recipient:', foundCredentials.email);
 
-    const resetLink = `http://localhost:5173/reset-password/${resetToken}`;
+    const resetLink = `${process.env.ORIGIN}/reset-password/${resetToken}`;
 
     sendMail(foundCredentials, 'Reset Password - Happening Platform', `Click on the link to reset your password: ${resetLink}`);
 
