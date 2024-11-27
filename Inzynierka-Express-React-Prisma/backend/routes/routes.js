@@ -671,6 +671,30 @@ router.put('/admin/reports/opinions/:id/dismiss', verifyJWT, verifyRole('admin')
 });
 
 
+// New route to handle setting the status to "active"
+router.put('/admin/reports/opinions/:id/active', verifyJWT, verifyRole('admin'), async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // Update the status of the report to "active"
+    const report = await prisma.report_opinion.update({
+      where: { id: Number(id) },
+      data: { status: 'active' }
+    });
+
+    // You can also update the status of the associated opinion if required
+    const opinionId = report.Opinion_id;
+    await prisma.opinion.update({
+      where: { id: opinionId },
+      data: { status: 'active' } // Set the opinion status to "active"
+    });
+
+    return res.json(report);
+  } catch (error) {
+    console.error('Error making opinion report active:', error);
+    return res.status(500).json({ error: 'Failed to update opinion report to active.' });
+  }
+});
 
 
 
