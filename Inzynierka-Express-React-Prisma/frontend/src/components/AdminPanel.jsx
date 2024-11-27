@@ -52,16 +52,16 @@ const AdminPanel = () => {
           <h3>Button Legend</h3>
           <ul>
             <li>
-              <button className="legend-button resolve">RESOLVE</button> - Mark the report as resolved and block the associated content.
+              <button className="toggle-button resolve">RESOLVE</button> - Mark the report as resolved and block the associated content.
             </li>
             <li>
-              <button className="legend-button dismiss">DISMISS</button> - Dismiss the report and keep the content active.
+              <button className="toggle-button dismiss">DISMISS</button> - Dismiss the report and keep the content active.
             </li>
             <li>
-      <button className="legend-button block">BLOCK</button> - Block the associated event or opinion.
+      <button className="toggle-button block">BLOCK</button> - Block the associated event or opinion.
     </li>
     <li>
-      <button className="legend-button unblock">UNBLOCK</button> - Unblock the associated event or opinion.
+      <button className="toggle-button unblock">UNBLOCK</button> - Unblock the associated event or opinion.
     </li>
           </ul>
         </div>

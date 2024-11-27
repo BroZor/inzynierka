@@ -577,7 +577,28 @@ router.put('/admin/reports/events/:id/dismiss', verifyJWT, verifyRole('admin'), 
     return res.status(500).json({ error: 'Nie udało się umorzyć zgłoszenia.' });
   }
 });
+router.put('/admin/reports/events/:id/active', verifyJWT, verifyRole('admin'), async (req, res) => {
+  const { id } = req.params;
 
+  try {
+    // Przywrócenie zgłoszenia do aktywnego statusu
+    const report = await prisma.report_event.update({
+      where: { id: Number(id) },
+      data: { status: 'active' }
+    });
+
+    // Przywrócenie powiązanego wydarzenia do aktywnego statusu
+    await prisma.event.update({
+      where: { id: report.Event_id },
+      data: { status: 'active' }
+    });
+
+    return res.json(report);
+  } catch (error) {
+    console.error('Błąd podczas przywracania zgłoszenia do aktywnego:', error);
+    return res.status(500).json({ error: 'Nie udało się przywrócić zgłoszenia do aktywnego.' });
+  }
+});
 
 // Pobieranie zgłoszeń opinii z filtrem statusu
 router.get('/admin/reports/opinions', verifyJWT, verifyRole('admin'), async (req, res) => {

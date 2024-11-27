@@ -101,7 +101,7 @@
 .event-report-item strong {
   color: #d3a4e4;
 }
-
+/* 
 .toggle-button {
   padding: 12px 20px;
   border-radius: 8px;
@@ -129,7 +129,7 @@
 .dismiss:hover {
   background-color: #f44336;
   transform: scale(1.05);
-}
+} */
 
 /* Mobile Responsiveness */
 @media (max-width: 768px) {

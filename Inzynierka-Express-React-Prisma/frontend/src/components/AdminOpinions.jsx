@@ -40,7 +40,7 @@ const AdminOpinions = () => {
         ? `/admin/reports/opinions/${reportId}/resolve`
         : action === 'dismiss'
         ? `/admin/reports/opinions/${reportId}/dismiss`
-        : `/admin/reports/opinions/${reportId}/active`; // Handle "active" case
+        : `/admin/reports/opinions/${reportId}/active`; 
     try {
       await axiosPrivate.put(endpoint);
       setOpinionReports(opinionReports.map(report => {
@@ -135,7 +135,7 @@ const AdminOpinions = () => {
               checked={filterStatus === 'active'} 
               onChange={() => handleFilterChange('active')} 
             />
-            Active
+            Open
           </label>
         </div>
       </div>

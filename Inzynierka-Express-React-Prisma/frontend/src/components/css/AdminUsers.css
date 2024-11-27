@@ -83,8 +83,8 @@
   font-weight: 500;
 }
 
-/* Buttons Styling */
-.toggle-button {
+
+/* .toggle-button {
   padding: 10px 20px;
   border-radius: 8px;
   margin-left: 15px;
@@ -98,7 +98,7 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Block Button */
+
 .ban {
   background-color: #ff4d4d;
 }
@@ -109,7 +109,7 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Unblock Button */
+
 .unban {
   background-color: #4caf50;
 }
@@ -120,7 +120,7 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Disabled Button */
+
 .toggle-button:disabled {
   background-color: #cccccc;
   color: #666666;
@@ -132,7 +132,7 @@
 .toggle-button:disabled:hover {
   background-color: #cccccc;
   transform: none;
-}
+} */
 
 /* Mobile Responsiveness */
 @media (max-width: 768px) {
