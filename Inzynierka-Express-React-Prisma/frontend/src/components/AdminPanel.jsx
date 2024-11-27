@@ -41,12 +41,12 @@ const AdminPanel = () => {
         </nav>
       </header>
       <main>
-        <div className="admin-summary">
+        {/* <div className="admin-summary">
           <h2>Summary</h2>
           <p><strong>Users:</strong> {userCount}</p>
           <p><strong>Reported Events:</strong> {eventReportCount}</p>
           <p><strong>Reported Opinions:</strong> {opinionReportCount}</p>
-        </div>
+        </div> */}
         
         <div className="admin-legend">
           <h3>Button Legend</h3>
