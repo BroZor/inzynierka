@@ -201,7 +201,7 @@ const MyEvents = () => {
               </Link>
               <h3 className="event-title">{event.event_date.event.name}</h3>
               <p className="event-date">{new Date(event.event_date?.date).toLocaleDateString()}</p>
-                <p className="event-city">City: {event.event_date.event.city.name}</p>
+                <p className="event-city">City: {event.event_date.event.city ? event.event_date.event.city.name : "Unknown"}</p>
                 <p className="event-country">Country: {event.event_date.event.country.name}</p>
                 <p className="event-state">State: {event.event_date.event.state.name}</p>
                 <p className="event-cost">
@@ -267,9 +267,9 @@ const MyEvents = () => {
               <h3 className="event-title">{event.name}</h3>
               <p className="event-date">{event.event_date[0]?.date ?
               new Date(event.event_date[0]?.date).toLocaleDateString() : 'No Date'}</p>
-                <p className="event-city">City: {event.city.name}</p>
-                <p className="event-country">Country: {event.country.name}</p>
-                <p className="event-state">State: {event.state.name}</p>
+                <p className="event-city">City: {event.city? event.city.name : "Unknown"}</p>
+                <p className="event-country">Country: {event.country? event.country.name : "Unknown"}</p>
+                <p className="event-state">State: {event.state? event.state.name : "Unknown"}</p>
                 <p className="event-cost">
                   Tickets Cost : {event.ticket_cost <= 0 ? 'Free' : `${event.ticket_cost}`}
                 </p>
@@ -279,7 +279,7 @@ const MyEvents = () => {
                   <span key={index} className="event-tag">{tag}</span>
                 ))}
               </div>
-              {event.event_promotion[0]?.promotion ? (
+              {event.event_promotion && event.event_promotion.length > 0 && event.event_promotion[0]?.promotion ? (
                <div className="promotion-container">
                   <p>Promotion: {event.event_promotion[0]?.promotion.name}</p>
                   <p>Cost: ${event.event_promotion[0]?.promotion.cost}</p>
