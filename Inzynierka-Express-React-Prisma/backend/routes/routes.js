@@ -103,8 +103,8 @@ router.get('/editevent/:eventId', verifyJWT,getEventForEdit);
 
 
 
-router.get('/categories', getCategories);
-router.get('/topics', getTopics);
+router.get('/categories', verifyJWT,getCategories);
+router.get('/topics',verifyJWT, getTopics);
 
 /*
 router.get('/users',verifyJWT, async (req, res) => { 
@@ -965,7 +965,7 @@ router.post('/editevent/:eventId', upload.array('images', 5), async (req, res) =
 
 
 //narazie z chata dla zarysu bo zastanawiam sie ze składnią prisma, "some"
-router.get('/events', async (req, res) => {
+router.get('/events',verifyJWT, async (req, res) => {
   try {
     const events = await prisma.event.findMany({
       include: {
