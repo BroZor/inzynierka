@@ -247,8 +247,12 @@ const MyEvents = () => {
             </div>
              </>
             ) : 
-            <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
-
+            <div key={event.id} className={`event-item ${event.event_promotion && event.event_promotion.length > 0 && event.event_promotion[0]?.promotion ? 'promoted-event' : ''}`} onClick={() => window.location.href = `/event/${event.id}`}>
+ {event.event_promotion && event.event_promotion.length > 0 && event.event_promotion[0]?.promotion && (
+    <div className="promotion-badge">
+      <i className="fas fa-star"></i> Promoted
+    </div>
+  )}
                 <button
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}
                   className="promote-button"
