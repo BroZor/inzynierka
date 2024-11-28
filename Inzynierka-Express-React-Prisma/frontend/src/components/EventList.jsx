@@ -491,17 +491,16 @@ const EventList = () => {
       className={`event-item ${event.event_promotion?.[0]?.promotion ? 'promoted-event' : ''}`} 
       onClick={() => window.location.href = `/event/${event.id}`}
     >
-      {/* Promotion Badge */}
+      
       {event.event_promotion?.[0]?.promotion && (
         <div className="promotion-badge">
           <i className="fas fa-star"></i> Promoted
         </div>
       )}
 
-      {/* Report Button */}
       <CreateReport eventId={event.id} whatToReport="Event" />
 
-      {/* Event Image */}
+     
       <Link to={`/event/${event.id}`}>
         <img
           src={
