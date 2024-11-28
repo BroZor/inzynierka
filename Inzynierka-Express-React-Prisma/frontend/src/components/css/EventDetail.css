@@ -387,8 +387,54 @@
     margin-bottom: 20px;
   }
 }
+.event-details-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
 
+.event-detail-image {
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  margin-bottom: 20px;
+}
 
+.event-thumbnails {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto; /* Umożliwia przewijanie miniatur */
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.event-thumbnail {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+}
+
+.event-thumbnail:hover {
+  transform: scale(1.1);
+}
+
+.event-detail-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.event-detail-date,
+.event-detail-city,
+.event-detail-description {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
 
 
 

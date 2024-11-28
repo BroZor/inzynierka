@@ -195,12 +195,25 @@ const EventDetail = () => {
           ) : 
           <CreateReport eventId={event.id} whatToReport="Event" />
           }
-          <img src={event.event_image && event.event_image[0]?.image_path
-            ? `${BASE_URL}`+ event.event_image[0]?.image_path
-            : '/event-default.png'}
-            alt={event.name}
-            className="event-detail-image"
-          />
+           <img
+    src={event.event_image && event.event_image[0]?.image_path
+      ? `${BASE_URL}${event.event_image[0]?.image_path}`
+      : '/event-default.png'}
+    alt={event.name}
+    className="event-detail-image"
+  />
+
+  {/* Miniatury zdjęć wydarzenia */}
+  <div className="event-thumbnails">
+    {event.event_image && event.event_image.length > 0 && event.event_image.map((image, index) => (
+      <img
+        key={index}
+        src={`${BASE_URL}${image.image_path}`}
+        alt={`Thumbnail ${index + 1}`}
+        className="event-thumbnail"
+      />
+    ))}
+  </div>
           <h2 className="event-detail-title">{event.name}</h2>
           <p className="event-detail-date">Date: {new Date(event.event_date[0]?.date).toLocaleDateString()}</p>
           <p className="event-detail-city">City: {event.city?.name}</p>
