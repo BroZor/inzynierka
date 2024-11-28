@@ -85,7 +85,7 @@ const EventList = () => {
 
   const getCategories = async () => {
     try {
-      const res = await axios.get("/categories")
+      const res = await axiosPrivate.get("/categories")
       setCategories(res.data)
     }
     catch (error) {
@@ -95,7 +95,7 @@ const EventList = () => {
 
   const getTopics = async () => {
     try {
-      const res = await axios.get("/topics")
+      const res = await axiosPrivate.get("/topics")
       setTopics(res.data)
     }
     catch (error) {

@@ -227,7 +227,7 @@ const CreateEvent = () => {
     useEffect(() => {
         const getCategories = async () => {
             try {
-                const res = await axios.get('/categories');
+                const res = await axiosPrivate.get('/categories');
                 setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name)));
             } catch (error) {
                 console.error("Couldn't get categories: ", error);

@@ -306,7 +306,7 @@ const EditEvent = () => {
     useEffect(() => {
         const getCategories = async () => {
             try {
-                const res = await axios.get('/categories');
+                const res = await axiosPrivate.get('/categories');
                 setCategories(res.data.sort((a, b) => a.name.localeCompare(b.name)));
             } catch (error) {
                 console.error("Couldn't get categories: ", error);
@@ -319,7 +319,7 @@ const EditEvent = () => {
     useEffect(() => {
         const getTopics = async () => {
             try {
-                const res = await axios.get('/topics');
+                const res = await axiosPrivate.get('/topics');
                 setTopics(res.data.sort((a, b) => a.name.localeCompare(b.name)));
             } catch (error) {
                 console.error("Couldn't get topics: ", error);
