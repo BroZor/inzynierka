@@ -215,7 +215,7 @@
 
 
 .promote-button {
-  background: linear-gradient(90deg, #ffd700, #ffa500);
+  background: linear-gradient(90deg, #bea202, #a96f02);
   color: #ffffff;
   font-size: 16px;
   font-weight: bold;
@@ -228,12 +228,37 @@
 }
 
 .promote-button:hover {
-  background: linear-gradient(90deg, #ffa500, #ff8c00);
+  background: linear-gradient(90deg, #855700, #a75d02);
   box-shadow: 0 6px 8px rgba(255, 165, 0, 0.4);
   transform: scale(1.05);
 }
 
 .promote-button:active {
+
+  transform: scale(0.95);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.2);
+}
+
+.edit-button {
+  background: linear-gradient(90deg, #0a290b, #144b17); 
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.edit-button:hover {
+  background: linear-gradient(90deg, #0b200c, #0b2e0d); 
+  box-shadow: 0 6px 8px rgba(0, 128, 0, 0.4);
+  transform: scale(1.05);
+}
+
+.edit-button:active {
   transform: scale(0.95);
   box-shadow: 0 3px 4px rgba(0, 0, 0, 0.2);
 }

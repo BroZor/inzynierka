@@ -181,15 +181,16 @@ const EventDetail = () => {
             event.event_promotion[0]?.time_end !== undefined ? (
               new Date(event.event_promotion[0]?.time_end) < new Date() ? (
               <>
-                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}>Promote Event</button>
+               
+               <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}className="promote-button">Promote Event</button>
                 {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion} /> : null}
-                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/edit-event/${event.id}`}}>Edit</button>
+                <button className="edit-button"  onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/edit-event/${event.id}`}}>Edit</button>
               </>
               ) : <><p>Promotion Ends: {new Date(event.event_promotion[0].time_end).toLocaleDateString()}</p></>
             ) : <>
-                  <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}>Promote Event</button>
+                 <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePromotion(event.id); }}className="promote-button">Promote Event</button>
                   {promoteEventId === event.id ? <PromoteEvent eventId={event.id} onClose={handleClosePromotion} /> : null}
-                  <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/edit-event/${event.id}`}}>Edit</button>
+                  <button className="edit-button"  onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = `/edit-event/${event.id}`}}>Edit</button>
                 </>
           ) : 
           <CreateReport eventId={event.id} whatToReport="Event" />
