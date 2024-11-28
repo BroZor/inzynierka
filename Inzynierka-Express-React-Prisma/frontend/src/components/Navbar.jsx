@@ -34,7 +34,7 @@ const Navbar = () => {
             {auth.role === 'admin' ? ( 
               <>
                 <Link to="/admin" className="navbar-link">Admin Panel</Link>
-                <Link to="/admin/users" className="navbar-link">User Managemnt</Link>
+                <Link to="/admin/users" className="navbar-link">User Management</Link>
                 <Link to="/admin/opinions" className="navbar-link">Reported Opinion</Link>
                 <Link to="/admin/events" className="navbar-link">Reported Events</Link>
                 
