@@ -468,8 +468,11 @@ const EventList = () => {
 
 
       </div>
-      <div className="filtered-events">
+      {/* <div className="filtered-events">
         {viewEvents.map((event) => (
+
+
+
           <div key={event.id} className="event-item" onClick={() => window.location.href = `/event/${event.id}`}>
             <CreateReport eventId={event.id} whatToReport="Event" />
             <Link to={`/event/${event.id}`}>
@@ -480,7 +483,37 @@ const EventList = () => {
                 alt={event.name}
                 className="event-image"
               />
-            </Link>
+            </Link> */}
+            <div className="filtered-events">
+  {viewEvents.map((event) => (
+    <div 
+      key={event.id} 
+      className={`event-item ${event.event_promotion?.[0]?.promotion ? 'promoted-event' : ''}`} 
+      onClick={() => window.location.href = `/event/${event.id}`}
+    >
+      {/* Promotion Badge */}
+      {event.event_promotion?.[0]?.promotion && (
+        <div className="promotion-badge">
+          <i className="fas fa-star"></i> Promoted
+        </div>
+      )}
+
+      {/* Report Button */}
+      <CreateReport eventId={event.id} whatToReport="Event" />
+
+      {/* Event Image */}
+      <Link to={`/event/${event.id}`}>
+        <img
+          src={
+            event.event_image?.[0]?.image_path
+              ? `${BASE_URL}${event.event_image[0]?.image_path}`
+              : '/event-default.png'
+          }
+          alt={event.name}
+          className="event-image"
+        />
+      </Link>
+
 
             <h3 className="event-title">{event.name}</h3>
             <Rating

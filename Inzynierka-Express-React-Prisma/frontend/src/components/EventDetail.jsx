@@ -203,7 +203,7 @@ const EventDetail = () => {
     className="event-detail-image"
   />
 
-  {/* Miniatury zdjęć wydarzenia */}
+
   <div className="event-thumbnails">
     {event.event_image && event.event_image.length > 0 && event.event_image.map((image, index) => (
       <img
