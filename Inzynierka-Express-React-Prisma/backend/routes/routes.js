@@ -781,7 +781,7 @@ router.put(
       const opinionId = report.Opinion_id;
       await prisma.opinion.update({
         where: { id: opinionId },
-        data: { status: "blocked" },
+        data: { status: "hidden" },
       });
 
       return res.json(report);
