@@ -217,7 +217,109 @@
   padding-left: 15px;
 }
 
+@media (max-width: 1200px) {
+  /* For large tablets and smaller screens */
+  .filter-row {
+    flex-direction: column;
+    align-items: center;
+  }
 
+  .filter-select {
+    width: 80%;
+    margin-bottom: 10px;
+  }
+
+  .date-range-container {
+    width: 80%;
+    margin-bottom: 10px;
+  }
+
+  .filter-date {
+    width: 90%;
+  }
+
+  .checkbox-container {
+    padding: 0;
+  }
+
+  #filterButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  /* For medium tablets and phones */
+  .filter-container {
+    padding: 10px;
+  }
+
+  .filter-select {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .date-range-container {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .filter-date {
+    width: 100%;
+  }
+
+  .checkbox-free {
+    margin-bottom: 10px;
+  }
+
+  .view-buttons {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .view-button {
+    width: 100%;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* For small phones */
+  .filter-container {
+    padding: 5px;
+  }
+
+  .filter-select {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .date-range-container {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .filter-date {
+    width: 100%;
+  }
+
+  .checkbox-container {
+    padding: 0;
+  }
+
+  #filterButton {
+    width: 100%;
+  }
+
+  .view-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .view-button {
+    width: 100%;
+    padding: 15px;
+  }
+}
 
 @media (max-width: 480px) {
   .filter-container {
