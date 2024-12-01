@@ -299,171 +299,195 @@ const EventList = () => {
   }, [viewMode]);
   
   return (
-    <div className="event-list">
-      <div className="filter-container">
+    <div className="event-list" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+      <div className="filter-container" style={{ width: '100%', maxWidth: '90%' }}>
+      
         {/* Search input */}
         <input
-          type="text"
-          value={search}
-          onChange={handleSearchChange}
-          placeholder="Search events by name..."
-          id="search-input"
-        />
-
-        <div className="filter-row">
-
-          <select
-            id="select-country"
-            value={selectedCountry}
-            onChange={handleChangeCountry}
-            className="filter-select"
-          >
-            <option value="">Select Country</option>
-            {uniqueCountries.map((country, index) => (
-              <option key={index} value={country}>{country}</option>
-            ))}
-          </select>
-
-          <select
-            id="select-state"
-            value={selectedState}
-            onChange={handleChangeState}
-            className="filter-select"
-          >
-            <option value="">Select State/Region</option>
-            {selectedCountry === ""
-              ? uniqueStates.map((state, index) => (
-                <option key={index} value={state[0]}>{state[0]}</option>
-              ))
-              : uniqueStates
-                .filter(state => state[1] === selectedCountry)
-                .map((state, index) => (
-                  <option key={index} value={state[0]}>{state[0]}</option>
-                ))
-            }
-          </select>
-
-          <select
-            id="select-city"
-            value={selectedCity}
-            onChange={handleChangeCity}
-            className="filter-select"
-          >
-            <option value="">Select City</option>
-            {selectedState === ""
-              ? uniqueCities.map((city, index) => (
-                <option key={index} value={city[0]}>{city[0]}</option>
-              ))
-              : uniqueCities
-                .filter(city => city[1] === selectedState)
-                .map((city, index) => (
-                  <option key={index} value={city[0]}>{city[0]}</option>
-                ))
-            }
-          </select>
+      type="text"
+      value={search}
+      onChange={handleSearchChange}
+      placeholder="Search events by name..."
+      id="search-input"
+      style={{ width: '90%', padding: '10px', marginBottom: '10px', fontSize: '16px' }}
+    />
 
 
-          <div className="date-range-container">
-            <span>From </span>
-            <input
-              type="date"
-              value={startDate}
-              onChange={handleStartDateChange}
-              id="start-date"
-              className="filter-date"
-            />
-            <span> to </span>
-            <input
-              type="date"
-              value={endDate}
-              min={startDate}
-              onChange={handleEndDateChange}
-              id="end-date"
-              className="filter-date"
-            />
-          </div>
-        </div>
 
-        <div className="filter-wrapper">
-          <fieldset className="filter-box">
-            <legend>Categories</legend>
-            <div className="checkbox-container">
-              {categories.map((category, index) => (
-                <label key={index} htmlFor={category.id}>
-                  <input
-                    onChange={handleCategoryChange}
-                    type="checkbox"
-                    id={`category-${category.id}`}
-                    name={category.name}
-                    value={category.id}
-                  />
-                  {category.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
-          <fieldset className="filter-box">
-            <legend>Topics</legend>
-            <div className="checkbox-container">
-              {topics.map((topic, index) => (
-                <label key={index} htmlFor={topic.id}>
-                  <input
-                    onChange={handleTopicChange}
-                    type="checkbox"
-                    id={`topic-${topic.id}`}
-                    name={topic.name}
-                    value={topic.id}
-                  />
-                  {topic.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
 
-        <div className="checkbox-free">
-          <label>
-            <input
-              type="checkbox"
-              id="checkboxFree"
-              checked={isFree}
-              onChange={(e) => setIsFree(e.target.checked)}
-            />
-            Free events only
-          </label>
-        </div>
+<div className="filter-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap' }}>
 
+<select
+  id="select-country"
+  value={selectedCountry}
+  onChange={handleChangeCountry}
+  className="filter-select"
+  style={{ padding: '10px', width: '22%', fontSize: '16px' }}
+>
+  <option value="">Select Country</option>
+  {uniqueCountries.map((country, index) => (
+    <option key={index} value={country}>{country}</option>
+  ))}
+</select>
+
+<select
+  id="select-state"
+  value={selectedState}
+  onChange={handleChangeState}
+  className="filter-select"
+  style={{ padding: '10px', width: '22%', fontSize: '16px' }}
+>
+  <option value="">Select State/Region</option>
+  {selectedCountry === ""
+    ? uniqueStates.map((state, index) => (
+      <option key={index} value={state[0]}>{state[0]}</option>
+    ))
+    : uniqueStates
+      .filter(state => state[1] === selectedCountry)
+      .map((state, index) => (
+        <option key={index} value={state[0]}>{state[0]}</option>
+      ))
+  }
+</select>
+
+<select
+  id="select-city"
+  value={selectedCity}
+  onChange={handleChangeCity}
+  className="filter-select"
+  style={{ padding: '10px', width: '22%', fontSize: '16px' }}
+>
+  <option value="">Select City</option>
+  {selectedState === ""
+    ? uniqueCities.map((city, index) => (
+      <option key={index} value={city[0]}>{city[0]}</option>
+    ))
+    : uniqueCities
+      .filter(city => city[1] === selectedState)
+      .map((city, index) => (
+        <option key={index} value={city[0]}>{city[0]}</option>
+      ))
+  }
+</select>
+
+<div className="date-range-container" style={{ display: 'flex', alignItems: 'center', width: '22%' }}>
+  <span>From </span>
+  <input
+    type="date"
+    value={startDate}
+    onChange={handleStartDateChange}
+    id="start-date"
+    className="filter-date"
+    style={{
+      margin: '0 10px',
+      padding: '15px',
+      fontSize: '16px',
+      width: '80%',  // Zwiększono szerokość
+    }}
+  />
+  <span> to </span>
+  <input
+    type="date"
+    value={endDate}
+    min={startDate}
+    onChange={handleEndDateChange}
+    id="end-date"
+    className="filter-date"
+    style={{
+      margin: '0 10px',
+      padding: '15px',
+      fontSize: '16px',
+      width: '80%',  // Zwiększono szerokość
+    }}
+  />
+</div>
+</div>
+
+<div className="filter-wrapper" style={{ width: '100%', display: 'flex', flexDirection: 'column', marginBottom: '20px' }}>
+<fieldset className="filter-box" style={{ marginBottom: '20px', padding: '10px 20px' }}>
+  <legend>Categories</legend>
+  <div className="checkbox-container" style={{ fontSize: '16px', padding: '0 10px' }}> {/* Większy odstęp od krawędzi */}
+    {categories.map((category, index) => (
+      <label key={index} htmlFor={category.id} style={{ display: 'block' }}>
         <input
-          type='button'
-          id="filterButton"
-          onClick={handleFilterClick}
-          value='Filter'
+          onChange={handleCategoryChange}
+          type="checkbox"
+          id={`category-${category.id}`}
+          name={category.name}
+          value={category.id}
         />
+        {category.name}
+      </label>
+    ))}
+  </div>
+</fieldset>
 
-        <div className="view-buttons">
-          <button
-            id="view-button-all"
-            className={`view-button ${viewMode === 'all' ? 'active' : ''}`}
-            onClick={() => setViewMode('all')}
-          >
-            All Events
-          </button>
-          <button
-            id="view-button-interested"
-            className={`view-button ${viewMode === 'interested' ? 'active' : ''}`}
-            onClick={() => setViewMode('interested')}
-          >
-            Interested
-          </button>
-          <button
-            id="view-button-attending"
-            className={`view-button ${viewMode === 'attending' ? 'active' : ''}`}
-            onClick={() => setViewMode('attending')}
-          >
-            Attending
-          </button>
-        </div>
+<fieldset className="filter-box" style={{ marginBottom: '20px', padding: '10px 20px' }}>
+  <legend>Topics</legend>
+  <div className="checkbox-container" style={{ fontSize: '16px', padding: '0 10px' }}> {/* Większy odstęp od krawędzi */}
+    {topics.map((topic, index) => (
+      <label key={index} htmlFor={topic.id} style={{ display: 'block' }}>
+        <input
+          onChange={handleTopicChange}
+          type="checkbox"
+          id={`topic-${topic.id}`}
+          name={topic.name}
+          value={topic.id}
+        />
+        {topic.name}
+      </label>
+    ))}
+  </div>
+</fieldset>
+</div>
+
+<div className="checkbox-free" style={{ textAlign: 'center', marginBottom: '20px' }}>
+<label style={{ fontSize: '16px' }}>
+  <input
+    type="checkbox"
+    id="checkboxFree"
+    checked={isFree}
+    onChange={(e) => setIsFree(e.target.checked)}
+  />
+  Free events only
+</label>
+</div>
+
+<input
+type='button'
+id="filterButton"
+onClick={handleFilterClick}
+value='Filter'
+style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer', marginBottom: '20px' }}
+/>
+
+<div className="view-buttons" style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
+<button
+  id="view-button-all"
+  className={`view-button ${viewMode === 'all' ? 'active' : ''}`}
+  onClick={() => setViewMode('all')}
+  style={{ padding: '10px 20px', fontSize: '16px' }}
+>
+  All Events
+</button>
+<button
+  id="view-button-interested"
+  className={`view-button ${viewMode === 'interested' ? 'active' : ''}`}
+  onClick={() => setViewMode('interested')}
+  style={{ padding: '10px 20px', fontSize: '16px' }}
+>
+  Interested
+</button>
+<button
+  id="view-button-attending"
+  className={`view-button ${viewMode === 'attending' ? 'active' : ''}`}
+  onClick={() => setViewMode('attending')}
+  style={{ padding: '10px 20px', fontSize: '16px' }}
+>
+  Attending
+</button>
+</div>
 
 
 
