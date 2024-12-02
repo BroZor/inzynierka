@@ -7,6 +7,7 @@
   padding: 20px;
   overflow-y: auto;
 }
+
 .profile-picture {
   width: 60px; /* Ustal szerokość według potrzeb */
   height: 60px; /* Ustal wysokość według potrzeb */
@@ -25,7 +26,26 @@
   display: flex;
   flex-direction: column;
 }
-
+.profile-option {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #555;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border 0.3s ease;
+}
+.profile-option.selected{
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #ac1858;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border 0.3s ease;
+}
 .profile-picture {
   display: flex;
   flex-direction: column;
@@ -139,16 +159,7 @@
   gap: 10px;
 }
 
-.profile-option {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid #555;
-  margin-bottom: 10px;
-  cursor: pointer;
-  transition: border 0.3s ease;
-}
+
 .profile-edit input,
 .profile-edit select {
   width: calc(100% - 22px);
