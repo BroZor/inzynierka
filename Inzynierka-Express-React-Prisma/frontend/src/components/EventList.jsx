@@ -302,41 +302,36 @@ const EventList = () => {
     <div className="event-list" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
       <div className="filter-container" style={{ width: '100%', maxWidth: '90%' }}>
 
-        {/* Search input */}
+        {/* Search Input */}
         <input
           type="text"
           value={search}
           onChange={handleSearchChange}
           placeholder="Search events by name..."
-          id="search-input"
-          style={{ width: '90%', padding: '10px', marginBottom: '10px', fontSize: '16px' }}
+          className="search-input"
         />
-
-
-
-
-
-        <div className="filter-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap' }}>
-
+        {/* Filters Row */}
+        <div className="filter-row" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Country Filter */}
           <select
             id="select-country"
             value={selectedCountry}
             onChange={handleChangeCountry}
             className="filter-select"
-            style={{ padding: '10px', width: '22%', fontSize: '16px' }}
+            style={{ flex: 1 }}
           >
             <option value="">Select Country</option>
             {uniqueCountries.map((country, index) => (
               <option key={index} value={country}>{country}</option>
             ))}
           </select>
-
+          {/* State/Region Filter */}
           <select
             id="select-state"
             value={selectedState}
             onChange={handleChangeState}
             className="filter-select"
-            style={{ padding: '10px', width: '22%', fontSize: '16px', marginLeft: '3px' }}
+            style={{ flex: 1 }}
           >
             <option value="">Select State/Region</option>
             {selectedCountry === ""
@@ -350,13 +345,13 @@ const EventList = () => {
                 ))
             }
           </select>
-
+          {/* City Filter */}
           <select
             id="select-city"
             value={selectedCity}
             onChange={handleChangeCity}
             className="filter-select"
-            style={{ padding: '10px', width: '22%', fontSize: '16px' }}
+            style={{ flex: 1 }}
           >
             <option value="">Select City</option>
             {selectedState === ""
@@ -370,8 +365,9 @@ const EventList = () => {
                 ))
             }
           </select>
-
-          <div className="date-range-container" style={{ display: 'flex', alignItems: 'center', width: '22%' }}>
+          
+          {/* Date Range Filter */}
+          <div className="date-range-container" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span>From </span>
             <input
               type="date"
@@ -379,12 +375,7 @@ const EventList = () => {
               onChange={handleStartDateChange}
               id="start-date"
               className="filter-date"
-              style={{
-                margin: '0 10px',
-                padding: '15px',
-                fontSize: '16px',
-                width: '80%',  // Zwiększono szerokość
-              }}
+              style={{ width: '150px' }}
             />
             <span> to </span>
             <input
@@ -394,12 +385,7 @@ const EventList = () => {
               onChange={handleEndDateChange}
               id="end-date"
               className="filter-date"
-              style={{
-                margin: '0 10px',
-                padding: '15px',
-                fontSize: '16px',
-                width: '80%',  // Zwiększono szerokość
-              }}
+              style={{ width: '150px' }}
             />
           </div>
         </div>
